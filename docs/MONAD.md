@@ -25,7 +25,7 @@
 
 ## Monad-specific engineering we handled (shows depth to the jury)
 - **Gas limit is charged** → web sets explicit gas = estimate × 1.15 (`apps/web/src/lib/tx.ts`).
-- **Reserve balance** → never fire two txs from one wallet within ~3 blocks; one-tx `fundWithPermit`.
+- **Reserve balance** → never fire two txs from one wallet within ~3 blocks; one-tx native `fund()` (no token approval step).
 - **300 ms blocks** → all windows use `block.timestamp`.
 - **2300-gas stipend** may fail → SafeERC20 only.
 

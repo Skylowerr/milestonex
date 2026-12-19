@@ -1,6 +1,6 @@
 # MilestoneX — agent instructions
 
-> **2026-12-19 karar güncellemesi:** Hedef finansman varlığı native testnet MON. Her yatırımcı kendi payına onay verir; minimum aşama bütçesi dolana kadar fon kilitli kalır ve süre sonunda eşik sağlanmazsa yatırımcı iade alabilir. Ödeme gerçekleştiğinde önceden karşılıklı kabul edilen anlaşmaya göre yatırımcı hakları otomatik güncellenir. Aşama kanıtı ve AI incelemesi planlanır; AI yetkisi henüz kararlaştırılmadı. Aşağıdaki MockUSD, çoğunluk oylaması ve eski dağıtım akışları mevcut eski uygulamayı anlatır; yeni kararlarla uyumlu değildir. Kod, test, ABI ve demo henüz uyarlanmadı.
+> **2026-12-19:** Native testnet MON escrow (offer → founder accept → fund, per-investor approval, minimum phase budget, protected exits, D45 exit fee) is implemented in `contracts/src` (#34). MockUSD and majority voting are removed. The main web pages still use legacy v0 ABIs until #29; `/demo` uses v1.
 
 
 Read this whole file before any change. Applies to Claude Code, Codex, Cursor and any other agent.
@@ -39,10 +39,12 @@ Some choices belong to the team, not to agents. They are listed in `docs/DECISIO
 
 ## Repo layout
 ```
-contracts/   Foundry. src/: ProjectFactory, MilestoneEscrow (payment), ProjectRights (share), MockUSD
-             test/: 22 tests incl. fuzz (draft v0 — see CONTRACT_SPEC "status")
-             script/: Deploy.s.sol, export-abi.sh (→ apps/web/src/abi)
-apps/web/    Next.js 15 + TS + Tailwind + wagmi v2/viem. Skeleton: wallet bar, project list, project page
+contracts/   Foundry. src/: ProjectFactory, MilestoneEscrow (native MON payment), ProjectRights (non-transferable units)
+             test/: v1 tests incl. fuzz (see CONTRACT_SPEC)
+             script/: Deploy.s.sol, preflight.mjs, export-abi.sh (→ apps/web/src/abi/v1)
+apps/web/    Next.js 15 + TS + Tailwind + wagmi v2/viem. /demo uses v1 ABIs; main pages still on legacy v0 ABIs until #29
+backend/ai-review/  advisory AI evidence review service (#24)
+scripts/     gas (#12) and parallel-pools (#13) measurement scripts (v1, native MON)
 docs/        product, spec, decisions, monad, demo, team
 .agents/skills/  task playbooks (Codex-style). .claude/skills → symlink to the same folder
 .github/     issue template + issue bodies (.github/issues/*.md) + labels
@@ -52,7 +54,7 @@ docs/        product, spec, decisions, monad, demo, team
 ```bash
 # contracts
 cd contracts && forge fmt --check && forge build && forge test -vv
-./script/export-abi.sh                       # after any ABI change
+./script/export-abi.sh                       # after any ABI change (writes apps/web/src/abi/v1)
 forge script script/Deploy.s.sol --rpc-url monad_testnet --account monad-deployer --broadcast
 # web
 cd apps/web && cp .env.example .env.local && npm i && npm run dev
@@ -74,7 +76,7 @@ unavailable until returned. Avoid redundant writes and blind retries.
    (`apps/web/src/lib/tx.ts`). Never send huge default limits.
 2. **Reserve balance:** a 2nd tx from the same EOA within ~3 blocks (~0.9 s) may be excluded or
    revert (and still pay gas), especially when balance < 10 MON. Always await the receipt before
-   the next tx from that wallet; prefer one-tx flows (e.g. `fundWithPermit`).
+   the next tx from that wallet; prefer one-tx flows (`fund()` is one native-MON tx).
 3. **Time = `block.timestamp`**, never `block.number` (300 ms blocks; TIMESTAMP is 1 s granular).
 4. **No `transfer()`/`send()`**; use SafeERC20 / call.
 5. **One escrow + rights contract per project.** No global hot storage in fund/vote/payout paths —
