@@ -1,29 +1,17 @@
 "use client";
-import Link from "next/link";
-import type { Address } from "viem";
-import { useReadContract, useReadContracts } from "wagmi";
-import { ArrowUpRight, FolderOpen, PlugZap } from "lucide-react";
-import { ADDR, MilestoneEscrowAbi, ProjectFactoryAbi } from "@/lib/contracts";
-import { fmtAmount, pct, STATE_TR, UNIT } from "@/lib/labels";
+import { FolderOpen, PlugZap } from "lucide-react";
+import { fmtAmount, UNIT } from "@/lib/labels";
+import { useDirectory } from "@/lib/useDirectory";
+import { ProjectCard } from "../ProjectCard";
 import { Reveal } from "../Reveal";
-import { Badge, Eyebrow } from "../ui";
-
-const FIELDS = ["name", "state", "totalFunded", "target"] as const;
+import { Eyebrow } from "../ui";
 
 export function ProjectList() {
-  const { data: projects, isLoading } = useReadContract({
-    address: ADDR.factory,
-    abi: ProjectFactoryAbi,
-    functionName: "getProjects",
-    query: { enabled: !!ADDR.factory },
-  });
+  const { items, loading, configured } = useDirectory();
 
-  const { data } = useReadContracts({
-    contracts: (projects ?? []).flatMap((p) =>
-      FIELDS.map((f) => ({ address: p as Address, abi: MilestoneEscrowAbi, functionName: f })),
-    ),
-    query: { enabled: !!projects?.length, refetchInterval: 2000 },
-  });
+  const sum = (k: "funded" | "released") => items.reduce((a, p) => a + (p[k] ?? 0n), 0n);
+  const locked = items.reduce((a, p) => a + ((p.funded ?? 0n) - (p.released ?? 0n) - (p.refunded ?? 0n)), 0n);
+  const active = items.filter((p) => p.state !== undefined && p.state <= 2).length;
 
   return (
     <section id="projeler" className="scroll-mt-24 py-20">
@@ -37,56 +25,51 @@ export function ProjectList() {
         <p className="text-sm text-muted">Veriler doğrudan Monad testnet&apos;ten okunur.</p>
       </Reveal>
 
-      {!ADDR.factory ? (
+      {!configured ? (
         <Empty
           icon={<PlugZap className="size-6" strokeWidth={1.6} />}
           title="Kontrat adresi tanımlı değil"
           text="NEXT_PUBLIC_FACTORY değerini deploy çıktısından .env.local dosyasına ekleyin."
         />
-      ) : !isLoading && !projects?.length ? (
+      ) : !loading && items.length === 0 ? (
         <Empty
           icon={<FolderOpen className="size-6" strokeWidth={1.6} />}
           title="Henüz proje yok"
           text="Factory üzerinden oluşturulan projeler burada görünecek."
         />
       ) : (
-        <ul className="mt-10 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-          {(projects ?? []).map((p, i) => {
-            const r = (k: number) => data?.[i * FIELDS.length + k]?.result;
-            const funded = r(2) as bigint | undefined;
-            const target = r(3) as bigint | undefined;
-            const st = STATE_TR[Number(r(1) ?? 0)];
-            const progress = pct(funded, target);
-            return (
-              <Reveal as="li" key={p} delay={(i % 3) * 80}>
-                <Link href={`/p/${p}`} className="bento group block p-6">
-                  <div className="flex items-start justify-between gap-3">
-                    <h3 className="font-display text-lg font-medium tracking-[-0.02em]">{(r(0) as string) ?? "…"}</h3>
-                    <ArrowUpRight
-                      className="size-5 shrink-0 text-faint transition-all duration-300 group-hover:-translate-y-0.5 group-hover:translate-x-0.5 group-hover:text-accent"
-                      strokeWidth={1.75}
-                    />
-                  </div>
-                  <Badge tone={st?.tone} className="mt-3">{st?.label ?? "…"}</Badge>
-                  <div className="mt-8 flex items-baseline justify-between text-sm">
-                    <span className="font-medium tabular-nums">
-                      {fmtAmount(funded)} <span className="text-muted">/ {fmtAmount(target)} {UNIT}</span>
-                    </span>
-                    <span className="tabular-nums text-muted">%{Math.round(progress)}</span>
-                  </div>
-                  <div className="mt-2 h-1.5 overflow-hidden rounded-full bg-sunken">
-                    <div
-                      className="h-full rounded-full bg-accent transition-[width] duration-1000 ease-[var(--ease-soft)]"
-                      style={{ width: `${progress}%` }}
-                    />
-                  </div>
-                </Link>
-              </Reveal>
-            );
-          })}
-        </ul>
+        <>
+          <div className="mt-10 grid grid-cols-2 gap-4 md:grid-cols-4">
+            <Metric label="Proje" value={String(items.length)} delay={0} />
+            <Metric label="Devam eden" value={String(active)} delay={60} />
+            <Metric label={`Toplanan (${UNIT})`} value={fmtAmount(sum("funded"))} delay={120} />
+            <Metric label={`Escrow'da kilitli (${UNIT})`} value={fmtAmount(locked)} delay={180} />
+          </div>
+          <ul className="mt-4 grid gap-4 md:grid-cols-6">
+            {items.map((p, i) => {
+              // Bento rhythm: first card wide, then a 3-up row, repeat.
+              const span = i % 4 === 0 ? "md:col-span-6 lg:col-span-4" : i % 4 === 1 ? "md:col-span-6 lg:col-span-2" : "md:col-span-3";
+              return (
+                <Reveal as="li" key={p.address} delay={(i % 3) * 80} className={span}>
+                  <ProjectCard p={p} featured={i % 4 === 0} />
+                </Reveal>
+              );
+            })}
+          </ul>
+        </>
       )}
     </section>
+  );
+}
+
+function Metric({ label, value, delay }: { label: string; value: string; delay: number }) {
+  return (
+    <Reveal delay={delay}>
+      <div className="rounded-[var(--radius-card)] border border-line bg-sunken/50 p-5">
+        <p className="text-xs text-muted">{label}</p>
+        <p className="mt-2 font-display text-2xl font-medium tabular-nums tracking-[-0.03em]">{value}</p>
+      </div>
+    </Reveal>
   );
 }
 

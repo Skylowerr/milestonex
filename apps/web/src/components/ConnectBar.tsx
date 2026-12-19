@@ -25,6 +25,7 @@ const NAV = [
   { href: "/#hizmetler", label: "Hizmetler" },
   { href: "/#nasil", label: "Nasıl çalışır" },
   { href: "/#projeler", label: "Projeler" },
+  { href: "/me", label: "Portföyüm" },
 ];
 
 export function ConnectBar() {
@@ -53,7 +54,7 @@ export function ConnectBar() {
               key={n.href}
               href={n.href}
               className={`rounded-full px-3.5 py-2 text-sm transition-colors hover:bg-sunken hover:text-ink ${
-                pathname === "/" ? "text-ink-2" : "text-muted"
+                pathname === n.href ? "bg-sunken text-ink" : "text-ink-2"
               }`}
             >
               {n.label}
