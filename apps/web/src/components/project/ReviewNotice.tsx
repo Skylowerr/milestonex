@@ -4,6 +4,7 @@ import { useEffect, useRef } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { useAccount, useReadContract } from "wagmi";
 import { type Address, zeroAddress } from "viem";
+import { ArrowUpRight, Sparkles } from "lucide-react";
 import { MilestoneEscrowAbi } from "@/abi/v1/MilestoneEscrow";
 import { createAIClient } from "@/lib/frontend-client.mjs";
 import { commitUrl, verifyReview } from "@/lib/verifyReview";
@@ -12,8 +13,9 @@ import { useToast } from "../Toaster";
 
 const service = process.env.NEXT_PUBLIC_AI_REVIEW_URL;
 const status = { positive: "Olumlu", negative: "Olumsuz", unknown: "Kanıt yetersiz" };
+const tone = { positive: "text-good", negative: "text-warn", unknown: "text-muted" };
 
-// Only notify the connected investor while their own decision is pending.
+// Report visibility is public. Only the investor with a pending decision receives a toast.
 export function ReviewNotice({ escrow, phase }: { escrow: Address; phase: bigint }) {
   const { address } = useAccount();
   const now = useNow();
@@ -25,15 +27,16 @@ export function ReviewNotice({ escrow, phase }: { escrow: Address; phase: bigint
     query: { enabled: !!address, retry: false, refetchInterval: 4000 },
   });
   const eligible = !!address && !!terms && terms[8] && !terms[9] && terms[4] === phase;
-  const { data: m } = useReadContract({
+  const milestone = useReadContract({
     ...contract, functionName: "getMilestone", args: [phase],
-    query: { enabled: eligible, refetchInterval: 4000 },
+    query: { refetchInterval: 4000 },
   });
+  const m = milestone.data;
   const proof = commitUrl(m?.evidenceURI ?? "");
-  const open = eligible && !!m && Number(m.reviewEnd) > now;
+  const open = !!m && Number(m.reviewEnd) > now;
   const report = useQuery({
     queryKey: ["review", escrow, phase.toString(), proof, m?.reportHash, service],
-    enabled: open && !!proof && !!service,
+    enabled: !!m && !!proof && !!service,
     queryFn: async () => {
       if (!service || !proof || !m) return null;
       const ctx = { project: escrow, milestone: Number(phase), evidenceUrl: proof };
@@ -47,40 +50,69 @@ export function ReviewNotice({ escrow, phase }: { escrow: Address; phase: bigint
   });
   const result = report.data;
   useEffect(() => {
-    if (!open || !result) return;
+    if (!eligible || !open || !result) return;
     const key = address + ":" + result.hash;
     if (last.current === key) return;
     last.current = key;
     toast.show({ kind: "success", title: "AI raporu hazır",
       body: "Kanıtları inceleyip kendi ödemen için karar verebilirsin." });
-  }, [open, address, result, toast]);
+  }, [eligible, open, address, result, toast]);
 
-  if (!open) return null;
-  const message = !proof ? "Bu bağlantı için otomatik inceleme yok."
-    : !service ? "AI hizmeti yapılandırılmamış."
-    : report.error?.message === "INVALID_REPORT" ? "Rapor doğrulanamadı ve gösterilmedi."
-    : report.isError ? "AI hizmetine ulaşılamıyor."
-    : report.isPending ? "Rapor kontrol ediliyor." : "Rapor henüz yayımlanmadı.";
+  const stateText = result ? "Rapor hazır"
+    : milestone.isError ? "Zincir verisi okunamadı"
+    : !m ? "Faz okunuyor"
+    : !m.evidenceURI ? "Kanıt bekleniyor"
+    : !proof ? "Manuel inceleme"
+    : !service ? "AI hizmeti bağlı değil"
+    : report.error?.message === "INVALID_REPORT" ? "Rapor doğrulanamadı"
+    : report.isError ? "AI hizmetine ulaşılamıyor"
+    : report.isPending ? "Rapor kontrol ediliyor"
+    : "Rapor henüz yayımlanmadı";
+  const message = milestone.isError ? "Monad bağlantısını kontrol et."
+    : !m ? "Milestone bilgileri zincirden okunuyor."
+    : !m.evidenceURI ? "Kurucu kanıt gönderdiğinde burada GitHub bağlantısı ve AI rapor durumu görünecek."
+    : !proof ? "AI yalnızca herkese açık, tam GitHub commit URL'lerini inceleyebilir. Kanıtı kendin inceleyebilirsin."
+    : !service ? "Canlı Gemini raporları için AI backend bağlantısı yapılandırılmalı."
+    : report.error?.message === "INVALID_REPORT" ? "Raporun özeti veya bağlamı eşleşmediği için sonuç gösterilmiyor."
+    : report.isError ? "Servis yanıt vermedi. Kanıtı kendin inceleyebilirsin."
+    : report.isPending ? "Yayımlanmış rapor aranıyor."
+    : "Platform operatörünün raporu yayımlaması bekleniyor. Kanıtı kendin inceleyebilirsin.";
+
   return (
-    <section className="neu space-y-3 p-6 md:p-8" aria-label="AI incelemesi">
-      <h2 className="font-display text-lg font-bold tracking-[-0.02em]">Faz {Number(phase) + 1} · AI incelemesi</h2>
-      <p className="text-[13px] text-muted">Rapor yalnızca bilgi verir. Ödeme için kendi kararın gerekir.</p>
-      {!result ? <p role="status" className="text-sm text-muted">{message} Kanıtları kendin inceleyebilirsin.</p> :
-        <details>
-          <summary className="cursor-pointer font-semibold">Bulguları incele ({result.review.findings.length})</summary>
-          {result.review.findings.map((finding, i) => (
-            <article key={i} className="mt-4 space-y-1 border-t border-line pt-3 text-sm">
-              <h3 className="font-semibold">{status[finding.status]} · {finding.criterion}</h3>
-              <p>{finding.explanation}</p>
-              {finding.sources.map((s, j) => (
-                <a key={j} className="block break-all text-accent-strong hover:text-accent" href={s.url} target="_blank" rel="noreferrer">{s.path}</a>
-              ))}
-            </article>
-          ))}
-          <p className="mt-3 text-sm text-muted">{result.review.limitation}</p>
-          <p className="mt-2 break-all text-xs">{result.anchored ? "Rapor özeti zincirle eşleşti" : "Rapor özeti zincirde kayıtlı değil"} · SHA-256 {result.hash}</p>
-        </details>}
-      {proof && <a className="hit inline-flex text-[13px] font-semibold text-accent-strong hover:text-accent" href={proof} target="_blank" rel="noreferrer">GitHub değişikliklerini aç</a>}
+    <section id="ai-inceleme" className="neu scroll-mt-28 space-y-4 p-6 md:p-8" aria-labelledby="ai-review-heading">
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <h2 id="ai-review-heading" className="flex items-center gap-2 font-display text-2xl font-bold tracking-[-0.02em]">
+          <Sparkles className="size-6 text-accent-strong" aria-hidden="true" /> AI incelemesi
+        </h2>
+        <span role="status" className={`rounded-full px-3 py-1 text-xs font-semibold ${result ? "bg-good-soft text-good" : "bg-accent-soft text-accent-strong"}`}>{stateText}</span>
+      </div>
+      <p className="text-sm leading-relaxed text-muted">Faz {Number(phase) + 1} · AI raporu danışma amaçlıdır. Ödeme için yatırımcının kendi kararı gerekir.</p>
+      {!result ? <p className="rounded-xl bg-surface p-4 text-sm leading-relaxed text-muted">{message}</p> :
+        <>
+          <div className="grid grid-cols-3 gap-2">
+            {(["positive", "negative", "unknown"] as const).map(key => (
+              <div key={key} className="rounded-xl bg-surface p-3">
+                <p className={`font-display text-2xl font-bold ${tone[key]}`}>{result.review.findings.filter(f => f.status === key).length}</p>
+                <p className="text-xs text-muted">{status[key]}</p>
+              </div>
+            ))}
+          </div>
+          <div className="space-y-3">
+            <h3 className="font-semibold">Bulgular ve kaynaklar</h3>
+            {result.review.findings.map((finding, i) => (
+              <article key={i} className="rounded-xl border border-line p-4 text-sm">
+                <h4 className={`font-semibold ${tone[finding.status]}`}>{status[finding.status]} · {finding.criterion}</h4>
+                <p className="mt-2 leading-relaxed text-muted">{finding.explanation}</p>
+                {finding.sources.map((source, j) => (
+                  <a key={j} className="mt-2 block break-all text-xs font-medium text-accent-strong hover:underline" href={source.url} target="_blank" rel="noreferrer">{source.path} ↗</a>
+                ))}
+              </article>
+            ))}
+          </div>
+          <p className="text-sm leading-relaxed text-muted">{result.review.limitation}</p>
+          <p className="break-all text-xs text-muted">{result.anchored ? "Rapor özeti zincirle eşleşti" : "Rapor özeti zincirde kayıtlı değil"} · SHA-256 {result.hash}</p>
+        </>}
+      {proof && <a className="hit inline-flex items-center gap-1.5 text-sm font-semibold text-accent-strong" href={proof} target="_blank" rel="noreferrer">GitHub değişikliklerini aç <ArrowUpRight className="size-4" /></a>}
     </section>
   );
 }

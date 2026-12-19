@@ -239,6 +239,7 @@ export function NativeProject({ escrow }: { escrow: Address }) {
         <p className="mt-3 max-w-2xl text-[16px] leading-[1.65] text-muted">{st.text}</p>
         <div className="mt-3 flex flex-wrap gap-x-5 gap-y-1 text-[13px] text-muted">
           <ExtLink href={addrUrl(escrow)}>Escrow kontratı</ExtLink>
+          <a href="#ai-inceleme" className="font-semibold text-accent-strong hover:underline">AI incelemesi ↓</a>
           <ExtLink href={addrUrl(founder)}>Kurucu {founder.slice(0, 6)}…{founder.slice(-4)}</ExtLink>
         </div>
       </header>
@@ -318,7 +319,7 @@ export function NativeProject({ escrow }: { escrow: Address }) {
             </ol>
           </Reveal>
 
-          {reviewing && active && !owner && a[4] === i && <ReviewNotice escrow={escrow} phase={i} />}
+          <ReviewNotice escrow={escrow} phase={i} />
 
           <Reveal className="neu p-6 md:p-8">
             <div className="flex items-center gap-3">
