@@ -15,16 +15,16 @@
 - Evidence-based AI report with limitations and integrity commitment; AI has no payment authority.
 - Independent escrow state fits Monad parallel execution; show only verified measurements.
 
-- Phase-based voluntary-exit fee (5% / 3% / 1% for three phases); protected refunds have no fee. Actual enforcement pending v1 contracts.
+- Phase-based voluntary-exit fee (5% / 3% / 1% for three phases); protected refunds have no fee. Enforced on-chain in v1 `MilestoneEscrow` (#34).
 
 ## Scope boundaries
-Testnet only. Rights are non-transferable protocol units, not legal equity or guaranteed returns. AI cannot establish truth or optimal real-world investment. No second-model pipeline, arbitration, secondary market or full project-creation form for this MVP. Clearly label mock portfolio history. See DECISIONS.md and CONTRACT_SPEC.md for exact terms. The legacy v0 contract and web ABI need migration; backend PR #25 is not yet fully integrated.
+Testnet only. Rights are non-transferable protocol units, not legal equity or guaranteed returns. AI cannot establish truth or optimal real-world investment. No second-model pipeline, arbitration, secondary market or full project-creation form for this MVP. Clearly label mock portfolio history. See DECISIONS.md and CONTRACT_SPEC.md for exact terms. v1 native-MON contracts (#34), web ABI (`apps/web/src/abi/v1/`, #44), Monad testnet deployment (#45), and advisory AI review backend (#25, #35, #39) are integrated.
 
 ## Prior art (researched)
 | Project | What it does | Gap we fill |
 |---|---|---|
-| Smart Invoice (Raid Guild) | escrow + milestones + arbitration, 1 client ↔ 1 provider | many backers, voting, rights |
+| Smart Invoice (Raid Guild) | escrow + milestones + arbitration, 1 client ↔ 1 provider | many backers, individual approval, rights |
 | dannwaneri/milestone-escrow (Monad) | single client↔freelancer USDC escrow, auto-release after timeout | crowdfunding, rights, refunds |
 | Milestone crowdfunding dApps (OpenPledge, Escrow Protocol…) | backer-approved releases | rights vesting with release, founder protection |
-| MolochDAO ragequit | pro-rata exit from treasury | inspiration for pro-rata refund |
+| MolochDAO ragequit | pro-rata exit from treasury | inspiration for individual uncommitted-balance refund |
 | Juicebox / Allo | programmable treasury / capital allocation | milestone-gated rights |
