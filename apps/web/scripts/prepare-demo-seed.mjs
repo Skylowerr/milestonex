@@ -2,7 +2,7 @@
 // Does NOT access a private key, sign, send, transfer funds, or deploy a factory.
 import { readFile } from "node:fs/promises";
 import { pathToFileURL } from "node:url";
-import { createPublicClient, http, parseAbi, encodeFunctionData, isAddress, zeroAddress } from "viem";
+import { createPublicClient, fallback, http, parseAbi, encodeFunctionData, isAddress, zeroAddress } from "viem";
 
 const catalog = JSON.parse(await readFile(new URL("../../../demo-projects/catalog.json", import.meta.url), "utf8"));
 export const factoryAbi = parseAbi([
@@ -32,8 +32,21 @@ async function main() {
       founder.toLowerCase() === reporter.toLowerCase()) {
     throw Error("Usage: node scripts/prepare-demo-seed.mjs FACTORY_ADDRESS FOUNDER_ADDRESS [REPORTER_ADDRESS]");
   }
-  const rpc = process.env.MONAD_RPC_URL ?? "https://testnet-rpc.monad.xyz";
-  const client = createPublicClient({ transport: http(rpc) });
+  const rpcUrls = [
+    ...new Set(
+      [
+        process.env.MONAD_RPC_URL?.trim(),
+        "https://monad-testnet.drpc.org",
+        "https://testnet-rpc.monad.xyz",
+      ].filter(Boolean)
+    ),
+  ];
+  const client = createPublicClient({
+    transport: fallback(
+      rpcUrls.map((url) => http(url, { retryCount: 2, retryDelay: 600, timeout: 15_000 })),
+      { rank: false }
+    ),
+  });
   if (await client.getChainId() !== 10143) throw Error("Monad testnet (10143) only.");
   const code = await client.getCode({ address: factory });
   if (!code || code === "0x") throw Error("Factory has no deployed code.");
