@@ -61,7 +61,7 @@ npm run lint && npm run build                # must pass before PR
 If forge cannot download solc: `--use /path/to/solc-0.8.28`.
 
 ## Monad rules — non-negotiable
-**Shared testnet budget (D25).** The entire team has **200 test MON total** across all
+**Shared testnet budget (D29).** The entire team has **200 test MON total** across all
 wallets, including gas, deployments, rehearsals and demos. Keep amounts small. Use
 0.01 MON per contribution and 0.1 MON per campaign as starting examples for demo
 scripts and UI presets. Scale milestone amounts accordingly. These are examples,
