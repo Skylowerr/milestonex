@@ -1,57 +1,73 @@
+import { BadgeCheck, FileCheck2, KeyRound, Scale, Undo2, Zap } from "lucide-react";
+import { EscrowScene } from "../Illustrations";
 import { Reveal } from "../Reveal";
 import { SectionHead } from "../SectionHead";
+import { IconWell } from "../ui";
 
 const SERVICES = [
   {
+    icon: KeyRound,
     title: "Proje başına kasa",
-    text: "Her projenin kendi escrow kontratı var. Para kurucunun cüzdanına değil, kurallara emanet; kampanyalar birbirinin durumuna dokunmaz.",
+    text: "Her projenin kendi escrow kontratı var. Para kurucunun cüzdanına değil, kurallara emanet.",
   },
   {
-    title: "Sermaye ağırlıklı oy",
-    text: "Her kademeyi destekçiler onaylar. Oy ağırlığı katkıyla orantılı, eşik toplam fonun yarısı. Sonucu herkes sonuçlandırabilir.",
+    icon: Scale,
+    title: "Destekçi onayı",
+    text: "Her aşamayı destekçiler onaylar. Oy ağırlığı katkıyla orantılı, sonucu herkes sonuçlandırabilir.",
   },
   {
+    icon: BadgeCheck,
     title: "Haklar parayla gelir",
-    text: "Proje hakları yalnızca para serbest kaldıkça oluşur. Ödeme ve hak aynı işlemde; biri olmadan diğeri olmaz.",
+    text: "Proje hakları yalnızca para serbest kaldıkça oluşur. Ödeme ve hak aynı işlemde yazılır.",
   },
   {
+    icon: Undo2,
     title: "Harcanmamış kısım geri",
-    text: "Proje durursa her destekçi kalan paydaki payını kendisi çeker. Kimseyi beklemez, kimseye muhtaç değildir.",
+    text: "Proje durursa her destekçi kalan paydaki payını kendisi çeker. Kimseyi beklemez.",
   },
   {
+    icon: FileCheck2,
     title: "Kanıtla ilerle",
-    text: "Kurucu her kademede kanıt bağlantısını ve hash'ini zincire yazar. Herkes aynı belgeye bakarak karar verir.",
+    text: "Kurucu her aşamada kanıt bağlantısını ve hash'ini zincire yazar. Herkes aynı belgeye bakar.",
   },
   {
+    icon: Zap,
     title: "Küçük katkı, gerçek söz",
-    text: "Monad dokümanlarına göre ücretler bir sentin altında, kesinlik 600 ms. Küçük bir katkı ve tek bir oy bile anlamlı.",
+    text: "Monad'da düşük ücret ve hızlı kesinlik sayesinde küçük bir katkı ve tek bir oy bile anlamlı.",
   },
 ];
 
 export function Services() {
   return (
-    <section id="hizmetler" className="scroll-mt-20 py-24 md:py-36">
-      <SectionHead
-        index="01"
-        eyebrow="Hizmetler"
-        lines={["Güven kodda.", <span key="2" className="text-accent">Söze gerek yok.</span>]}
-        lede="MilestoneX, küçük ekipler ile onları destekleyenler arasındaki anlaşmayı akıllı kontratlara taşır."
-      />
-      <ol className="mt-16 md:mt-24">
-        {SERVICES.map((s, i) => (
-          <Reveal as="li" key={s.title} delay={(i % 2) * 60}>
-            <div className="group grid grid-cols-[56px_1fr] items-baseline gap-x-6 gap-y-3 border-t border-line py-8 transition-colors duration-200 hover:border-accent-line md:grid-cols-[120px_1.1fr_1fr] md:gap-x-12 md:py-10">
-              <span className="font-poster text-3xl tabular-nums text-faint transition-colors duration-200 group-hover:text-accent md:text-5xl">
-                {String(i + 1).padStart(2, "0")}
-              </span>
-              <h3 className="font-display text-2xl font-semibold tracking-[-0.025em] transition-transform duration-300 ease-[var(--ease-spring)] group-hover:translate-x-1 md:text-[32px]">
-                {s.title}
-              </h3>
-              <p className="col-start-2 max-w-lg text-[16px] leading-[1.7] text-muted md:col-start-3">{s.text}</p>
-            </div>
+    <section id="hizmetler" className="scroll-mt-24 py-16 md:py-20">
+      <div className="grid gap-16 lg:grid-cols-[1fr_1.05fr] lg:gap-20">
+        <div className="lg:sticky lg:top-28 lg:self-start">
+          <SectionHead
+            eyebrow="Neden MilestoneX"
+            lines={["Güven kodda,", <span key="2" className="text-grad">söze gerek yok.</span>]}
+            lede="Küçük ekipler ile onları destekleyenler arasındaki anlaşmayı akıllı kontratlara taşıyoruz."
+          />
+          <Reveal delay={120} className="neu mt-10 overflow-hidden p-4 md:p-6">
+            <EscrowScene mode="lock" className="h-auto w-full" />
+            <p className="px-2 pb-2 text-center text-[13px] text-muted">Her pay aynı kasada kilitlenir, aşama onaylanana kadar bekler.</p>
           </Reveal>
-        ))}
-      </ol>
+        </div>
+        <ul className="flex flex-col gap-4">
+          {SERVICES.map((s, i) => (
+            <Reveal as="li" key={s.title} delay={i * 50}>
+              <div className="neu-soft neu-hover group flex items-start gap-5 p-6">
+                <IconWell className="transition-colors duration-200 group-hover:bg-accent group-hover:text-white">
+                  <s.icon className="size-5" strokeWidth={1.9} />
+                </IconWell>
+                <div>
+                  <h3 className="font-display text-[19px] font-bold tracking-[-0.02em]">{s.title}</h3>
+                  <p className="mt-1.5 text-[15px] leading-[1.65] text-muted">{s.text}</p>
+                </div>
+              </div>
+            </Reveal>
+          ))}
+        </ul>
+      </div>
     </section>
   );
 }

@@ -22,12 +22,12 @@ export function Sheet({ open, onClose, title, children }: { open: boolean; onClo
   if (!open || typeof document === "undefined") return null;
   return createPortal(
     <div className="fixed inset-0 z-50 flex items-end justify-center" role="dialog" aria-modal="true" aria-label={title}>
-      <button aria-label="Kapat" onClick={onClose} className="absolute inset-0 animate-fade-in cursor-default bg-black/40" />
-      <div className="relative w-full max-w-lg animate-sheet-in rounded-t-[28px] border border-b-0 border-line-strong bg-raised/95 px-6 pb-[max(24px,env(safe-area-inset-bottom))] pt-3 shadow-[0_-30px_60px_-20px_rgb(255_61_154/0.35)] backdrop-blur-xl md:px-8">
-        <div className="mx-auto h-1.5 w-12 rounded-full bg-white/20" />
+      <button aria-label="Kapat" onClick={onClose} className="absolute inset-0 animate-fade-in cursor-default bg-[#1b1d34]/25" />
+      <div className="relative w-full max-w-lg animate-sheet-in rounded-t-[32px] border border-b-0 border-white bg-[linear-gradient(180deg,#fff,var(--color-surface))] px-6 pb-[max(24px,env(safe-area-inset-bottom))] pt-3 shadow-[0_-24px_60px_-20px_rgb(110_84_255/0.25)] md:px-8">
+        <div className="mx-auto h-1.5 w-12 rounded-full bg-sunken shadow-[var(--shadow-well)]" />
         <div className="mt-5 flex items-center justify-between">
-          <p className="font-poster text-3xl uppercase tracking-[0.01em]">{title}</p>
-          <button onClick={onClose} aria-label="Kapat" className="hit rounded-full p-2 text-muted transition-colors hover:bg-white/10 hover:text-ink">
+          <p className="font-display text-2xl font-bold tracking-[-0.03em]">{title}</p>
+          <button onClick={onClose} aria-label="Kapat" className="hit rounded-full p-2 text-muted transition-colors hover:bg-sunken hover:text-ink">
             <X className="size-5" strokeWidth={1.75} />
           </button>
         </div>

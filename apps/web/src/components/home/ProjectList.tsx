@@ -25,12 +25,11 @@ export function ProjectList() {
   }, [hasMore, visible]);
 
   return (
-    <section id="projeler" className="scroll-mt-20 py-24 md:py-36">
+    <section id="projeler" className="scroll-mt-24 py-16 md:py-20">
       <SectionHead
-        index="03"
         eyebrow="Projeler"
-        lines={["Zincirdeki", <span key="2" className="text-accent">kampanyalar</span>]}
-        lede="Liste doğrudan zincirden okunur: durum, kademe, toplanan tutar. Bir projeye tıkla, kasasını aç."
+        lines={["Zincirdeki", <span key="2" className="text-grad">kampanyalar.</span>]}
+        lede="Liste doğrudan zincirden okunur: durum, aşama, toplanan tutar. Bir projeye tıkla, kasasını aç."
       />
 
       {!configured ? (
@@ -38,7 +37,7 @@ export function ProjectList() {
       ) : !loading && items.length === 0 ? (
         <Empty title="Henüz proje yok" text="Factory üzerinden oluşturulan projeler burada görünecek." />
       ) : (
-        <ul className="mt-16 border-b border-line md:mt-24">
+        <ul className="mt-12 flex flex-col gap-4 md:mt-16">
           {items.slice(0, visible).map((p, i) => (
             <Reveal as="li" key={p.address} delay={(i % PAGE) * 60}>
               <ProjectRow p={p} index={i} />
@@ -57,7 +56,7 @@ export function ProjectList() {
 
 function Empty({ title, text }: { title: string; text: string }) {
   return (
-    <Reveal className="mt-16 border-y border-line py-14 md:mt-24">
+    <Reveal className="neu mt-12 p-8 md:mt-16 md:p-10">
       <p className="font-display text-xl font-semibold">{title}</p>
       <p className="mt-2 max-w-md text-[15px] leading-[1.65] text-muted">{text}</p>
     </Reveal>
