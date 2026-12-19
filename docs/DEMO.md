@@ -31,6 +31,17 @@ A projesini kayıt için boş bırakın. B projesinde üç ayrı test hesabı ku
 - Aynı yatırımcıyla son fazı tamamlayın. Beklenen toplam ödeme 0.068 MON, iade 0.032 MON, kesinti sıfır. Bunlar yerel test beklentileridir. Gerçek işlem kimliklerini kayıt sırasında doğrulayın.
 - A projesinde tüm fazlar için onay ve ödeme gösterin. 120 saniyelik inceleme pencerelerini videoda zaman atlamasıyla belirtin. Kayıt süresi üç dakika olsa da gerçek üç aşamalı akış en az altı dakika sürer.
 
+## B projesinin zincir kopyasında hızlı prova
+
+`contracts` klasöründe PowerShell ile çalıştırın. Arşiv RPC'si üzerinden 89489247 numaralı bloktaki gerçek kontratlar okunur. Fonlar, roller ve zaman ilerlemesi yalnızca yerel Foundry ortamında simüle edilir. İmza gerekmez. Ortam değişkeni tanımlı değilse bu test atlanır.
+
+```powershell
+$env:DEMO_FORK_RPC = "https://monad-testnet.drpc.org"
+forge test --match-contract DemoBTest -vv
+```
+
+İkinci fazdaki ret ve iade sonrasında toplam 0,044 MON ödenmiş, 0,032 MON iade edilmiş ve üçüncü faz için 0,024 MON kalmış olmalıdır. İkinci yatırımcının 80 birimi korunur. A kampanyasına dokunulmaz. Bu prova canlı testnet üzerinde fonlama yapmaz.
+
 ## Teslim kontrolü
 
 Yalnızca zincirde doğrulanan işlem ve adresleri paylaşın. AI yoksa bunu açıkça belirtin. Proje hakları test birimleridir. Videoda teklif, kabul, yatırma, bireysel onay, ödemeyle hak kazanımı, kesintisiz iade ve kalan yatırımcının devamını gösterin. Gizli anahtar, servis anahtarı veya kurtarma kelimesi görüntülemeyin.

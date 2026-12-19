@@ -6,7 +6,7 @@
 
 - PR #34 contains the native escrow, factory and rights ledger. [Contract calls, timing and fees](docs/CONTRACT_SPEC.md) cover the 10,000-unit model. The contracts have local tests and still need independent review.
 - The [AI service](backend/ai-review/README.md) provides advisory evidence reports. The project page can notify a connected investor when a matching report is available. The investor makes the payment decision.
-- **MetaMask rehearsal** · [Run the local demo](docs/DEMO.md) using the opt-in `/demo` and `/demo/[escrow]` pages. These use the three v1 ABIs from #34. The public directory and legacy transaction panel still need #29. Do not use the legacy panel for native funds.
+- **MetaMask rehearsal** · [Run the local demo](docs/DEMO.md) using the opt-in `/demo` and `/demo/[escrow]` pages. These use the three v1 ABIs from #34. The main web pages also use the v1 interfaces after #44.
 
 ## Why Monad
 
