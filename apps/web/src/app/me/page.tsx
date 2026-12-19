@@ -19,8 +19,8 @@ export default function Portfolio() {
   const backed = positions.filter((x) => (x.contribution ?? 0n) > 0n);
   const founded = positions.filter((x) => x.isFounder);
   const totalIn = backed.reduce((a, x) => a + (x.contribution ?? 0n), 0n);
-  const totalRefundable = backed.reduce((a, x) => a + (x.project.state === 4 ? (x.refundable ?? 0n) : 0n), 0n);
-  const pendingVotes = backed.filter((x) => x.project.state === 2 && !x.voted).length;
+  const totalRefundable = backed.reduce((a, x) => a + (x.refundable ?? 0n), 0n);
+  const pendingVotes = backed.filter((x) => x.project.state === 2 && !x.voted && !x.exited).length;
   const withRights = positions.filter((x) => (x.rights ?? 0n) > 0n).length;
 
   async function claim(escrow: `0x${string}`) {
@@ -106,7 +106,7 @@ export default function Portfolio() {
                             <Button size="sm" disabled={tx.pending} onClick={() => claim(x.project.address)}>
                               <RotateCcw className="size-3.5" strokeWidth={2} /> İademi al
                             </Button>
-                          ) : x.project.state === 2 && !x.voted ? (
+                          ) : x.project.state === 2 && !x.voted && !x.exited ? (
                             <Link href={`/p/${x.project.address}`}>
                               <Button size="sm" variant="secondary">
                                 <Gavel className="size-3.5" strokeWidth={2} /> Karar ver
