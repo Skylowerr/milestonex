@@ -47,3 +47,12 @@ The signed-in investor sees an in-page notification while viewing a pending phas
 - Re-export ABI and notify frontend; verify native testnet deploy with real tx IDs. Until then v0 code/tests/ABI are historical and must not be presented as v1.
 
 See [team decisions](DECISIONS.md) through D47. Testnet deployment and end-to-end verification with the operator and web wallet remain pending.
+
+## Automated review of the merged v1 contracts (2026-12-19)
+No critical/high findings. Invariant fuzzing (≈15k random calls, 4 investors) held: balance == funded − released − refunded − feesClaimed; drain always ends at zero balance and zero reserved rights. Known limits, to disclose rather than claim otherwise:
+- **Sock-puppet minimum (M):** a founder-controlled wallet can fund and approve to reach a phase minimum; approvals stay individual, but the minimum is not a guarantee against a hostile founder.
+- **Rejecting founder wallet (L):** if the founder address rejects MON, approved tranches and fees stay in escrow and reserved rights do not vest. Use an EOA founder.
+- **Late finalize (L):** finalize right at `reviewEnd`; a finalize after the next submit deadline lets anyone `cancelExpired`.
+- **Unfunded accepted offer (L):** pins its rights until expiry; founders should accept only short-expiry offers.
+- **Exit fee (L):** investors can wait for review and `reject` fee-free, so D45 mainly applies before submission.
+- **Reservations of inactive investors (L)** stay until they call `claimRefund`; `backerCount` is never decremented (show it as "funded backers", not "active").
