@@ -12,7 +12,7 @@ export function ProjectCard({ p, featured = false }: { p: ProjectSummary; featur
       ? `Kademe ${Math.min(Number(p.current) + 1, Number(p.count))}/${p.count}`
       : "…";
   return (
-    <Link href={`/p/${p.address}`} className={`bento group flex h-full flex-col justify-between p-6 ${featured ? "md:p-8" : ""}`}>
+    <Link href={`/p/${p.address}`} className={`bento group flex h-full flex-col justify-between p-6 md:p-7 ${featured ? "md:p-9" : ""}`}>
       <div>
         <div className="flex items-start justify-between gap-3">
           <div className="flex flex-wrap gap-1.5">
@@ -25,7 +25,7 @@ export function ProjectCard({ p, featured = false }: { p: ProjectSummary; featur
           />
         </div>
         <h3
-          className={`mt-5 font-display font-medium tracking-[-0.025em] ${featured ? "text-3xl md:text-4xl" : "text-xl"}`}
+          className={`mt-5 ${featured ? "font-poster text-4xl uppercase tracking-[0.01em] md:text-5xl" : "font-display text-xl font-semibold tracking-[-0.02em]"}`}
         >
           {p.name ?? "…"}
         </h3>
@@ -44,9 +44,9 @@ export function ProjectCard({ p, featured = false }: { p: ProjectSummary; featur
           </span>
           <span className="tabular-nums text-muted">%{Math.round(progress)}</span>
         </div>
-        <div className="mt-2 h-1.5 overflow-hidden rounded-full bg-sunken">
+        <div className="mt-3 h-2 overflow-hidden rounded-full bg-white/[0.07]">
           <div
-            className="h-full rounded-full bg-accent transition-[width] duration-1000 ease-[var(--ease-soft)]"
+            className="h-full rounded-full bg-[linear-gradient(90deg,#9b6bff,#ff3d9a_60%,#ff8a3d)] shadow-[0_0_12px_rgb(255_61_154/0.6)] transition-[width] duration-1000 ease-[var(--ease-soft)]"
             style={{ width: `${progress}%` }}
           />
         </div>

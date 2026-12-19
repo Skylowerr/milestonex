@@ -1,25 +1,18 @@
 import { Coins, FileCheck2, Layers, RotateCcw, Vault, Vote, Zap } from "lucide-react";
 import type { ReactNode } from "react";
 import { Reveal } from "../Reveal";
-import { Eyebrow } from "../ui";
+import { SectionHead } from "../SectionHead";
 
 export function Services() {
   return (
-    <section id="hizmetler" className="scroll-mt-24 py-20">
-      <Reveal className="max-w-2xl">
-        <Eyebrow>Hizmetler</Eyebrow>
-        <h2 className="mt-3 font-display text-[clamp(34px,4.4vw,52px)] font-medium leading-[1.05] tracking-[-0.035em]">
-          Güven, kodun içinde.
-          <br />
-          <span className="text-muted">Söze gerek yok.</span>
-        </h2>
-        <p className="mt-4 text-[17px] leading-relaxed text-muted">
-          MilestoneX küçük ekipler ile onları destekleyenler arasındaki anlaşmayı akıllı kontratlara taşır. İşte
-          sunduklarımız.
-        </p>
-      </Reveal>
+    <section id="hizmetler" className="scroll-mt-20 py-24 md:py-32">
+      <SectionHead
+        eyebrow="Hizmetler"
+        lines={["Güven kodda.", <span key="2" className="text-sunset">Söze gerek yok.</span>]}
+        lede="MilestoneX, küçük ekipler ile onları destekleyenler arasındaki anlaşmayı akıllı kontratlara taşır. Kasa, oy, haklar ve iade: hepsi kuralla işler."
+      />
 
-      <div className="mt-12 grid auto-rows-[minmax(220px,auto)] gap-4 md:grid-cols-6">
+      <div className="mt-14 grid auto-rows-[minmax(240px,auto)] gap-4 md:mt-16 md:grid-cols-6 md:gap-5">
         <Tile className="md:col-span-4" delay={0} icon={<Vault />} title="Proje başına escrow"
           text="Her projenin kendi kontratı ve kendi kasası var. Para kurucunun cüzdanına değil, kurallara emanet.">
           <VaultArt />
@@ -64,13 +57,13 @@ function Tile({
 }) {
   return (
     <Reveal delay={delay} className={className}>
-      <div className="bento bento-hover group flex h-full flex-col justify-between gap-6 overflow-hidden p-7">
+      <div className="bento bento-hover group flex h-full flex-col justify-between gap-8 overflow-hidden p-7 md:p-8">
         <div>
-          <span className="flex size-11 items-center justify-center rounded-2xl bg-accent-soft text-accent transition-transform duration-500 ease-[var(--ease-soft)] group-hover:-translate-y-0.5 group-hover:scale-105 [&>svg]:size-[22px] [&>svg]:stroke-[1.75]">
+          <span className="flex size-12 items-center justify-center rounded-2xl bg-[linear-gradient(135deg,rgb(255_61_154/0.22),rgb(155_107_255/0.22))] text-accent-strong ring-1 ring-inset ring-white/10 transition-transform duration-300 ease-[var(--ease-spring)] group-hover:-translate-y-0.5 group-hover:scale-110 [&>svg]:size-[22px] [&>svg]:stroke-[1.75]">
             {icon}
           </span>
-          <h3 className="mt-5 font-display text-[21px] font-medium tracking-[-0.02em]">{title}</h3>
-          <p className="mt-2 max-w-md text-[15px] leading-relaxed text-muted">{text}</p>
+          <h3 className="mt-6 font-display text-[22px] font-semibold tracking-[-0.02em]">{title}</h3>
+          <p className="mt-2.5 max-w-md text-[15px] leading-[1.6] text-muted">{text}</p>
         </div>
         {children}
       </div>
@@ -89,7 +82,7 @@ function VaultArt() {
         >
           <p className="text-xs text-muted">{p}</p>
           <div className="mt-3 h-1.5 overflow-hidden rounded-full bg-surface">
-            <div className="h-full rounded-full bg-accent/70" style={{ width: `${[72, 45, 90][i]}%` }} />
+            <div className="h-full rounded-full bg-[linear-gradient(90deg,#ff3d9a,#ff8a3d)]" style={{ width: `${[72, 45, 90][i]}%` }} />
           </div>
           <p className="mt-2 text-[11px] text-faint">ayrı escrow</p>
         </div>
@@ -119,7 +112,7 @@ function SpeedArt() {
       {Array.from({ length: 18 }).map((_, i) => (
         <span
           key={i}
-          className="w-full rounded-md bg-accent/15 transition-colors duration-500 group-hover:bg-accent/30"
+          className="w-full rounded-md bg-[linear-gradient(180deg,#ff3d9a,#9b6bff)] opacity-40 transition-opacity duration-300 group-hover:opacity-90"
           style={{ height: `${10 + ((i * 7) % 22)}px`, transitionDelay: `${i * 25}ms` }}
         />
       ))}

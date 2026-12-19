@@ -35,10 +35,10 @@ function Project({ escrow }: { escrow: Address }) {
   const progress = pct(p.funded, p.target);
 
   return (
-    <div className="pb-10 pt-8">
+    <div className="pb-10 pt-10 md:pt-14">
       <Link
         href="/#projeler"
-        className="group inline-flex items-center gap-1.5 text-sm text-muted transition-colors hover:text-ink"
+        className="hit group inline-flex items-center gap-1.5 text-sm text-muted transition-colors hover:text-ink"
       >
         <ArrowLeft className="size-4 transition-transform duration-300 group-hover:-translate-x-0.5" strokeWidth={1.75} />
         Projeler
@@ -52,7 +52,7 @@ function Project({ escrow }: { escrow: Address }) {
             <Users className="size-3.5" strokeWidth={2} /> {p.backers?.toString() ?? "…"} destekçi
           </Badge>
         </div>
-        <h1 className="mt-4 font-display text-[clamp(36px,5vw,60px)] font-medium leading-[1.02] tracking-[-0.045em]">
+        <h1 className="mt-5 font-poster text-[clamp(48px,7vw,96px)] uppercase leading-[0.92] tracking-[0.005em] [text-shadow:4px_5px_0_#14071f]">
           {p.name ?? <span className="text-faint">Yükleniyor…</span>}
         </h1>
         <div className="mt-3 flex flex-wrap gap-x-5 gap-y-1 text-[13px] text-muted">
@@ -63,17 +63,17 @@ function Project({ escrow }: { escrow: Address }) {
       </header>
 
       {/* Stats bento */}
-      <div className="mt-8 grid gap-4 md:grid-cols-4">
+      <div className="mt-10 grid gap-4 md:grid-cols-4 md:gap-5">
         <Reveal className="md:col-span-2">
-          <div className="bento h-full p-6">
+          <div className="bento h-full p-6 md:p-8">
             <p className="text-[13px] text-muted">Toplanan</p>
-            <p className="mt-2 font-display text-4xl font-medium tabular-nums tracking-[-0.04em]">
+            <p className="mt-3 font-display text-5xl font-semibold tabular-nums tracking-[-0.04em]">
               {fmtAmount(p.funded)}
               <span className="text-xl text-muted"> / {fmtAmount(p.target)} {UNIT}</span>
             </p>
-            <div className="mt-5 h-2 overflow-hidden rounded-full bg-sunken">
+            <div className="mt-6 h-2.5 overflow-hidden rounded-full bg-white/[0.07]">
               <div
-                className="h-full rounded-full bg-accent transition-[width] duration-1000 ease-[var(--ease-soft)]"
+                className="h-full rounded-full bg-[linear-gradient(90deg,#9b6bff,#ff3d9a_60%,#ff8a3d)] shadow-[0_0_14px_rgb(255_61_154/0.6)] transition-[width] duration-1000 ease-[var(--ease-soft)]"
                 style={{ width: `${progress}%` }}
               />
             </div>
@@ -88,11 +88,11 @@ function Project({ escrow }: { escrow: Address }) {
         </Reveal>
       </div>
 
-      <div className="mt-4 grid items-start gap-4 lg:grid-cols-3">
+      <div className="mt-4 grid items-start gap-4 md:mt-5 md:gap-5 lg:grid-cols-3">
         <Reveal className="lg:col-span-2">
           <Milestones data={data} />
         </Reveal>
-        <div className="space-y-4 lg:sticky lg:top-20">
+        <div className="space-y-4 md:space-y-5 lg:sticky lg:top-20">
           <Reveal delay={80}>
             <ActionPanel data={data} />
           </Reveal>
@@ -110,10 +110,11 @@ function Project({ escrow }: { escrow: Address }) {
 
 function Stat({ label, value, tone }: { label: string; value: string; tone?: "good" }) {
   return (
-    <div className="bento flex h-full flex-col justify-between p-6">
+    <div className="bento flex h-full flex-col justify-between p-6 md:p-8">
       <p className="text-[13px] text-muted">{label}</p>
-      <p className={`mt-6 font-display text-3xl font-medium tabular-nums tracking-[-0.04em] ${tone === "good" ? "text-good" : ""}`}>
-        {value} <span className="text-base text-muted">{UNIT}</span>
+      <p className="mt-8 font-display text-4xl font-semibold tabular-nums tracking-[-0.04em]">
+        <span className={tone === "good" ? "text-money" : ""}>{value}</span>
+        {" "}<span className="text-base text-muted">{UNIT}</span>
       </p>
     </div>
   );
