@@ -1,13 +1,24 @@
 import { defineChain } from "viem";
 
 // Source: https://docs.monad.xyz/ai/current-facts — re-check before the demo.
+// Keep drpc ahead of the public Monad RPC because testnet-rpc.monad.xyz frequently returns 429.
+export const RPC_URLS = [
+  ...new Set(
+    [
+      process.env.NEXT_PUBLIC_RPC_URL?.trim(),
+      "https://monad-testnet.drpc.org",
+      "https://testnet-rpc.monad.xyz",
+    ].filter((u): u is string => Boolean(u))
+  ),
+];
+
 export const monadTestnet = defineChain({
   id: 10143,
   name: "Monad Testnet",
   nativeCurrency: { name: "MON", symbol: "MON", decimals: 18 },
   rpcUrls: {
     default: {
-      http: [process.env.NEXT_PUBLIC_RPC_URL ?? "https://testnet-rpc.monad.xyz"],
+      http: RPC_URLS,
       webSocket: [process.env.NEXT_PUBLIC_WS_URL ?? "wss://testnet-rpc.monad.xyz"],
     },
   },
