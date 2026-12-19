@@ -21,7 +21,7 @@ protocol). Record answers here: status `DECIDED`, date/time, who decided, one-li
 
 ## Decided
 - D36 · Platform prepares the AI report; founders cannot edit the published report · Osman · 2026-12-19 · AI remains advisory; enforceable implementation and independent review remain pending.
-- D9 · Oversubscription: accept only the remaining target amount and show the accepted amount before the transaction · Osman · 2026-12-19 · Native MON handling and return of any excess require safe implementation.
+- D9 · Oversubscription is allowed: investment may exceed the campaign funding target; e.g. with 90 MON funded against a 100 MON target, a 20 MON investment may be accepted in full · Osman · 2026-12-19 · Supersedes the previous accept-only-remaining decision. Excess-funding milestone allocation, rights, refunds, any upper limit and impact on existing agreements remain OPEN; implement only after terms are agreed.
 - D5 (partial) · Review window for the demo: 120 seconds · Osman · 2026-12-19 · Other funding and submission deadlines remain OPEN; demo production belongs to Emirhan.
 - D33 · Refunds are withdrawable only to the wallet that funded the investment · Osman · 2026-12-19 · Investor-controlled return destination.
 - D34 · AI report must present positive and negative findings with evidence links and state when evidence is insufficient; AI remains advisory · Osman · 2026-12-19 · Reduce investor manipulation risk; this does not guarantee factual accuracy.
