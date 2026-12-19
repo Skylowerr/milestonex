@@ -4,7 +4,7 @@ import type { Abi } from "viem";
 import { useConnect } from "wagmi";
 import { ArrowUpRight, Gavel, RotateCcw, Wallet } from "lucide-react";
 import { MilestoneEscrowAbi } from "@/lib/contracts";
-import { fmtAmount, STATE_TR, UNIT } from "@/lib/labels";
+import { fmtAmount, fmtUnits, STATE_TR, UNIT } from "@/lib/labels";
 import { useTx } from "@/lib/tx";
 import { useDirectory, usePositions } from "@/lib/useDirectory";
 import { Reveal } from "@/components/Reveal";
@@ -60,7 +60,7 @@ export default function Portfolio() {
             <dl className="grid grid-cols-2 gap-4 md:grid-cols-4 md:gap-6">
               <Tile label={`Toplam katkı (${UNIT})`} value={fmtAmount(totalIn)} />
               <Tile label="Hak birimi olan proje" value={String(withRights)} />
-              <Tile label="Oy bekleyen aşama" value={String(pendingVotes)} tone={pendingVotes ? "warn" : undefined} />
+              <Tile label="Karar bekleyen aşama" value={String(pendingVotes)} tone={pendingVotes ? "warn" : undefined} />
               <Tile label={`İade edilebilir (${UNIT})`} value={fmtAmount(totalRefundable)} tone={totalRefundable ? "good" : undefined} />
             </dl>
           </Reveal>
@@ -85,7 +85,7 @@ export default function Portfolio() {
                 <ul>
                   {backed.map((x) => {
                     const st = x.project.state !== undefined ? STATE_TR[x.project.state] : undefined;
-                    const refundable = x.project.state === 4 ? (x.refundable ?? 0n) : 0n;
+                    const refundable = x.refundable ?? 0n;
                     return (
                       <li
                         key={x.project.address}
@@ -99,7 +99,7 @@ export default function Portfolio() {
                           {st && <Badge tone={st.tone} className="mt-1">{st.label}</Badge>}
                         </Link>
                         <Num label="Katkın" value={`${fmtAmount(x.contribution)} ${UNIT}`} />
-                        <Num label="Hak birimin" value={fmtAmount(x.rights, 18)} />
+                        <Num label="Hak birimin" value={fmtUnits(x.rights)} />
                         <Num label="İade edilebilir" value={refundable ? `${fmtAmount(refundable)} ${UNIT}` : x.hasRefunded ? "Alındı" : "—"} />
                         <div className="col-span-2 flex justify-end md:col-span-1">
                           {refundable > 0n ? (
@@ -109,7 +109,7 @@ export default function Portfolio() {
                           ) : x.project.state === 2 && !x.voted ? (
                             <Link href={`/p/${x.project.address}`}>
                               <Button size="sm" variant="secondary">
-                                <Gavel className="size-3.5" strokeWidth={2} /> Oy ver
+                                <Gavel className="size-3.5" strokeWidth={2} /> Karar ver
                               </Button>
                             </Link>
                           ) : (
@@ -136,7 +136,7 @@ export default function Portfolio() {
                       <div>
                         <p className="font-medium">{x.project.name}</p>
                         <p className="mt-1 text-[13px] text-muted">
-                          {fmtAmount(x.project.released)} {UNIT} aldın · {fmtAmount(x.rights, 18)} hak birimi
+                          {fmtAmount(x.project.released)} {UNIT} aldın · {fmtUnits(x.rights)} hak
                         </p>
                       </div>
                       <ArrowUpRight className="size-5 text-faint transition-all group-hover:text-accent" strokeWidth={1.75} />

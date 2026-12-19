@@ -55,7 +55,7 @@ Verified on 2026-12-19 by reading the factory registry, deployment receipts and 
 
 The three setup transactions cost **1.1185311 test MON** altogether. Funding deadlines on 2026-12-19 are 12:33:02 UTC for A and 12:50:29 UTC for B. Both deployments have a zero reporter address. Off-chain AI review is optional and neither campaign can anchor reports on-chain.
 
-Use these public values with the v1 interfaces in `apps/web/src/abi/v1/`. The legacy transaction panel remains incompatible.
+Use these public values with the v1 interfaces in `apps/web/src/abi/v1/` (main pages migrated in #44).
 
 ```dotenv
 NEXT_PUBLIC_FACTORY=0x69D16305ec09435F2c3F13445fe31C2B40BFdEbc

@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { ArrowUpRight } from "lucide-react";
-import { fmtAmount, MODE_TR, pct, STATE_TR, UNIT } from "@/lib/labels";
+import { fmtAmount, pct, STATE_TR, UNIT } from "@/lib/labels";
 import type { ProjectSummary } from "@/lib/useDirectory";
 import { Ring } from "./charts";
 import { Badge } from "./ui";
@@ -25,8 +25,6 @@ export function ProjectRow({ p }: { p: ProjectSummary; index: number }) {
         <h3 className="truncate font-display text-xl font-bold tracking-[-0.02em] md:text-[22px]">{p.name ?? "…"}</h3>
         <div className="mt-2 flex flex-wrap items-center gap-x-2 gap-y-1 text-[13px] text-muted">
           <Badge tone={st?.tone}>{st?.label ?? "…"}</Badge>
-          {p.mode !== undefined && <span>{MODE_TR[p.mode]} modu</span>}
-          <span aria-hidden>·</span>
           <span>{p.backers?.toString() ?? "…"} destekçi</span>
           <span aria-hidden>·</span>
           <span>{step}</span>

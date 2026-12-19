@@ -1,5 +1,5 @@
 import { formatUnits } from "viem";
-import { USD_DECIMALS } from "./contracts";
+import { MON_DECIMALS } from "./contracts";
 
 export type Tone = "neutral" | "accent" | "good" | "bad" | "warn";
 
@@ -7,25 +7,29 @@ export type Tone = "neutral" | "accent" | "good" | "bad" | "warn";
 export const STATE_TR: { label: string; tone: Tone }[] = [
   { label: "Fonlanıyor", tone: "accent" },
   { label: "Aktif", tone: "neutral" },
-  { label: "Oylamada", tone: "warn" },
+  { label: "İncelemede", tone: "warn" },
   { label: "Tamamlandı", tone: "good" },
   { label: "İptal edildi", tone: "bad" },
 ];
 
 export const MSTATUS_TR: { label: string; tone: Tone }[] = [
   { label: "Bekliyor", tone: "neutral" },
-  { label: "Oylamada", tone: "warn" },
-  { label: "Ödendi", tone: "good" },
-  { label: "Reddedildi", tone: "bad" },
+  { label: "İncelemede", tone: "warn" },
+  { label: "Eşik aşıldı", tone: "good" },
+  { label: "Eşik aşılmadı", tone: "bad" },
 ];
 
-export const MODE_TR = ["Çoğunluk", "İyimser"] as const;
+export const UNIT = "MON";
 
-export const UNIT = "mUSD";
-
-export function fmtAmount(v?: bigint, decimals = USD_DECIMALS) {
+export function fmtAmount(v?: bigint, decimals = MON_DECIMALS) {
   if (v === undefined) return "…";
-  return Number(formatUnits(v, decimals)).toLocaleString("tr-TR", { maximumFractionDigits: 2 });
+  return Number(formatUnits(v, decimals)).toLocaleString("tr-TR", { maximumFractionDigits: 4 });
+}
+
+/** Rights units (0 decimals, out of 10,000) as a percentage string. */
+export function fmtUnits(v?: bigint) {
+  if (v === undefined) return "…";
+  return `%${(Number(v) / 100).toLocaleString("tr-TR", { maximumFractionDigits: 2 })}`;
 }
 
 export function pct(part?: bigint, whole?: bigint) {

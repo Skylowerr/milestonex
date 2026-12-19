@@ -24,7 +24,6 @@ const short = (a: string) => `${a.slice(0, 6)}…${a.slice(-4)}`;
 export function Footer() {
   const contracts = [
     { label: "Proje fabrikası", addr: ADDR.factory },
-    { label: "Test doları (mUSD)", addr: ADDR.usd },
   ];
   return (
     <footer className="relative isolate mt-12 px-4 pb-6">

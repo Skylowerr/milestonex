@@ -4,7 +4,7 @@ import { use } from "react";
 import { formatUnits, isAddress, type Address } from "viem";
 import { ArrowLeft, ArrowUpRight, Users } from "lucide-react";
 import { addrUrl } from "@/lib/chain";
-import { fmtAmount, MODE_TR, pct, STATE_TR, UNIT } from "@/lib/labels";
+import { fmtAmount, pct, STATE_TR, UNIT } from "@/lib/labels";
 import { useProject } from "@/components/project/useProject";
 import { Milestones } from "@/components/project/Milestones";
 import { ActionPanel } from "@/components/project/ActionPanel";
@@ -15,9 +15,9 @@ import { Reveal } from "@/components/Reveal";
 import { Badge } from "@/components/ui";
 import { CountUp, Meter, Ring } from "@/components/charts";
 import { MonadMarks } from "@/components/MonadMarks";
-import { USD_DECIMALS } from "@/lib/contracts";
+import { MON_DECIMALS } from "@/lib/contracts";
 
-const toN = (v?: bigint) => (v === undefined ? undefined : Number(formatUnits(v, USD_DECIMALS)));
+const toN = (v?: bigint) => (v === undefined ? undefined : Number(formatUnits(v, MON_DECIMALS)));
 
 export default function ProjectPage({ params }: { params: Promise<{ escrow: string }> }) {
   const raw = use(params).escrow;
@@ -53,7 +53,6 @@ function Project({ escrow }: { escrow: Address }) {
       <header className="mt-6 animate-fade-up">
         <div className="flex flex-wrap items-center gap-2">
           {st && <Badge tone={st.tone}>{st.label}</Badge>}
-          {p.mode !== undefined && <Badge>{MODE_TR[p.mode]} modu</Badge>}
           <Badge>
             <Users className="size-3.5" strokeWidth={2} /> {p.backers?.toString() ?? "…"} destekçi
           </Badge>
@@ -101,7 +100,7 @@ function Project({ escrow }: { escrow: Address }) {
             <RightsPanel data={data} />
           </Reveal>
           <Reveal delay={200}>
-            <RiskBox mode={p.mode} />
+            <RiskBox />
           </Reveal>
         </div>
       </div>
