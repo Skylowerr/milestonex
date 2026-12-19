@@ -20,6 +20,9 @@ protocol). Record answers here: status `DECIDED`, date/time, who decided, one-li
 - D6, D7 (audience QR onboarding & gas drip) — QR / live audience plan dropped; presentation is a 3-min video.
 
 ## Decided
+- D37 · Milestone budgets are targets/minimums, not caps: a 100 MON phase may receive 300 MON if investors choose and the founder accepts the corresponding agreement. Investors see each phase's funding allocation before committing. · Osman · 2026-12-19 · Keep the testnet amounts small for the demo; exact tranche and rights allocation must be agreed before funding.
+- D38 · AI can suggest an illustrative testnet funding allocation across phases based on disclosed budgets, funding gaps and milestone evidence; investors choose their own amount and make the final decision. · Osman · 2026-12-19 · No automatic payment, no real investment recommendation or return prediction. MVP uses a simple advisory approach.
+- D39 · One advisory AI review is sufficient for the hackathon; no second-model review pipeline in the four-hour remaining MVP. · Osman · 2026-12-19 · Keep existing source references, unknown findings and report integrity checks; prioritize working demo.
 - D36 · Platform prepares the AI report; founders cannot edit the published report · Osman · 2026-12-19 · AI remains advisory; enforceable implementation and independent review remain pending.
 - D9 · Oversubscription is allowed: investment may exceed the campaign funding target; e.g. with 90 MON funded against a 100 MON target, a 20 MON investment may be accepted in full · Osman · 2026-12-19 · Supersedes the previous accept-only-remaining decision. Excess-funding milestone allocation, rights, refunds, any upper limit and impact on existing agreements remain OPEN; implement only after terms are agreed.
 - D5 (partial) · Review window for the demo: 120 seconds · Osman · 2026-12-19 · Other funding and submission deadlines remain OPEN; demo production belongs to Emirhan.
