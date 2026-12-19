@@ -21,6 +21,9 @@ protocol). Record answers here: status `DECIDED`, date/time, who decided, one-li
 - D6, D7 (audience QR onboarding & gas drip) — QR / live audience plan dropped; presentation is a 3-min video.
 
 ## Decided
+- D30 · AI reviews milestone evidence and produces an investor-friendly advisory report; each investor retains the final release decision · Osman · 2026-12-19 · AI cannot independently authorize payment; anti-manipulation design pending.
+- D31 · When the milestone minimum budget is reached, individually approved portions become payable; subsequent individual approvals also become payable separately · Osman · 2026-12-19 · Per-investor settlement implementation and edge cases pending.
+- D32 · Investor proposes contribution amount and project-right allocation; founder accepts agreed terms before funding · Osman · 2026-12-19 · Agreement and funding implementation pending; project rights are testnet units, not legal equity.
 - D1 · Name **MilestoneX**; web hero tagline in Turkish "Sözlere değil, ilerlemeye fonla." (EN pitch line stays "Fund progress, not promises") · Emirhan · 2026-12-19 · Web owner asked for the name first, then its description, on the landing page.
 - D12 · Light mode, Mercury-inspired: warm off-white canvas, white bento cards, deep ink text, single indigo accent (#5266EB), Inter Tight (display) + Inter (text), lucide line icons (SF Symbols feel), soft fade/lift transitions · Emirhan · 2026-12-19 · Web owner's preference; bento-grid layout.
 - D28 · Web UI language: **Turkish** · Emirhan · 2026-12-19 · Web owner's request. (Video narration language is still D13.)
