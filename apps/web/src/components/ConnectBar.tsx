@@ -23,9 +23,9 @@ import { Button } from "./ui";
 import { useToast } from "./Toaster";
 
 const NAV = [
-  { href: "/#hizmetler", label: "Hizmetler" },
-  { href: "/#nasil", label: "Nasıl çalışır" },
-  { href: "/#projeler", label: "Projeler" },
+  { href: "/hizmetler", label: "Hizmetler" },
+  { href: "/nasil-calisir", label: "Nasıl çalışır" },
+  { href: "/projeler", label: "Projeler" },
   { href: "/me", label: "Portföyüm" },
 ];
 
@@ -38,29 +38,42 @@ export function ConnectBar() {
     window.addEventListener("scroll", on, { passive: true });
     return () => window.removeEventListener("scroll", on);
   }, []);
+  const isActive = (href: string) => pathname === href || pathname.startsWith(`${href}/`);
 
   return (
-    <header
-      className={`stage-dim sticky top-0 z-40 transition-all duration-500 ease-[var(--ease-soft)] ${
-        scrolled ? "border-b border-white/60 bg-canvas/80 shadow-[0_8px_24px_-16px_rgb(163_177_198/0.6)] backdrop-blur-xl" : "border-b border-transparent"
-      }`}
-    >
-      <div className="mx-auto flex h-[72px] max-w-6xl items-center justify-between px-6">
+    <header className="stage-dim sticky top-0 z-40 px-4 pt-3">
+      <div
+        className={`mx-auto flex h-16 max-w-6xl items-center justify-between rounded-full pl-5 pr-2 transition-[background-color,box-shadow,border-color] duration-500 ease-[var(--ease-soft)] md:pl-6 ${
+          scrolled
+            ? "border border-white bg-raised/85 shadow-[0_12px_32px_-14px_rgb(110_84_255/0.25),0_2px_8px_-4px_rgb(163_177_198/0.5)] backdrop-blur-xl"
+            : "border border-transparent"
+        }`}
+      >
         <Link href="/" aria-label="MilestoneX ana sayfa" className="transition-opacity hover:opacity-80">
           <Wordmark />
         </Link>
-        <nav className="hidden items-center gap-1 rounded-full bg-sunken/70 p-1 shadow-[var(--shadow-well)] md:flex">
-          {NAV.map((n) => (
-            <Link
-              key={n.href}
-              href={n.href}
-              className={`flex h-9 items-center rounded-full px-4 text-sm font-medium transition-[background-color,color,box-shadow] duration-150 hover:text-ink ${
-                pathname === n.href ? "bg-raised text-ink shadow-[var(--shadow-soft)]" : "text-muted"
-              }`}
-            >
-              {n.label}
-            </Link>
-          ))}
+        <nav className="hidden items-center gap-2 md:flex">
+          {NAV.map((n) => {
+            const active = isActive(n.href);
+            return (
+              <Link
+                key={n.href}
+                href={n.href}
+                aria-current={active ? "true" : undefined}
+                className={`group relative flex h-10 items-center px-3.5 text-[14px] font-semibold transition-colors duration-150 ${
+                  active ? "text-accent-strong" : "text-ink-2 hover:text-ink"
+                }`}
+              >
+                {n.label}
+                <span
+                  aria-hidden
+                  className={`absolute bottom-1 left-1/2 h-[3px] -translate-x-1/2 rounded-full bg-[linear-gradient(90deg,var(--color-indigo),var(--color-accent))] transition-[width,opacity] duration-300 ease-[var(--ease-spring)] ${
+                    active ? "w-5 opacity-100" : "w-0 opacity-0 group-hover:w-3 group-hover:opacity-60"
+                  }`}
+                />
+              </Link>
+            );
+          })}
         </nav>
         <WalletButton />
       </div>
@@ -84,8 +97,13 @@ function WalletButton() {
   useEffect(() => {
     if (!open) return;
     const close = (e: MouseEvent) => !menuRef.current?.contains(e.target as Node) && setOpen(false);
+    const esc = (e: KeyboardEvent) => e.key === "Escape" && setOpen(false);
     document.addEventListener("mousedown", close);
-    return () => document.removeEventListener("mousedown", close);
+    document.addEventListener("keydown", esc);
+    return () => {
+      document.removeEventListener("mousedown", close);
+      document.removeEventListener("keydown", esc);
+    };
   }, [open]);
 
   const wrongChain = isConnected && chainId !== monadTestnet.id;
@@ -150,19 +168,23 @@ function WalletButton() {
     <div className="relative" ref={menuRef}>
       <button
         onClick={() => setOpen((o) => !o)}
-        className="flex h-10 items-center gap-2.5 rounded-full border border-white bg-raised pl-3.5 pr-3 text-sm shadow-[var(--shadow-soft)] transition-[box-shadow] duration-150 active:shadow-[var(--shadow-press)]"
+        className="flex h-11 items-center gap-2.5 rounded-full border border-white bg-raised pl-4 pr-3 text-sm shadow-[var(--shadow-soft)] transition-[box-shadow] duration-150 outline-none focus-visible:ring-2 focus-visible:ring-accent/40 active:shadow-[var(--shadow-press)]"
       >
         <span className="relative flex size-2">
           <span className="absolute inset-0 animate-ping rounded-full bg-good/50" />
           <span className="relative size-2 rounded-full bg-good" />
         </span>
-        <span className="text-muted tabular-nums">{mon} MON</span>
-        <span className="font-medium tabular-nums text-ink">{short}</span>
+        <span className="font-semibold tabular-nums text-ink">{short}</span>
         <ChevronDown className={`size-4 text-faint transition-transform duration-300 ${open ? "rotate-180" : ""}`} strokeWidth={1.75} />
       </button>
       {open && (
-        <div className="absolute right-0 mt-2 w-64 origin-top-right animate-toast-in rounded-[20px] border border-white bg-raised p-1.5 shadow-[var(--shadow-lift)]">
-          <p className="px-3 pb-1 pt-2 text-xs text-faint">{monadTestnet.name}</p>
+        <div className="absolute right-0 mt-3 w-72 origin-top-right animate-toast-in rounded-[20px] border border-white bg-raised p-1.5 shadow-[var(--shadow-lift)]">
+          <div className="well m-1 mb-2 rounded-[16px] px-4 py-3.5">
+            <p className="text-[12px] font-medium text-muted">Bakiye · {monadTestnet.name}</p>
+            <p className="mt-1 font-display text-2xl font-bold tracking-[-0.03em] tabular-nums text-ink">
+              {mon} <span className="text-sm font-semibold text-muted">MON</span>
+            </p>
+          </div>
           <MenuItem
             icon={
               <span className="icon-swap">
