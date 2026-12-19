@@ -1,137 +1,120 @@
 @import "tailwindcss";
 @import "@fontsource-variable/inter";
-@import "@fontsource-variable/inter-tight";
-@import "@fontsource/anton";
-@import "@fontsource/yellowtail";
+@import "@fontsource-variable/manrope";
 
 /*
- * MilestoneX "Sunset Vice" design tokens — dark, rich, neon-sunset palette
- * (night purple canvas, hot pink + sunset orange accents, money green, gold).
- * Original theme: no third-party logos, fonts or characters.
+ * MilestoneX "Soft ledger": minimalist with a light touch of neumorphism.
+ * Cool off-white canvas, raised white surfaces with soft dual shadows, inset wells for
+ * tracks and inputs, one Monad-purple accent and a short indigo→purple gradient.
  *
- * Spacing: 4px base, rhythm 8 / 12 / 16 / 24 / 32 / 48 / 64 / 96 / 128.
- * Sections = py-24 md:py-32 · cards = p-6 md:p-8 · grid gaps = 4 (cards) / 6 (groups).
+ * Spacing: 8px grid. Container 1152px, gutter 24px (gap-6).
+ * Sections py-24 md:py-32 · card p-6 md:p-8 · radius 28 (card) / 20 (inner) / 14 (chip).
  */
 @theme {
   --font-sans: "Inter Variable", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
-  --font-display: "Inter Tight Variable", "Inter Variable", ui-sans-serif, system-ui, sans-serif;
-  --font-poster: "Anton", "Impact", "Haettenschweiler", "Arial Narrow Bold", sans-serif;
-  --font-script: "Yellowtail", "Brush Script MT", cursive;
+  --font-display: "Manrope Variable", "Inter Variable", ui-sans-serif, system-ui, sans-serif;
 
-  --color-canvas: #0d0717;
-  --color-surface: #170d27;
-  --color-raised: #1f1234;
-  --color-sunken: #241640;
-  --color-line: rgb(255 255 255 / 0.08);
-  --color-line-strong: rgb(255 255 255 / 0.16);
+  --color-canvas: #eef1f6;
+  --color-surface: #f6f8fb;
+  --color-raised: #ffffff;
+  --color-sunken: #e7ebf2;
+  --color-line: rgb(27 29 52 / 0.07);
+  --color-line-strong: rgb(27 29 52 / 0.13);
 
-  --color-ink: #fbf4ff;
-  --color-ink-2: #ddd0ee;
-  --color-muted: #a896c2;
-  --color-faint: #6f5e8c;
+  --color-ink: #1b1d34;
+  --color-ink-2: #3c4060;
+  --color-muted: #6c7190;
+  --color-faint: #a3a8bf;
 
-  --color-accent: #ff3d9a;
-  --color-accent-strong: #ff74b8;
-  --color-accent-soft: rgb(255 61 154 / 0.14);
-  --color-accent-line: rgb(255 61 154 / 0.38);
+  --color-accent: #6e54ff;
+  --color-accent-strong: #5a3ff0;
+  --color-accent-soft: rgb(110 84 255 / 0.09);
+  --color-accent-line: rgb(110 84 255 / 0.28);
+  --color-indigo: #4f6bff;
+  --color-coin: #f2b544;
 
-  --color-violet: #9b6bff;
-  --color-sunset: #ff8a3d;
-  --color-gold: #ffd166;
-  --color-cyan: #36e2e8;
+  --color-good: #12a06b;
+  --color-good-soft: rgb(18 160 107 / 0.1);
+  --color-bad: #e0484e;
+  --color-bad-soft: rgb(224 72 78 / 0.09);
+  --color-warn: #c77a1c;
+  --color-warn-soft: rgb(199 122 28 / 0.11);
 
-  --color-good: #3be29a;
-  --color-good-soft: rgb(59 226 154 / 0.13);
-  --color-bad: #ff5470;
-  --color-bad-soft: rgb(255 84 112 / 0.14);
-  --color-warn: #ffb547;
-  --color-warn-soft: rgb(255 181 71 / 0.14);
+  --radius-card: 28px;
+  --radius-inner: 20px;
+  --radius-chip: 14px;
 
-  --radius-card: 18px;
-  --shadow-card: inset 0 1px 0 rgb(255 255 255 / 0.06), 0 1px 2px rgb(0 0 0 / 0.4), 0 12px 32px -16px rgb(0 0 0 / 0.6);
-  --shadow-lift: inset 0 1px 0 rgb(255 255 255 / 0.06), 0 16px 40px -20px rgb(0 0 0 / 0.7);
-  --shadow-glow: 0 0 0 1px rgb(255 61 154 / 0.45), 0 10px 30px -6px rgb(255 61 154 / 0.55);
+  --shadow-card: 12px 12px 32px rgb(163 177 198 / 0.3), -10px -10px 28px rgb(255 255 255 / 0.9);
+  --shadow-lift: 16px 18px 40px rgb(163 177 198 / 0.4), -12px -12px 32px rgb(255 255 255 / 1);
+  --shadow-soft: 6px 6px 16px rgb(163 177 198 / 0.28), -6px -6px 14px rgb(255 255 255 / 0.9);
+  --shadow-press: inset 4px 4px 10px rgb(163 177 198 / 0.35), inset -4px -4px 10px rgb(255 255 255 / 0.9);
+  --shadow-well: inset 3px 3px 7px rgb(163 177 198 / 0.38), inset -3px -3px 7px rgb(255 255 255 / 0.95);
+  --shadow-btn: 0 10px 24px -8px rgb(90 63 240 / 0.55), inset 0 1px 0 rgb(255 255 255 / 0.25);
 
-  /* Snappy for direct manipulation, soft for reveals, spring for follow-through */
   --ease-soft: cubic-bezier(0.22, 1, 0.36, 1);
   --ease-snap: cubic-bezier(0.2, 0, 0, 1);
   --ease-spring: cubic-bezier(0.34, 1.56, 0.64, 1);
 
   --animate-fade-up: fade-up 0.7s var(--ease-soft) both;
-  --animate-fade-in: fade-in 0.4s var(--ease-soft) both;
+  --animate-fade-in: fade-in 0.35s var(--ease-soft) both;
   --animate-toast-in: toast-in 0.32s var(--ease-spring) both;
-  --animate-float: float 6s ease-in-out infinite;
   --animate-sheet-in: sheet-in 0.42s var(--ease-spring) both;
-  --animate-shine: shine 3.2s linear infinite;
+  --animate-drift: drift 16s ease-in-out infinite;
 
   @keyframes fade-up {
-    from { opacity: 0; transform: translateY(18px); filter: blur(6px); }
-    to { opacity: 1; transform: none; filter: none; }
+    from { opacity: 0; transform: translateY(16px); }
+    to { opacity: 1; transform: none; }
   }
   @keyframes fade-in {
     from { opacity: 0; }
     to { opacity: 1; }
   }
   @keyframes toast-in {
-    from { opacity: 0; transform: translateY(12px) scale(0.96); }
+    from { opacity: 0; transform: translateY(12px) scale(0.97); }
     to { opacity: 1; transform: none; }
-  }
-  @keyframes float {
-    0%, 100% { transform: translateY(0); }
-    50% { transform: translateY(-8px); }
   }
   @keyframes sheet-in {
     from { transform: translateY(100%); }
     to { transform: none; }
   }
-  @keyframes shine {
-    from { background-position: 0% 50%; }
-    to { background-position: 200% 50%; }
+  @keyframes drift {
+    0%, 100% { transform: translate3d(0, 0, 0) rotate(0deg); }
+    50% { transform: translate3d(0, -12px, 0) rotate(6deg); }
   }
 }
 
 html {
   scroll-behavior: smooth;
-  color-scheme: dark;
+  color-scheme: light;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
 }
 
 body {
+  position: relative;
   background: var(--color-canvas);
   color: var(--color-ink);
   font-family: var(--font-sans);
-  font-feature-settings: "cv11", "ss01", "ss03";
+  font-feature-settings: "cv11", "ss01";
 }
 
-/* Ambient layers: soft sunset glows + film grain so the page never looks flat */
+/* One quiet wash of colour behind the top of the page */
 body::before {
   content: "";
-  position: fixed;
-  inset: 0;
-  z-index: -2;
+  position: absolute;
+  inset: 0 0 auto 0;
+  height: 960px;
+  z-index: -1;
   pointer-events: none;
   background:
-    radial-gradient(70vw 50vw at 100% 0%, rgb(255 61 154 / 0.07), transparent 60%),
-    radial-gradient(60vw 50vw at 0% 100%, rgb(155 107 255 / 0.06), transparent 60%);
-}
-body::after {
-  content: "";
-  position: fixed;
-  inset: 0;
-  z-index: 60;
-  pointer-events: none;
-  opacity: 0.035;
-  mix-blend-mode: overlay;
-  background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='160' height='160'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>");
+    radial-gradient(46rem 24rem at 85% -4%, rgb(110 84 255 / 0.11), transparent 70%),
+    radial-gradient(38rem 22rem at 5% 8%, rgb(79 107 255 / 0.07), transparent 70%);
 }
 
 ::selection {
-  background: rgb(255 61 154 / 0.35);
-  color: #fff;
+  background: rgb(110 84 255 / 0.2);
 }
 
-/* Hanging punctuation: quotes/bullets sit outside the text block (Safari native, others via class) */
 h1, h2, h3, blockquote, .hang {
   hanging-punctuation: first last;
 }
@@ -139,28 +122,55 @@ h1, h2, h3, blockquote, .hang {
   text-indent: -0.42em;
 }
 
-/* Gradient text used for poster headlines and money figures */
-.text-sunset {
-  background: linear-gradient(92deg, #ffd166 0%, #ff8a3d 28%, #ff3d9a 62%, #9b6bff 100%);
-  background-size: 200% 100%;
+.text-grad {
+  background: linear-gradient(100deg, var(--color-indigo) 0%, var(--color-accent) 60%, #8b5cf6 100%);
   -webkit-background-clip: text;
   background-clip: text;
   color: transparent;
 }
-.text-money {
-  background: linear-gradient(180deg, #b4ffd9 0%, #3be29a 60%, #1fae70 100%);
-  -webkit-background-clip: text;
-  background-clip: text;
-  color: transparent;
+.tabular {
+  font-variant-numeric: tabular-nums;
 }
 
-/* Scroll-reveal with follow-through (see components/Reveal.tsx) */
+/* ── Surfaces ── */
+.neu {
+  position: relative;
+  background: linear-gradient(150deg, #ffffff 0%, var(--color-surface) 100%);
+  border-radius: var(--radius-card);
+  box-shadow: var(--shadow-card);
+  border: 1px solid rgb(255 255 255 / 0.8);
+}
+.neu-soft {
+  background: linear-gradient(150deg, #ffffff 0%, var(--color-surface) 100%);
+  border-radius: var(--radius-inner);
+  box-shadow: var(--shadow-soft);
+  border: 1px solid rgb(255 255 255 / 0.8);
+}
+.neu-hover {
+  transition:
+    transform 0.2s var(--ease-snap),
+    box-shadow 0.25s var(--ease-snap);
+}
+.neu-hover:hover {
+  transform: translateY(-2px);
+  box-shadow: var(--shadow-lift);
+}
+.neu-hover:active {
+  transform: translateY(0);
+  box-shadow: var(--shadow-press);
+}
+.well {
+  background: var(--color-sunken);
+  box-shadow: var(--shadow-well);
+}
+
+/* Scroll-reveal with follow-through (components/Reveal.tsx) */
 .reveal {
   opacity: 0;
-  transform: translateY(20px) scale(0.985);
+  transform: translateY(18px);
   transition:
-    opacity 0.7s var(--ease-soft),
-    transform 0.8s var(--ease-spring);
+    opacity 0.6s var(--ease-soft),
+    transform 0.75s var(--ease-spring);
   transition-delay: var(--reveal-delay, 0ms);
 }
 .reveal.is-visible {
@@ -168,45 +178,22 @@ h1, h2, h3, blockquote, .hang {
   transform: none;
 }
 
-/* Reveal with masks: the text slides up from behind a clip */
+/* Reveal with masks */
 .mask-reveal {
   clip-path: inset(0 0 100% 0);
-  transform: translateY(0.35em);
+  transform: translateY(0.4em);
   transition:
-    clip-path 0.9s var(--ease-soft),
-    transform 0.9s var(--ease-soft);
+    clip-path 0.85s var(--ease-soft),
+    transform 0.85s var(--ease-soft);
   transition-delay: var(--reveal-delay, 0ms);
 }
 .is-visible .mask-reveal,
 .mask-reveal.is-visible {
-  clip-path: inset(-0.2em -0.2em -0.2em -0.2em);
+  clip-path: inset(-0.2em -0.2em -0.25em -0.2em);
   transform: none;
 }
 
-/* Glass bento card: layered surface, inner highlight, neon lift on hover */
-.bento {
-  position: relative;
-  background: var(--color-surface);
-  border: 1px solid var(--color-line);
-  border-radius: var(--radius-card);
-  box-shadow: var(--shadow-card);
-  transition:
-    transform 0.2s var(--ease-snap),
-    box-shadow 0.25s var(--ease-snap),
-    border-color 0.25s var(--ease-snap);
-}
-a.bento:hover,
-.bento-hover:hover {
-  transform: translateY(-3px);
-  box-shadow: var(--shadow-lift);
-  border-color: var(--color-accent-line);
-}
-a.bento:active,
-.bento-hover:active {
-  transform: translateY(-1px) scale(0.995);
-}
-
-/* Bigger hit areas (Fitts): invisible padding around small targets */
+/* Bigger hit areas (Fitts) */
 .hit {
   position: relative;
 }
@@ -216,7 +203,7 @@ a.bento:active,
   inset: -10px;
 }
 
-/* Pulse to confirm: ring that expands once after a confirmed transaction */
+/* Pulse to confirm */
 .pulse-confirm {
   position: relative;
 }
@@ -225,12 +212,12 @@ a.bento:active,
   position: absolute;
   inset: 0;
   border-radius: inherit;
-  box-shadow: 0 0 0 0 rgb(59 226 154 / 0.7);
+  box-shadow: 0 0 0 0 rgb(18 160 107 / 0.5);
   animation: pulse-ring 0.9s var(--ease-soft) 2;
   pointer-events: none;
 }
 @keyframes pulse-ring {
-  to { box-shadow: 0 0 0 18px rgb(59 226 154 / 0); }
+  to { box-shadow: 0 0 0 16px rgb(18 160 107 / 0); }
 }
 
 /* Crossfade icons with blur */
@@ -250,24 +237,15 @@ a.bento:active,
   transform: scale(0.6);
 }
 
-/* Stage focus: everything but the active layer recedes */
+/* Stage focus */
 .stage-dim {
   transition:
     filter 0.3s var(--ease-soft),
     transform 0.3s var(--ease-soft);
 }
 body[data-stage="focus"] .stage-dim {
-  filter: blur(3px) brightness(0.55) saturate(0.8);
+  filter: blur(4px) saturate(0.8);
   transform: scale(0.985);
-}
-
-/* Retro sunset sun with scanline cut-outs */
-.sun {
-  background: linear-gradient(180deg, #ffd166 0%, #ff8a3d 45%, #ff3d9a 80%);
-  -webkit-mask: repeating-linear-gradient(180deg, #000 0 14px, transparent 14px 20px) bottom / 100% 52% no-repeat,
-    linear-gradient(#000, #000) top / 100% 48% no-repeat;
-  mask: repeating-linear-gradient(180deg, #000 0 14px, transparent 14px 20px) bottom / 100% 52% no-repeat,
-    linear-gradient(#000, #000) top / 100% 48% no-repeat;
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -287,9 +265,4 @@ body[data-stage="focus"] .stage-dim {
     transform: none;
     clip-path: none;
   }
-}
-
-@keyframes ticker {
-  from { transform: translateX(0); }
-  to { transform: translateX(-50%); }
 }

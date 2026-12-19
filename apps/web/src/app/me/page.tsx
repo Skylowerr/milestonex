@@ -33,19 +33,19 @@ export default function Portfolio() {
   }
 
   return (
-    <div className="pb-10 pt-14 md:pt-20">
+    <div className="pb-10 pt-12 md:pt-16">
       <div className="animate-fade-up">
         <Eyebrow>Portföyüm</Eyebrow>
-        <h1 className="mt-4 font-poster text-[clamp(48px,7vw,96px)] uppercase leading-[0.92] tracking-[0.005em] ">
-          Desteklediğin <span className="text-accent">projeler</span>
+        <h1 className="mt-4 font-display text-[clamp(40px,5.6vw,68px)] font-extrabold leading-[1.02] tracking-[-0.045em]">
+          Desteklediğin <span className="text-grad">projeler</span>
         </h1>
-        <p className="mt-5 max-w-xl text-[17px] leading-[1.65] text-ink-2">Katkıların, hak birimlerin ve iade edilebilir tutarların; hepsi zincirden.</p>
+        <p className="mt-5 max-w-xl text-[17px] leading-[1.7] text-muted">Katkıların, hak birimlerin ve iade edilebilir tutarların; hepsi zincirden.</p>
       </div>
 
       {!address ? (
         <Reveal className="mt-10">
-          <div className="bento flex flex-col items-center px-6 py-16 text-center">
-            <span className="flex size-12 items-center justify-center rounded-2xl bg-sunken text-muted">
+          <div className="neu flex flex-col items-center px-6 py-16 text-center">
+            <span className="flex size-12 items-center justify-center rounded-2xl bg-raised text-accent shadow-[var(--shadow-soft)]">
               <Wallet className="size-6" strokeWidth={1.6} />
             </span>
             <p className="mt-4 font-medium">Portföyünü görmek için cüzdan bağla</p>
@@ -56,18 +56,18 @@ export default function Portfolio() {
         </Reveal>
       ) : (
         <>
-          <Reveal className="mt-12 border-y border-line-strong">
-            <dl className="grid grid-cols-2 md:grid-cols-4 md:divide-x md:divide-line">
+          <Reveal className="mt-10">
+            <dl className="grid grid-cols-2 gap-4 md:grid-cols-4 md:gap-6">
               <Tile label={`Toplam katkı (${UNIT})`} value={fmtAmount(totalIn)} />
               <Tile label="Hak birimi olan proje" value={String(withRights)} />
-              <Tile label="Oy bekleyen kademe" value={String(pendingVotes)} tone={pendingVotes ? "warn" : undefined} />
+              <Tile label="Oy bekleyen aşama" value={String(pendingVotes)} tone={pendingVotes ? "warn" : undefined} />
               <Tile label={`İade edilebilir (${UNIT})`} value={fmtAmount(totalRefundable)} tone={totalRefundable ? "good" : undefined} />
             </dl>
           </Reveal>
 
-          <Reveal className="mt-10">
-            <div className="overflow-hidden">
-              <div className="hidden grid-cols-[1.6fr_1fr_1fr_1fr_1.2fr] gap-4 border-b border-line py-3 text-[12px] font-semibold uppercase tracking-[0.14em] text-muted md:grid">
+          <Reveal className="mt-8">
+            <div className="neu overflow-hidden px-6 md:px-8">
+              <div className="hidden grid-cols-[1.6fr_1fr_1fr_1fr_1.2fr] gap-4 border-b border-line py-5 text-[12px] font-semibold text-muted md:grid">
                 <span>Proje</span>
                 <span className="text-right">Katkın</span>
                 <span className="text-right">Hak birimin</span>
@@ -89,7 +89,7 @@ export default function Portfolio() {
                     return (
                       <li
                         key={x.project.address}
-                        className="grid grid-cols-2 items-center gap-x-4 gap-y-2 border-b border-line py-5 transition-colors md:grid-cols-[1.6fr_1fr_1fr_1fr_1.2fr]"
+                        className="grid grid-cols-2 items-center gap-x-4 gap-y-2 border-b border-line py-5 transition-colors last:border-b-0 md:grid-cols-[1.6fr_1fr_1fr_1fr_1.2fr]"
                       >
                         <Link href={`/p/${x.project.address}`} className="group col-span-2 md:col-span-1">
                           <p className="flex items-center gap-1 font-medium">
@@ -128,11 +128,11 @@ export default function Portfolio() {
 
           {founded.length > 0 && (
             <Reveal className="mt-10">
-              <h2 className="font-display text-xl font-medium tracking-[-0.02em]">Kurucusu olduğun projeler</h2>
+              <h2 className="font-display text-xl font-bold tracking-[-0.02em]">Kurucusu olduğun projeler</h2>
               <ul className="mt-4 grid gap-4 md:grid-cols-2">
                 {founded.map((x) => (
                   <li key={x.project.address}>
-                    <Link href={`/p/${x.project.address}`} className="bento group flex items-center justify-between p-5">
+                    <Link href={`/p/${x.project.address}`} className="neu-soft neu-hover group flex items-center justify-between p-6">
                       <div>
                         <p className="font-medium">{x.project.name}</p>
                         <p className="mt-1 text-[13px] text-muted">
@@ -154,9 +154,9 @@ export default function Portfolio() {
 
 function Tile({ label, value, tone }: { label: string; value: string; tone?: "good" | "warn" }) {
   return (
-    <div className="py-6 md:px-8 md:first:pl-0">
-      <dt className="text-[12px] font-semibold uppercase tracking-[0.16em] text-muted">{label}</dt>
-      <dd className={`mt-2 font-display text-3xl font-semibold tabular-nums tracking-[-0.03em] ${tone === "good" ? "text-good" : tone === "warn" ? "text-warn" : ""}`}>
+    <div className="neu-soft p-5 md:p-6">
+      <dt className="text-[13px] font-medium text-muted">{label}</dt>
+      <dd className={`mt-3 font-display text-3xl font-bold tabular-nums tracking-[-0.03em] ${tone === "good" ? "text-good" : tone === "warn" ? "text-warn" : ""}`}>
         {value}
       </dd>
     </div>

@@ -108,7 +108,7 @@ export function ActionPanel({ data }: { data: ProjectData }) {
     body = (
       <>
         {user.isFounder ? (
-          <Hint icon={<CircleDollarSign />} title="Fonlama sürüyor" text="Kurucu kendi projesini fonlayamaz. Hedef dolunca ilk kademe başlar." />
+          <Hint icon={<CircleDollarSign />} title="Fonlama sürüyor" text="Kurucu kendi projesini fonlayamaz. Hedef dolunca ilk aşama başlar." />
         ) : fundingOpen ? (
           <div>
             <Title icon={<CircleDollarSign />}>Projeyi fonla</Title>
@@ -132,11 +132,11 @@ export function ActionPanel({ data }: { data: ProjectData }) {
               <p className="text-sm text-muted">
                 {p.name} · bakiyen <b className="tabular-nums text-ink">{fmtAmount(user.usdBalance)} {UNIT}</b>
               </p>
-              <div className="mt-5 flex items-center rounded-2xl border border-line-strong bg-black/20 px-5 transition-colors focus-within:border-accent">
+              <div className="mt-5 flex items-center well rounded-[20px] px-5 ring-accent/40 transition-shadow focus-within:ring-2">
                 <input
                   inputMode="decimal"
                   autoFocus
-                  className="h-16 w-full bg-transparent font-display text-3xl font-semibold tabular-nums outline-none"
+                  className="h-16 w-full bg-transparent font-display text-3xl font-bold tabular-nums tracking-[-0.03em] outline-none"
                   value={amount}
                   onChange={(x) => setAmount(x.target.value.replace(",", "."))}
                   aria-label="Tutar"
@@ -148,8 +148,8 @@ export function ActionPanel({ data }: { data: ProjectData }) {
                   <button
                     key={i}
                     onClick={() => v && setAmount(v)}
-                    className={`h-11 rounded-xl border text-sm font-semibold tabular-nums transition-colors duration-150 ${
-                      amount === v ? "border-accent bg-accent-soft text-accent-strong" : "border-line-strong bg-white/[0.04] text-ink-2 hover:bg-white/[0.08]"
+                    className={`h-11 rounded-[14px] text-sm font-semibold tabular-nums transition-[box-shadow,color,background-color] duration-150 active:scale-[0.97] ${
+                      amount === v ? "bg-accent-soft text-accent-strong shadow-[var(--shadow-press)]" : "bg-raised text-ink-2 shadow-[var(--shadow-soft)] hover:text-accent-strong"
                     }`}
                   >
                     {i === 3 ? "Kalanı" : v}
@@ -162,7 +162,7 @@ export function ActionPanel({ data }: { data: ProjectData }) {
               <p className="mt-4 text-xs leading-[1.6] text-muted">
                 {(user.allowance ?? 0n) < (amt ?? 0n)
                   ? "İki adım: önce harcama onayı, makbuz gelince fonlama (Monad'da aynı cüzdandan art arda işlem göndermiyoruz)."
-                  : "Tek işlem. Para proje kasasında kilitli kalır; kademe onaylanmadan kurucuya geçmez."}
+                  : "Tek işlem. Para proje kasasında kilitli kalır; aşama onaylanmadan kurucuya geçmez."}
               </p>
               <div className="mt-6 flex gap-3">
                 <Button variant="secondary" className="flex-1" onClick={closeSheet}>
@@ -183,10 +183,10 @@ export function ActionPanel({ data }: { data: ProjectData }) {
       <>
         {user.isFounder && !submitExpired ? (
           <div>
-            <Title icon={<FileUp />}>Kademe {Number(p.current) + 1} kanıtını gönder</Title>
+            <Title icon={<FileUp />}>Aşama {Number(p.current) + 1} kanıtını gönder</Title>
             <p className="mt-1 text-[13px] text-muted">Bağlantı ve keccak256 hash&apos;i zincire yazılır.</p>
             <input
-              className="mt-4 h-12 w-full rounded-2xl border border-line-strong bg-black/20 px-4 text-sm outline-none transition-colors focus:border-accent"
+              className="well mt-4 h-12 w-full rounded-[14px] px-4 text-sm outline-none ring-accent/40 transition-shadow focus:ring-2"
               placeholder="https://github.com/…/commit/…"
               value={proof}
               onChange={(x) => setProof(x.target.value)}
@@ -209,11 +209,11 @@ export function ActionPanel({ data }: { data: ProjectData }) {
           <Hint
             icon={<FileUp />}
             title="Kurucunun kanıtı bekleniyor"
-            text={cur ? `Kademe ${Number(p.current) + 1} için son teslime ${fmtCountdown(Number(cur.submitDeadline) - now)} var.` : ""}
+            text={cur ? `Aşama ${Number(p.current) + 1} için son teslime ${fmtCountdown(Number(cur.submitDeadline) - now)} var.` : ""}
           />
         ) : null}
         {submitExpired && (
-          <CancelExpired onClick={() => esc("İptal", "cancelExpired")} pending={tx.pending} text="Kurucu kademe teslim süresini kaçırdı." />
+          <CancelExpired onClick={() => esc("İptal", "cancelExpired")} pending={tx.pending} text="Kurucu aşama teslim süresini kaçırdı." />
         )}
       </>
     );
@@ -223,7 +223,7 @@ export function ActionPanel({ data }: { data: ProjectData }) {
       <>
         {reviewOpen && isBacker && !voted ? (
           <div>
-            <Title icon={<Gavel />}>Kademe {Number(p.current) + 1} için oyun</Title>
+            <Title icon={<Gavel />}>Aşama {Number(p.current) + 1} için oyun</Title>
             <p className="mt-1 text-[13px] text-muted">
               Oy ağırlığın: <b className="tabular-nums text-ink">{fmtAmount(user.contribution)} {UNIT}</b>. Tek oy, geri alınamaz.
             </p>
@@ -240,7 +240,7 @@ export function ActionPanel({ data }: { data: ProjectData }) {
           <Hint
             icon={<CircleCheck />}
             title={data.optimisticVote ? "Oyun işleniyor…" : "Oyun zincirde"}
-            text={data.optimisticVote ? "Çubukta hemen gösterdik; makbuz gelince kesinleşir." : "Bu kademe için oyunu kullandın."}
+            text={data.optimisticVote ? "Çubukta hemen gösterdik; makbuz gelince kesinleşir." : "Bu aşama için oyunu kullandın."}
           />
         ) : reviewOpen ? (
           <Hint icon={<Gavel />} title="Oylama sürüyor" text={user.isFounder ? "Destekçiler kanıtını değerlendiriyor." : "Yalnızca destekçiler oy verebilir."} />
@@ -278,14 +278,14 @@ export function ActionPanel({ data }: { data: ProjectData }) {
         <Hint icon={<Ban />} title="Proje iptal edildi" text="Bu cüzdan için iade edilecek tutar yok." />
       );
   } else if (p.state === STATE.Completed) {
-    body = <Hint icon={<PartyPopper />} title="Proje tamamlandı" text="Tüm kademeler onaylandı; ödemeler ve haklar dağıtıldı." />;
+    body = <Hint icon={<PartyPopper />} title="Proje tamamlandı" text="Tüm aşamalar onaylandı; ödemeler ve haklar dağıtıldı." />;
   } else {
     body = <p className="text-sm text-muted">Yükleniyor…</p>;
   }
 
   return (
-    <div key={pulse} className={`bento p-6 md:p-7 ${pulse ? "pulse-confirm" : ""}`}>
-      <p className="mb-5 text-[12px] font-semibold uppercase tracking-[0.2em] text-muted">İşlemler</p>
+    <div key={pulse} className={`neu p-6 md:p-8 ${pulse ? "pulse-confirm" : ""}`}>
+      <p className="mb-5 text-[13px] font-semibold text-muted">İşlemler</p>
       {body}
     </div>
   );
@@ -293,7 +293,7 @@ export function ActionPanel({ data }: { data: ProjectData }) {
 
 function Title({ icon, children }: { icon: React.ReactNode; children: React.ReactNode }) {
   return (
-    <p className="flex items-center gap-2 font-display text-lg font-medium tracking-[-0.02em] [&>svg]:size-5 [&>svg]:stroke-[1.75] [&>svg]:text-gold">
+    <p className="flex items-center gap-2 font-display text-lg font-bold tracking-[-0.02em] [&>svg]:size-5 [&>svg]:stroke-[1.9] [&>svg]:text-accent">
       {icon}
       {children}
     </p>
@@ -303,8 +303,8 @@ function Title({ icon, children }: { icon: React.ReactNode; children: React.Reac
 function Hint({ icon, title, text, children }: { icon: React.ReactNode; title: string; text: string; children?: React.ReactNode }) {
   return (
     <div>
-      <span className="flex size-11 items-center justify-center rounded-2xl bg-white/[0.06] text-gold [&>svg]:size-5 [&>svg]:stroke-[1.75]">{icon}</span>
-      <p className="mt-3 font-medium">{title}</p>
+      <span className="flex size-11 items-center justify-center rounded-2xl bg-raised text-accent shadow-[var(--shadow-soft)] [&>svg]:size-5 [&>svg]:stroke-[1.9]">{icon}</span>
+      <p className="mt-4 font-display font-bold tracking-[-0.01em]">{title}</p>
       {text && <p className="mt-1 text-[13px] leading-relaxed text-muted">{text}</p>}
       {children}
     </div>

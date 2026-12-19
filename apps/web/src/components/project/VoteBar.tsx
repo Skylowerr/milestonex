@@ -21,10 +21,10 @@ export function VoteBar({
   const n = pct(no, total);
   const py = pct(pendingYes, total);
   const pn = pct(pendingNo, total);
-  const stripes = "[background-image:repeating-linear-gradient(135deg,rgb(255_255_255/0.35)_0_6px,transparent_6px_12px)]";
+  const stripes = "[background-image:repeating-linear-gradient(135deg,rgb(255_255_255/0.5)_0_6px,transparent_6px_12px)]";
   return (
     <div>
-      <div className="relative h-3 overflow-hidden rounded-full bg-white/[0.07]">
+      <div className="well relative h-3 overflow-hidden rounded-full">
         <div
           className="absolute inset-y-0 left-0 bg-good transition-[width] duration-500 ease-[var(--ease-spring)]"
           style={{ width: `${y}%` }}
@@ -41,7 +41,7 @@ export function VoteBar({
           className={`absolute inset-y-0 bg-bad/50 ${stripes} transition-[width,right] duration-300 ease-[var(--ease-spring)]`}
           style={{ right: `${n}%`, width: `${pn}%` }}
         />
-        <div className="absolute inset-y-[-2px] left-1/2 w-0.5 -translate-x-1/2 rounded bg-white/80" />
+        <div className="absolute inset-y-[-2px] left-1/2 w-0.5 -translate-x-1/2 rounded bg-ink/40" />
       </div>
       <div className="mt-2 flex justify-between text-xs tabular-nums text-muted">
         <span className="font-semibold text-good">Evet %{(y + py).toFixed(1)}</span>
