@@ -33,13 +33,13 @@ export default function Portfolio() {
   }
 
   return (
-    <div className="pb-10 pt-12">
+    <div className="pb-10 pt-14 md:pt-20">
       <div className="animate-fade-up">
         <Eyebrow>Portföyüm</Eyebrow>
-        <h1 className="mt-3 font-display text-[clamp(36px,5vw,56px)] font-medium leading-[1.02] tracking-[-0.045em]">
-          Desteklediğin projeler
+        <h1 className="mt-4 font-poster text-[clamp(48px,7vw,96px)] uppercase leading-[0.92] tracking-[0.005em] [text-shadow:4px_5px_0_#14071f]">
+          Desteklediğin <span className="text-sunset">projeler</span>
         </h1>
-        <p className="mt-3 max-w-xl text-[17px] text-muted">Katkıların, hak birimlerin ve iade edilebilir tutarların; hepsi zincirden.</p>
+        <p className="mt-5 max-w-xl text-[17px] leading-[1.65] text-ink-2">Katkıların, hak birimlerin ve iade edilebilir tutarların; hepsi zincirden.</p>
       </div>
 
       {!address ? (
@@ -56,7 +56,7 @@ export default function Portfolio() {
         </Reveal>
       ) : (
         <>
-          <div className="mt-10 grid grid-cols-2 gap-4 md:grid-cols-4">
+          <div className="mt-12 grid grid-cols-2 gap-4 md:grid-cols-4 md:gap-5">
             <Tile icon={<Briefcase />} label={`Toplam katkı (${UNIT})`} value={fmtAmount(totalIn)} delay={0} />
             <Tile icon={<Layers />} label="Hak birimi olan proje" value={String(withRights)} delay={60} />
             <Tile icon={<Gavel />} label="Oy bekleyen kademe" value={String(pendingVotes)} delay={120} tone={pendingVotes ? "warn" : undefined} />
@@ -153,10 +153,10 @@ export default function Portfolio() {
 function Tile({ icon, label, value, delay, tone }: { icon: React.ReactNode; label: string; value: string; delay: number; tone?: "good" | "warn" }) {
   return (
     <Reveal delay={delay}>
-      <div className="bento h-full p-5">
-        <span className="flex size-9 items-center justify-center rounded-xl bg-accent-soft text-accent [&>svg]:size-[18px] [&>svg]:stroke-[1.75]">{icon}</span>
+      <div className="bento h-full p-6">
+        <span className="flex size-9 items-center justify-center rounded-xl bg-white/[0.06] text-gold [&>svg]:size-[18px] [&>svg]:stroke-[1.75]">{icon}</span>
         <p className="mt-4 text-xs text-muted">{label}</p>
-        <p className={`mt-1 font-display text-2xl font-medium tabular-nums tracking-[-0.03em] ${tone === "good" ? "text-good" : tone === "warn" ? "text-warn" : ""}`}>
+        <p className={`mt-1 font-display text-2xl font-medium tabular-nums tracking-[-0.03em] ${tone === "good" ? "text-money" : tone === "warn" ? "text-warn" : ""}`}>
           {value}
         </p>
       </div>
