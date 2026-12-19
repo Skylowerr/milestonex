@@ -23,6 +23,7 @@ protocol). Record answers here: status `DECIDED`, date/time, who decided, one-li
 - D6, D7 (audience QR onboarding & gas drip) — QR / live audience plan dropped; presentation is a 3-min video.
 
 ## Decided
+- D25 · The team shares 200 native Monad testnet MON across all wallets, including gas. Keep investments and transaction amounts small, minimize paid transactions and reserve funds for the final demo. See [AGENTS.md](../AGENTS.md#monad-rules--non-negotiable) for operating guidance. · GoktugFerdi · 2026-12-19 · Limited testnet funds must cover development through recording.
 - D22 · Founder specifies a minimum budget for each milestone, visible to backers before funding · Osman · 2026-12-19 · Funding threshold behavior and interaction with immediate individual release need design before implementation.
 - D23 · Investor history: use clearly labeled mock investors and simulated project/milestone history in the hackathon demo; real on-chain history is post-MVP · Osman · 2026-12-19 · Illustrate future portfolio without presenting fixtures as real data.
 - D24 · Investors can choose a reason when rejecting a milestone (e.g. incomplete delivery or changed goals) · Osman · 2026-12-19 · Give founders actionable feedback; storage and privacy design pending.
