@@ -1,5 +1,4 @@
 import { defineChain } from "viem";
-import { monadTestnet as viemMonadTestnet } from "viem/chains";
 
 // Source: https://docs.monad.xyz/ai/current-facts — re-check before the demo.
 // Keep drpc ahead of the public Monad RPC because testnet-rpc.monad.xyz frequently returns 429.
@@ -24,7 +23,9 @@ export const monadTestnet = defineChain({
     },
   },
   // Required for readContracts to batch calls instead of falling back to individual RPC calls.
-  contracts: viemMonadTestnet.contracts,
+  contracts: {
+    multicall3: { address: "0xcA11bde05977b3631167028862bE2a173976CA11", blockCreated: 251449 },
+  },
   blockExplorers: {
     default: { name: "MonadVision", url: "https://testnet.monadvision.com" },
   },
