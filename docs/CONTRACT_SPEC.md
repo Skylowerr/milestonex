@@ -1,6 +1,6 @@
 # Native MON contracts · v1
 
-**Status** · Local implementation and generated interfaces in PR #34. No independent audit or testnet deployment yet. The legacy web transaction panel still requires #29. Use the three ABIs in `apps/web/src/abi/v1/` together.
+**Status** · [Monad testnet deployment and receipts](../README.md#monad-testnet--chain-10143) for PR #34. Independent audit pending. The legacy web transaction panel still requires #29. Use the three ABIs in `apps/web/src/abi/v1/` together.
 
 ## Integration sequence for #29
 
@@ -46,4 +46,4 @@ The signed-in investor sees an in-page notification while viewing a pending phas
 - No payout before threshold; failed transfer rolls back rights; individual settlement/refund and outstanding claim after phase advance; liability invariant paid + refunded + owed/locked <= deposited; actual amounts and ratios, rounding.
 - Re-export ABI and notify frontend; verify native testnet deploy with real tx IDs. Until then v0 code/tests/ABI are historical and must not be presented as v1.
 
-See [team decisions](DECISIONS.md) through D47. Testnet deployment and end-to-end verification with the operator and web wallet remain pending.
+See [team decisions](DECISIONS.md) through D47. Live end-to-end funding and evidence review remain pending.

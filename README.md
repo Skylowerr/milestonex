@@ -43,6 +43,24 @@ For the web app, copy `apps/web/.env.example` to `apps/web/.env.local` and run `
 
 ## Monad testnet · chain 10143
 
-No deployment is claimed. The deploy script requires `DEMO_FOUNDER` to match the selected sender, plus `DEMO_NAME_A` and `DEMO_NAME_B`. An optional separate `REPORTER_ADDRESS` can anchor advisory reports. Record real factory, escrow and rights addresses plus an explorer transaction link after #3.
+Verified on 2026-12-19 by reading the factory registry, deployment receipts and each rights ledger's escrow address. The deployed factory runtime matched the local build. This check does not constitute a security audit.
+
+| Contract | MonadVision address | Creation transaction by block | Fee (test MON) |
+| --- | --- | --- | ---: |
+| ProjectFactory | [`0x69D16305ec09435F2c3F13445fe31C2B40BFdEbc`](https://testnet.monadvision.com/address/0x69D16305ec09435F2c3F13445fe31C2B40BFdEbc) | [89485534](https://testnet.monadvision.com/tx/0x4e68d44adfa2fbee27ec326a4137fedce8a718e023e44ec15c32ef111c5f4e09) | 0.4251124 |
+| MileStoneX A · escrow | [`0xD4B042cf38dcE11cc6Ed9a621C2BA76d5Ae9b693`](https://testnet.monadvision.com/address/0xD4B042cf38dcE11cc6Ed9a621C2BA76d5Ae9b693) | [89485672](https://testnet.monadvision.com/tx/0xebec2d5beeedf99572ae596630e92e4e9ea7da16ab9cb1387a1721b34f12a22e) | 0.3476946 |
+| A · ProjectRights | [`0xE3Fe1Ad7AA3c3A66bE72BF9a5d55F3979e4bA4aF`](https://testnet.monadvision.com/address/0xE3Fe1Ad7AA3c3A66bE72BF9a5d55F3979e4bA4aF) | Created with A | Included |
+| MileStoneX B · escrow | [`0xB7fB964D01Bf815975C9932C87705060a9929783`](https://testnet.monadvision.com/address/0xB7fB964D01Bf815975C9932C87705060a9929783) | [89489139](https://testnet.monadvision.com/tx/0x8e94585f44885f91d865614d439d8374e138bbc47ef4d7dd22489a9c3d886696) | 0.3457241 |
+| B · ProjectRights | [`0x2f3bA7953337C070664Ee71482f6b725a0b2F8B5`](https://testnet.monadvision.com/address/0x2f3bA7953337C070664Ee71482f6b725a0b2F8B5) | Created with B | Included |
+
+The three setup transactions cost **1.1185311 test MON** altogether. Funding deadlines on 2026-12-19 are 12:33:02 UTC for A and 12:50:29 UTC for B. Both deployments have a zero reporter address. Off-chain AI review is optional and neither campaign can anchor reports on-chain.
+
+Use these public values with the v1 interfaces in `apps/web/src/abi/v1/`. The legacy transaction panel remains incompatible.
+
+```dotenv
+NEXT_PUBLIC_FACTORY=0x69D16305ec09435F2c3F13445fe31C2B40BFdEbc
+NEXT_PUBLIC_DEMO_A=0xD4B042cf38dcE11cc6Ed9a621C2BA76d5Ae9b693
+NEXT_PUBLIC_DEMO_B=0xB7fB964D01Bf815975C9932C87705060a9929783
+```
 
 See [team decisions](docs/DECISIONS.md), [demo plan](docs/DEMO.md) and [Monad notes](docs/MONAD.md).
