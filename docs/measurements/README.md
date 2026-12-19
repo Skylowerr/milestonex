@@ -23,6 +23,15 @@ Outputs:
 - `docs/measurements/gas.md`
 - `docs/measurements/gas.csv`
 
+## Run Parallel Pools Evidence (`#13 [B2]`)
+```bash
+cd scripts
+npm run measure:parallel
+```
+Outputs:
+- `docs/measurements/parallel.md`
+- `docs/measurements/parallel.csv`
+
 ## Notes
 - Monad charges the full **gas limit**, not `gasUsed`. Both are reported.
 - `MAX_TOTAL_MON` enforces a hard pre-broadcast gas cap per run (D29 budget protection).
