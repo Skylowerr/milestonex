@@ -1,12 +1,13 @@
 import { defineChain } from "viem";
 
-// Source: https://docs.monad.xyz/ai/current-facts — re-check before the demo.
+// Source: https://docs.monad.xyz/ai/current-facts â€” re-check before the demo.
 // Keep drpc ahead of the public Monad RPC because testnet-rpc.monad.xyz frequently returns 429.
 export const RPC_URLS = [
   ...new Set(
     [
       process.env.NEXT_PUBLIC_RPC_URL?.trim(),
       "https://monad-testnet.drpc.org",
+      "https://rpc.ankr.com/monad_testnet",
       "https://testnet-rpc.monad.xyz",
     ].filter((u): u is string => Boolean(u))
   ),

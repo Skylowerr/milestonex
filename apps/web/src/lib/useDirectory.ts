@@ -40,12 +40,12 @@ export function useDirectory() {
     address: ADDR.factory,
     abi: ProjectFactoryAbi,
     functionName: "getProjects",
-    query: { enabled: !!ADDR.factory, refetchInterval: 10_000, retry: 1 },
+    query: { enabled: !!ADDR.factory, refetchInterval: 30_000, staleTime: 15_000, refetchOnWindowFocus: false, retry: 2 },
   });
   const projects = (list.data ?? []) as readonly Address[];
   const q = useReadContracts({
     contracts: projects.flatMap((p) => FIELDS.map((f) => ({ address: p, abi: MilestoneEscrowAbi, functionName: f }))),
-    query: { enabled: projects.length > 0, refetchInterval: 10_000, retry: 1 },
+    query: { enabled: projects.length > 0, refetchInterval: 30_000, staleTime: 15_000, refetchOnWindowFocus: false, retry: 2 },
   });
   const items: ProjectSummary[] = projects.map((address, i) => {
     const r = (k: number) => q.data?.[i * FIELDS.length + k]?.result;
@@ -87,7 +87,7 @@ export function usePositions(items: ProjectSummary[]) {
       { address: p.address, abi: MilestoneEscrowAbi, functionName: "approved", args: [me, p.current ?? 0n] },
       { address: p.rights!, abi: ProjectRightsAbi, functionName: "balanceOf", args: [me] },
     ]),
-    query: { enabled: ready, refetchInterval: 10_000, retry: 1 },
+    query: { enabled: ready, refetchInterval: 30_000, staleTime: 15_000, refetchOnWindowFocus: false, retry: 2 },
   });
   const positions = items.map((p, i) => {
     const r = (k: number) => q.data?.[i * PER + k]?.result;

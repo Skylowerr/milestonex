@@ -3,7 +3,7 @@ import { injected } from "wagmi/connectors";
 import { monadTestnet, RPC_URLS } from "./chain";
 
 const httpTransports = RPC_URLS.map((url) =>
-  http(url, { retryCount: 2, retryDelay: 500, timeout: 12_000 })
+  http(url, { retryCount: 0, timeout: 6_000 })
 );
 const explicitWs = process.env.NEXT_PUBLIC_WS_URL?.trim();
 const transports = explicitWs
