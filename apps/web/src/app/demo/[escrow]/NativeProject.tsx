@@ -1,6 +1,6 @@
 "use client";
 import Link from "next/link";
-import { useState, type ReactNode } from "react";
+import { useCallback, useState, type ReactNode } from "react";
 import { formatEther, parseEther, isAddress, keccak256, stringToHex, zeroAddress, zeroHash, type Abi, type Address } from "viem";
 import { useAccount, useReadContracts } from "wagmi";
 import { ArrowLeft, ArrowUpRight, Check, ChevronDown, FileCheck2, Flag, HandCoins, Lock, ShieldAlert, Sparkles } from "lucide-react";
@@ -11,6 +11,7 @@ import { CountUp, Meter, Ring } from "@/components/charts";
 import { MonadMarks } from "@/components/MonadMarks";
 import { Reveal } from "@/components/Reveal";
 import { ReviewNotice } from "@/components/project/ReviewNotice";
+import { OfferInbox } from "@/components/demo/OfferInbox";
 import { ActivityList } from "@/components/demo/ActivityList";
 import { SignSheet } from "@/components/demo/SignSheet";
 import { WalletStrip, type Role } from "@/components/demo/WalletStrip";
@@ -43,6 +44,8 @@ export function NativeProject({ escrow }: { escrow: Address }) {
   const [digest, setDigest] = useState("");
   const [reason, setReason] = useState("Eksik teslim");
   const [error, setError] = useState("");
+  const [inboxFailed, setInboxFailed] = useState(false);
+  const onInboxFail = useCallback(() => setInboxFailed(true), []);
   const e = { address: escrow, abi, chainId: 10143 } as const;
   const core = useReadContracts({
     contracts: [
@@ -368,9 +371,22 @@ export function NativeProject({ escrow }: { escrow: Address }) {
           {(owner || offered) && (
             <Reveal className="neu p-6 md:p-8">
               <p className="text-[13px] font-semibold text-muted">{owner ? "Yatırımcı anlaşması" : "Senin anlaşman"}</p>
+              {owner && open && !inboxFailed && (
+                <OfferInbox
+                  escrow={escrow}
+                  fromSeconds={Number(end) - 7200 - 600}
+                  now={Number(now)}
+                  canAccept={ok}
+                  onFail={onInboxFail}
+                  onAccept={(o) => {
+                    setLookup(o.investor);
+                    ask("Teklifi kabul et", "accept", [o.investor, o.id], undefined, "Yatırımcı artık payını yatırabilir. Fonlama bitince 'Fonlamayı kapat ve başlat'.");
+                  }}
+                />
+              )}
               {owner && (
                 <label className="mt-3 block text-[12px] font-medium text-muted">
-                  İncelenecek yatırımcı adresi
+                  {inboxFailed || !open ? "İncelenecek yatırımcı adresi" : "Ya da adresle ara"}
                   <input className={input} placeholder="0x…" value={lookup} onChange={(ev) => setLookup(ev.target.value.trim())} />
                 </label>
               )}
