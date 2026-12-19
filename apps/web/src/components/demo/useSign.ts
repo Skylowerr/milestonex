@@ -68,7 +68,7 @@ export function useSign({
   }
 
   async function confirm() {
-    if (!req || !account) return;
+    if (!req || !account || tx.pending) return;
     const id = activity.add({ label: req.label, value: req.value ? formatEther(req.value) : undefined });
     setStage("signing");
     setError(undefined);

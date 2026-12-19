@@ -1,5 +1,5 @@
 "use client";
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { formatEther, parseAbiItem, type Address, type Hex } from "viem";
 import { usePublicClient } from "wagmi";
 import { Check, Inbox, RefreshCw } from "lucide-react";
@@ -7,6 +7,7 @@ import { Badge, Button } from "../ui";
 
 const offered = parseAbiItem("event Offered(address indexed investor, bytes32 indexed id, uint256 total, uint16 units, uint64 expiry)");
 const accepted = parseAbiItem("event Accepted(address indexed investor, bytes32 indexed id)");
+const expired = parseAbiItem("event Expired(address indexed investor, bytes32 indexed id)");
 const funded = parseAbiItem("event Funded(address indexed investor, uint256 amount)");
 
 type Offer = { investor: Address; id: Hex; total: bigint; units: number; expiry: bigint; accepted: boolean; funded: boolean };
@@ -39,46 +40,72 @@ export function OfferInbox({
   const [offers, setOffers] = useState<Offer[] | null>(null);
   const [busy, setBusy] = useState(false);
   const [failed, setFailed] = useState(false);
+  const inFlight = useRef(false);
+  const alive = useRef(true);
+  useEffect(() => {
+    alive.current = true;
+    return () => {
+      alive.current = false;
+    };
+  }, []);
 
   const load = useCallback(async () => {
-    if (!rpc) return;
+    if (!rpc || inFlight.current) return;
+    inFlight.current = true;
     setBusy(true);
     try {
       const head = await rpc.getBlockNumber();
-      const back = BigInt(Math.max(0, Math.ceil((Date.now() / 1000 - fromSeconds) / 0.4))) + 300n;
+      const back = BigInt(Math.max(0, Math.ceil((Date.now() / 1000 - fromSeconds) / 0.3))) + 300n;
       const from = head > back ? head - back : 0n;
       const read = (fromBlock: bigint, toBlock: bigint) =>
         Promise.all([
           rpc.getLogs({ address: escrow, event: offered, fromBlock, toBlock }),
           rpc.getLogs({ address: escrow, event: accepted, fromBlock, toBlock }),
           rpc.getLogs({ address: escrow, event: funded, fromBlock, toBlock }),
+          rpc.getLogs({ address: escrow, event: expired, fromBlock, toBlock }),
         ]);
       let logs: Awaited<ReturnType<typeof read>>[] = [];
       try {
         logs = [await read(from, head)];
       } catch {
+        // Newest first: walk back from head so a cap never drops the latest offers.
         const ranges: [bigint, bigint][] = [];
-        for (let s = from; s <= head && ranges.length < MAX_REQUESTS; s += CHUNK) ranges.push([s, s + CHUNK - 1n < head ? s + CHUNK - 1n : head]);
-        for (let i = 0; i < ranges.length; i += 8) logs.push(...(await Promise.all(ranges.slice(i, i + 8).map(([a, b]) => read(a, b)))));
+        for (let e = head; e >= from && ranges.length < MAX_REQUESTS; e -= CHUNK) {
+          const st = e - CHUNK + 1n > from ? e - CHUNK + 1n : from;
+          ranges.push([st, e]);
+          if (st === from) break;
+        }
+        for (let i = 0; i < ranges.length; i += 8) logs.push(...(await Promise.all(ranges.slice(i, i + 8).map(([x, y]) => read(x, y)))));
       }
       const map = new Map<string, Offer>();
       const key = (a: string) => a.toLowerCase();
-      const flat = logs.flatMap(([o, a, f]) => [...o.map((l) => ({ t: 0, l })), ...a.map((l) => ({ t: 1, l })), ...f.map((l) => ({ t: 2, l }))]);
+      const flat = logs.flatMap(([o, a, f, x]) => [...o.map((l) => ({ t: 0, l })), ...a.map((l) => ({ t: 1, l })), ...f.map((l) => ({ t: 2, l })), ...x.map((l) => ({ t: 3, l }))]);
       flat.sort((x, y) => Number(x.l.blockNumber! - y.l.blockNumber!) || (x.l.logIndex ?? 0) - (y.l.logIndex ?? 0));
       for (const { t, l } of flat) {
         // eslint-disable-next-line @typescript-eslint/no-explicit-any
         const args = (l as any).args;
         const k = key(args.investor);
         if (t === 0) map.set(k, { investor: args.investor, id: args.id, total: args.total, units: args.units, expiry: args.expiry, accepted: false, funded: false });
-        else if (map.has(k)) map.set(k, { ...map.get(k)!, ...(t === 1 ? { accepted: true } : { funded: true }) });
+        else {
+          const cur = map.get(k);
+          if (!cur) continue;
+          if (t === 3) {
+            if (args.id === cur.id) map.delete(k);
+          } else if (t === 1) {
+            if (args.id === cur.id) map.set(k, { ...cur, accepted: true });
+          } else map.set(k, { ...cur, funded: true });
+        }
       }
+      if (!alive.current) return;
       setOffers([...map.values()].reverse());
       setFailed(false);
     } catch {
+      if (!alive.current) return;
       setFailed(true);
       onFail();
     } finally {
-      setBusy(false);
+      inFlight.current = false;
+      if (alive.current) setBusy(false);
     }
   }, [rpc, escrow, fromSeconds, onFail]);
 

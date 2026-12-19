@@ -35,8 +35,8 @@ export function WalletStrip({ role }: { role?: Role }) {
             <p className="text-[13px] text-muted">İşlemler MetaMask&apos;te senin imzanla gönderilir. Kimse senin yerine imzalamaz.</p>
           </div>
         </div>
-        <Button disabled={isPending} onClick={() => connect({ connector: connectors[0] })}>
-          <Wallet className="size-4" strokeWidth={2} /> {isPending ? "Bağlanıyor…" : "Cüzdan bağla"}
+        <Button disabled={isPending || !connectors[0]} onClick={() => connectors[0] && connect({ connector: connectors[0] })}>
+          <Wallet className="size-4" strokeWidth={2} /> {isPending ? "Bağlanıyor…" : !connectors[0] ? "Cüzdan bulunamadı" : "Cüzdan bağla"}
         </Button>
       </div>
     );

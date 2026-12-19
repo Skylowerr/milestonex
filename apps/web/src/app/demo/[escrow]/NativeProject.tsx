@@ -12,6 +12,7 @@ import { MonadMarks } from "@/components/MonadMarks";
 import { Reveal } from "@/components/Reveal";
 import { ReviewNotice } from "@/components/project/ReviewNotice";
 import { OfferInbox } from "@/components/demo/OfferInbox";
+import { ExitSimulator } from "@/components/project/ExitSimulator";
 import { ActivityList } from "@/components/demo/ActivityList";
 import { SignSheet } from "@/components/demo/SignSheet";
 import { WalletStrip, type Role } from "@/components/demo/WalletStrip";
@@ -59,7 +60,8 @@ export function NativeProject({ escrow }: { escrow: Address }) {
   });
   const d = core.data;
   const founder = d?.[1].result, state = d?.[2].result, i = d?.[3].result ?? 0n;
-  const owner = !!address && address === founder;
+  const same = (x?: string, y?: string) => !!x && !!y && x.toLowerCase() === y.toLowerCase();
+  const owner = same(address, founder);
   const who = owner ? (isAddress(lookup) ? lookup : zeroAddress) : address ?? zeroAddress;
   const details = useReadContracts({
     contracts: [
@@ -112,7 +114,7 @@ export function NativeProject({ escrow }: { escrow: Address }) {
     ? undefined
     : owner
       ? { label: "Kurucu", hint: "Teklifleri kabul eder, kanıt gönderir, ödemeyi alır.", tone: "accent" }
-      : address === reporter
+      : same(address, reporter)
         ? { label: "Rapor yayıncısı", hint: "Yalnızca inceleme raporunun özetini zincire yazar.", tone: "warn" }
         : { label: "Yatırımcı", hint: "Kendi payını teklif eder, yatırır ve her fazda kendisi onaylar.", tone: "good" };
 
@@ -183,7 +185,7 @@ export function NativeProject({ escrow }: { escrow: Address }) {
         </div>
       </Step>,
     );
-  if (reviewing && address === reporter && current.reportHash === zeroHash)
+  if (reviewing && same(address, reporter) && current.reportHash === zeroHash)
     steps.push(
       <Step key="report" icon={<Sparkles />} title="Rapor özetini yaz" text="Rapor yalnızca bilgi verir; kimsenin kararını değiştirmez.">
         <input className={input} placeholder="Rapor SHA-256 · 0x…" value={digest} onChange={(ev) => setDigest(ev.target.value.trim())} aria-label="Rapor özeti" />
@@ -415,6 +417,7 @@ export function NativeProject({ escrow }: { escrow: Address }) {
             </Reveal>
           )}
 
+          {!owner && <ExitSimulator />}
           <ActivityList items={activity.items} />
         </div>
       </div>

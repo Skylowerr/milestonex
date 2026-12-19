@@ -1,6 +1,6 @@
 "use client";
 import Link from "next/link";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { encodeFunctionData, isAddress, parseEther, zeroAddress, type Address, type Hash, type Hex } from "viem";
 import { useAccount, usePublicClient, useWalletClient } from "wagmi";
 import { ArrowUpRight, Boxes, Check, Clock, Coins, Factory, Lock, Percent, Rocket } from "lucide-react";
@@ -38,6 +38,7 @@ export function DeployPanel({ bytecode, runtime }: { bytecode: Hex; runtime: Hex
   const [sheetError, setSheetError] = useState<string>();
   const [hash, setHash] = useState<Hash>();
   const activity = useActivity("deploy", address);
+  const actId = useRef<string | undefined>(undefined);
   const key = "mx-10143-" + address + "-" + runtime.slice(-80);
   const ready = address && chainId === 10143 && wallet && rpc;
   const factory = history[0]?.factory;
@@ -46,10 +47,14 @@ export function DeployPanel({ bytecode, runtime }: { bytecode: Hex; runtime: Hex
   const cur = !factory ? 0 : names.length + 1;
 
   useEffect(() => {
-    setHistory(JSON.parse(localStorage.getItem(key) || "[]"));
+    try {
+      setHistory(address ? JSON.parse(localStorage.getItem(key) || "[]") : []);
+    } catch {
+      setHistory([]);
+    }
     setNames([]);
     setStatus("");
-  }, [key]);
+  }, [key, address]);
   useEffect(() => {
     if (!rpc || !factory) return;
     let live = true;
@@ -147,9 +152,33 @@ export function DeployPanel({ bytecode, runtime }: { bytecode: Hex; runtime: Hex
     }
   }
 
+  async function retry() {
+    if (!hash) return void confirm();
+    const id = actId.current ?? activity.add({ label: prep?.label ?? "Dağıtım", hash });
+    actId.current = id;
+    setStage("pending");
+    setSheetError(undefined);
+    setBusy(true);
+    activity.update(id, { status: "pending", error: undefined });
+    try {
+      await finish(hash, history);
+      setStage("success");
+      activity.update(id, { status: "success" });
+    } catch (err) {
+      const msg = err instanceof Error && /geri alındı|doğrulanamadı/.test(err.message) ? err.message : explainError(err);
+      setStage("failed");
+      setSheetError(msg);
+      activity.update(id, { status: "failed", error: msg.slice(0, 120) });
+    } finally {
+      setBusy(false);
+    }
+  }
+
   async function confirm() {
     if (!prep || !ready) return;
     const id = activity.add({ label: prep.label });
+    actId.current = id;
+    setHash(undefined);
     setStage("signing");
     setSheetError(undefined);
     setBusy(true);
@@ -299,7 +328,7 @@ export function DeployPanel({ bytecode, runtime }: { bytecode: Hex; runtime: Hex
         stage={stage}
         error={sheetError}
         hash={hash}
-        onConfirm={stage === "failed" ? () => { setPrep(null); void prepare(); } : confirm}
+        onConfirm={stage === "failed" ? retry : confirm}
       />
     </div>
   );

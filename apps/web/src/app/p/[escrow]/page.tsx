@@ -11,7 +11,6 @@ import { ActionPanel } from "@/components/project/ActionPanel";
 import { ReviewNotice } from "@/components/project/ReviewNotice";
 import { RightsPanel } from "@/components/project/RightsPanel";
 import { RiskBox } from "@/components/project/RiskBox";
-import { ExitSimulator } from "@/components/project/ExitSimulator";
 import { Reveal } from "@/components/Reveal";
 import { Badge } from "@/components/ui";
 import { CountUp, Meter, Ring } from "@/components/charts";
@@ -100,9 +99,6 @@ function Project({ escrow }: { escrow: Address }) {
           </Reveal>
           <Reveal delay={140}>
             <RightsPanel data={data} />
-          </Reveal>
-          <Reveal delay={170}>
-            <ExitSimulator />
           </Reveal>
           <Reveal delay={200}>
             <RiskBox mode={p.mode} />

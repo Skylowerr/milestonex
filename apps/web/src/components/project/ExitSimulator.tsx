@@ -8,8 +8,10 @@ const PHASES = 3;
 const input =
   "well mt-1.5 h-11 w-full rounded-[14px] px-3.5 text-[15px] tabular-nums outline-none ring-accent/40 transition-shadow focus:ring-2";
 
-const fmt = (v: bigint) =>
-  Number(formatEther(v)).toLocaleString("tr-TR", { maximumFractionDigits: 6 });
+const fmt = (v: bigint) => {
+  const n = Number(formatEther(v));
+  return n === 0 ? "0" : n < 0.000001 ? "<0,000001" : n.toLocaleString("tr-TR", { maximumFractionDigits: 6 });
+};
 
 /**
  * Pure client-side "what do I get?" calculator, BigInt only. Mirrors the escrow's exit

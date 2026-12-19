@@ -1,6 +1,7 @@
 "use client";
 import { useCallback, useEffect, useState } from "react";
 import type { Hash } from "viem";
+import { usePublicClient } from "wagmi";
 
 export type ActivityStatus = "signing" | "pending" | "success" | "failed";
 export type Activity = {
@@ -21,6 +22,7 @@ export type Activity = {
  */
 export function useActivity(scope: string, address?: string) {
   const key = address ? `mx-activity-${scope}-${address.toLowerCase()}` : undefined;
+  const rpc = usePublicClient({ chainId: 10143 });
   const [items, setItems] = useState<Activity[]>([]);
 
   useEffect(() => {
@@ -33,6 +35,34 @@ export function useActivity(scope: string, address?: string) {
       setItems([]);
     }
   }, [key]);
+
+  // Pending txs from an earlier visit: settle them from the receipt, if the chain has one.
+  useEffect(() => {
+    if (!key || !rpc) return;
+    let live = true;
+    try {
+      const saved = JSON.parse(localStorage.getItem(key) || "[]") as Activity[];
+      saved
+        .filter((a) => a.status === "pending" && a.hash)
+        .forEach((a) =>
+          rpc
+            .getTransactionReceipt({ hash: a.hash! })
+            .then((r) => {
+              if (!live) return;
+              const status: ActivityStatus = r.status === "success" ? "success" : "failed";
+              setItems((list) => {
+                const next = list.map((x) => (x.id === a.id ? { ...x, status, error: status === "failed" ? "İşlem zincirde geri alındı." : undefined } : x));
+                localStorage.setItem(key, JSON.stringify(next));
+                return next;
+              });
+            })
+            .catch(() => {}),
+        );
+    } catch {}
+    return () => {
+      live = false;
+    };
+  }, [key, rpc]);
 
   const write = useCallback(
     (fn: (list: Activity[]) => Activity[]) =>
