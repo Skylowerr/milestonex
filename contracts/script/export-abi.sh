@@ -1,11 +1,16 @@
 #!/usr/bin/env bash
-# Build contracts and export ABIs as TS modules for the web app (apps/web/src/abi).
+# Keep the v0 web client isolated until the #29 migration is ready.
 set -euo pipefail
 cd "$(dirname "$0")/.."
 forge build "$@"
-OUT=../apps/web/src/abi
-mkdir -p "$OUT"
-for c in ProjectFactory MilestoneEscrow ProjectRights MockUSD; do
-  printf 'export const %sAbi = %s as const;\n' "$c" "$(jq '.abi' "out/$c.sol/$c.json")" > "$OUT/$c.ts"
-  echo "exported $c"
-done
+node --input-type=module <<'NODE'
+import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
+const output = '../apps/web/src/abi/v1';
+mkdirSync(output, { recursive: true });
+for (const name of ['ProjectFactory', 'MilestoneEscrow', 'ProjectRights']) {
+  const { abi } = JSON.parse(readFileSync(`out/${name}.sol/${name}.json`, 'utf8'));
+  if (!Array.isArray(abi) || !abi.length) throw new Error('Missing ABI for ' + name);
+  writeFileSync(`${output}/${name}.ts`, `export const ${name}Abi = ${JSON.stringify(abi, null, 2)} as const;\n`);
+  console.log('exported v1', name);
+}
+NODE

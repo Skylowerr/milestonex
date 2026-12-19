@@ -1,88 +1,41 @@
 // SPDX-License-Identifier: MIT
 pragma solidity ^0.8.24;
 
-import {Math} from "@openzeppelin/contracts/utils/math/Math.sol";
-
-interface IEscrowView {
-    function contributionOf(address) external view returns (uint256);
-    function totalFunded() external view returns (uint256);
-    function target() external view returns (uint256);
-    function founder() external view returns (address);
-}
-
-/// @title ProjectRights — the "share contract".
-/// @notice NON-TRANSFERABLE testnet project-right units. Not legal equity, no financial return.
-///         Rights are never minted up front: they vest from a monotonic checkpoint of capital
-///         actually released to the founder ("rights follow money").
-///
-///   investorRights(a) = P * C_a / F * R / target
-///   founderRights     = Q * R / target
-///   P = investorPool, Q = founderPool, C_a = contribution, F = totalFunded, R = released
-///
-///  Only the escrow that deployed this contract can move the checkpoint, and only upward.
+/// Non-transferable project units. Reservations reduce the founder's free allocation.
+/// Only settlement vests investor units. These testnet units do not represent equity.
 contract ProjectRights {
-    IEscrowView public immutable escrow;
-    uint256 public immutable investorPool;
-    uint256 public immutable founderPool;
-    string public name;
+    uint256 public constant totalSupply = 10_000;
+    uint8 public constant decimals = 0;
     string public constant symbol = "MXR";
-    uint8 public constant decimals = 18;
-
-    uint256 public releasedCheckpoint;
-
-    event Checkpoint(uint256 cumulativeReleased);
+    address public immutable escrow;
+    address public immutable founder;
+    mapping(address => uint256) public balanceOf;
+    mapping(address => uint256) public reserved;
 
     error OnlyEscrow();
-    error NotMonotonic();
-    error NonTransferable();
+    error InsufficientRights();
+    event Allocation(address indexed investor, uint256 reservedUnits, uint256 vestedUnits);
 
-    constructor(string memory name_, uint256 investorPool_, uint256 founderPool_) {
-        escrow = IEscrowView(msg.sender);
-        name = name_;
-        investorPool = investorPool_;
-        founderPool = founderPool_;
+    constructor(address owner) {
+        escrow = msg.sender;
+        founder = owner;
+        balanceOf[owner] = totalSupply;
     }
 
-    function checkpointReleased(uint256 cumulativeReleased) external {
-        if (msg.sender != address(escrow)) revert OnlyEscrow();
-        if (cumulativeReleased < releasedCheckpoint || cumulativeReleased > escrow.target()) {
-            revert NotMonotonic();
+    /// Set outstanding reservation and cumulative vested balance in one operation.
+    function update(address investor, uint256 allocation, uint256 vested) external {
+        if (msg.sender != escrow) revert OnlyEscrow();
+        uint256 old = reserved[investor] + balanceOf[investor];
+        uint256 available = balanceOf[founder] + old;
+        if (
+            investor == founder || allocation > available || vested < balanceOf[investor]
+                || vested > allocation
+        ) {
+            revert InsufficientRights();
         }
-        releasedCheckpoint = cumulativeReleased;
-        emit Checkpoint(cumulativeReleased);
-    }
-
-    function investorRights(address a) public view returns (uint256) {
-        uint256 f = escrow.totalFunded();
-        if (f == 0 || releasedCheckpoint == 0) return 0;
-        return Math.mulDiv(
-            Math.mulDiv(investorPool, escrow.contributionOf(a), f), releasedCheckpoint, escrow.target()
-        );
-    }
-
-    function founderRights() public view returns (uint256) {
-        return Math.mulDiv(founderPool, releasedCheckpoint, escrow.target());
-    }
-
-    /// @notice Wallet/explorer-friendly read. Founder can never be an investor (enforced by escrow).
-    function balanceOf(address a) external view returns (uint256) {
-        return a == escrow.founder() ? founderRights() : investorRights(a);
-    }
-
-    /// @notice Upper bound of vested units (sum of individual floors may be slightly lower).
-    function totalSupply() external view returns (uint256) {
-        return Math.mulDiv(investorPool + founderPool, releasedCheckpoint, escrow.target());
-    }
-
-    function transfer(address, uint256) external pure returns (bool) {
-        revert NonTransferable();
-    }
-
-    function transferFrom(address, address, uint256) external pure returns (bool) {
-        revert NonTransferable();
-    }
-
-    function approve(address, uint256) external pure returns (bool) {
-        revert NonTransferable();
+        balanceOf[founder] = available - allocation;
+        reserved[investor] = allocation - vested;
+        balanceOf[investor] = vested;
+        emit Allocation(investor, allocation - vested, vested);
     }
 }

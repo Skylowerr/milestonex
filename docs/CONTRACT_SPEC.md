@@ -1,6 +1,21 @@
-# Contract specification — v1 target (decision freeze)
+# Native MON contracts · v1
 
-**Status:** Product decisions frozen 2026-12-19. This is the agreed target, not a claim that the existing v0 contracts/ABI are updated. The contract owner must implement and test before deployment. Native Monad testnet MON (chain 10143); no MockUSD or permit in the new payment flow.
+**Status** · Local implementation and generated interfaces in PR #34. No independent audit or testnet deployment yet. The legacy web transaction panel still requires #29. Use the three ABIs in `apps/web/src/abi/v1/` together.
+
+## Integration sequence for #29
+
+1. Read `getMilestone(i)` (zero-based) and disclose the full fee schedule from `exitRateBps(i)`. The short demo uses 0.020/0.040/0.040 MON targets and 0.012/0.024/0.024 MON minimums. No upfront transfer. A buyer may choose zero for individual phases.
+2. Investor calls `offer(partsWei, units, expirySecondsUTC)` and founder reads `agreements(investor)` and `getTranches(investor)` at the same block. One funded agreement per wallet per project. Unaccepted offers can be replaced. Founder calls `accept(investor, expectedId)` with the exact bytes32 offer ID they reviewed. The investor calls `fund()` with the full agreed total as native value before expiry. Anyone may free an unused reservation with `expireOffer(investor)` after expiry or funding closes.
+3. Founder calls `start()` once funding is ready. Anyone can start a funded campaign from the funding deadline through the first submission deadline. Founder calls `submitMilestone(evidenceHash, uri)` before or at the submission deadline. Anyone may call `cancelExpired()` after missed delivery. The founder can call `stop()` before completion.
+4. A funded investor whose `next` equals the current phase can call `approve(i)` or `reject(i, reasonCode)` strictly before reviewEnd. Use a public bytes32 reason code without personal data. Once approved wei meet the minimum, anyone can call `settle(investor, i)` for each approved tranche, including after termination. Anyone can call `finalizeMilestone()` at or after reviewEnd.
+5. Read `refundableOf(investor)` for protected claims and call `claimRefund()` from the funding wallet. For voluntary exits during Active, show both values from `withdrawalQuote(investor)` before calling `withdraw(i)`. Anyone can trigger `claimFees()`, which only pays the founder. Pending and settled commitments are included in `committedOf`. Use `totalFunded - totalReleased - totalRefunded - feesClaimed` for tracked escrow liabilities.
+6. Read the project's `rights()` contract. Each unit represents 0.01% of 10,000 test units. `balanceOf` reports vested investor units or the founder's unallocated balance. `reserved` shows the unpaid reservation. Vested units are rounded down once on cumulative payment, including out-of-order settlement.
+
+## AI report and notification
+
+The platform operator publishes a report using the [AI backend](../backend/ai-review/README.md). For optional anchoring, configure a separate trusted `REPORTER_ADDRESS` at deployment. That wallet calls `publishReport(i, evidenceHash, reportHash)` during the review window. Use the phase's exact on-chain evidenceHash and the backend's SHA-256 of canonicalJson. A zero reporter disables anchoring. Check the configured reporter's identity before relying on it.
+
+The signed-in investor sees an in-page notification while viewing a pending phase with a full GitHub commit URL and a configured `NEXT_PUBLIC_AI_REVIEW_URL`. Only an advisory report matching the escrow, chain, phase and evidence URL is shown. The client checks the on-chain digest if present and labels unanchored reports. The digest alone cannot prove work quality. No browser key, automatic payment, or automatic operator transaction is involved.
 
 ## Core rules
 - Each project has isolated escrow and rights state. Factory is discovery only.
@@ -31,4 +46,4 @@
 - No payout before threshold; failed transfer rolls back rights; individual settlement/refund and outstanding claim after phase advance; liability invariant paid + refunded + owed/locked <= deposited; actual amounts and ratios, rounding.
 - Re-export ABI and notify frontend; verify native testnet deploy with real tx IDs. Until then v0 code/tests/ABI are historical and must not be presented as v1.
 
-See `docs/DECISIONS.md` (D2–D44). AI service lives in `backend/ai-review/` (#24); contract anchoring is a separate integration task.
+See [team decisions](DECISIONS.md) through D47. Testnet deployment and end-to-end verification with the operator and web wallet remain pending.

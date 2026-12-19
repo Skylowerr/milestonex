@@ -2,65 +2,43 @@
 pragma solidity ^0.8.24;
 
 import {Script, console2} from "forge-std/Script.sol";
-import {IERC20} from "@openzeppelin/contracts/token/ERC20/IERC20.sol";
-import {MockUSD} from "../src/MockUSD.sol";
 import {ProjectFactory} from "../src/ProjectFactory.sol";
-import {MilestoneEscrow} from "../src/MilestoneEscrow.sol";
+import {MilestoneEscrow as E} from "../src/MilestoneEscrow.sol";
 
-/// Deploys MockUSD + ProjectFactory + two independent demo campaigns (for the parallel-pools
-/// story): A = Majority mode, B = Optimistic mode. 100 mUSD target, 30/40/30, 60 s review.
-///
-/// cd contracts
-/// forge script script/Deploy.s.sol --rpc-url monad_testnet --account monad-deployer --broadcast
-/// Founder of the demo campaigns = the deployer. Investors must be OTHER wallets.
+/// Configuration is explicit on testnet. Local defaults are rehearsal fixtures only.
 contract Deploy is Script {
     function run() external {
-        require(block.chainid == 10143 || block.chainid == 31337, "not Monad testnet");
+        bool local = block.chainid == 31337;
+        require(local || block.chainid == 10143, "testnet only");
+        address founder = local ? msg.sender : vm.envAddress("DEMO_FOUNDER");
+        require(founder == msg.sender, "select founder signer");
+        address reporter = vm.envOr("REPORTER_ADDRESS", address(0));
+        string memory nameA = local ? "Local A" : vm.envString("DEMO_NAME_A");
+        string memory nameB = local ? "Local B" : vm.envString("DEMO_NAME_B");
+        require(bytes(nameA).length != 0 && bytes(nameB).length != 0, "missing demo names");
+        uint256 duration = vm.envOr("FUNDING_HOURS", uint256(2)) * 1 hours;
+        require(duration != 0 && block.timestamp + duration + 5 hours <= type(uint64).max, "bad deadline");
+        uint64 end = uint64(block.timestamp + duration);
+        E.PhaseConfig[] memory phases = new E.PhaseConfig[](3);
+        phases[0] = E.PhaseConfig(0.02 ether, 0.012 ether, end + 1 hours);
+        phases[1] = E.PhaseConfig(0.04 ether, 0.024 ether, end + 3 hours);
+        phases[2] = E.PhaseConfig(0.04 ether, 0.024 ether, end + 5 hours);
+        E.Config memory c = E.Config({
+            name: nameA,
+            founder: founder,
+            reporter: reporter,
+            fundingDeadline: end,
+            reviewWindow: 120,
+            phases: phases
+        });
         vm.startBroadcast();
-
-        MockUSD usd = new MockUSD();
         ProjectFactory factory = new ProjectFactory();
-        address a =
-            factory.createProject(_cfg("Kampus Kahve Robotu", usd, MilestoneEscrow.ApprovalMode.Majority));
-        address b = factory.createProject(
-            _cfg("Acik Kaynak Not Uygulamasi", usd, MilestoneEscrow.ApprovalMode.Optimistic)
-        );
-
+        address a = factory.createProject(c);
+        c.name = nameB;
+        address b = factory.createProject(c);
         vm.stopBroadcast();
-
-        console2.log("NEXT_PUBLIC_MOCKUSD=", address(usd));
         console2.log("NEXT_PUBLIC_FACTORY=", address(factory));
         console2.log("NEXT_PUBLIC_DEMO_A=", a);
         console2.log("NEXT_PUBLIC_DEMO_B=", b);
-    }
-
-    function _cfg(string memory name, MockUSD usd, MilestoneEscrow.ApprovalMode mode)
-        internal
-        view
-        returns (MilestoneEscrow.Config memory c)
-    {
-        uint64 t = uint64(block.timestamp);
-        uint256[] memory amts = new uint256[](3);
-        amts[0] = 30e6;
-        amts[1] = 40e6;
-        amts[2] = 30e6;
-        uint64[] memory dl = new uint64[](3);
-        dl[0] = t + 3 hours;
-        dl[1] = t + 5 hours;
-        dl[2] = t + 7 hours;
-        c = MilestoneEscrow.Config({
-            name: name,
-            metadataURI: "",
-            founder: msg.sender,
-            asset: IERC20(address(usd)),
-            target: 100e6,
-            fundingDeadline: t + 2 hours,
-            reviewWindow: 60,
-            mode: mode,
-            investorPool: 2_000e18,
-            founderPool: 8_000e18,
-            amounts: amts,
-            submitDeadlines: dl
-        });
     }
 }
