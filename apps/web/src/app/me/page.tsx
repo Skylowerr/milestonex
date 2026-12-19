@@ -1,20 +1,26 @@
 "use client";
+import { useState } from "react";
 import Link from "next/link";
-import type { Abi } from "viem";
+import type { Abi, Hash } from "viem";
 import { useConnect } from "wagmi";
-import { ArrowUpRight, Gavel, RotateCcw, Wallet } from "lucide-react";
+import { ArrowUpRight, ExternalLink, Gavel, LoaderCircle, RotateCcw, Wallet } from "lucide-react";
+import { txUrl } from "@/lib/chain";
 import { MilestoneEscrowAbi } from "@/lib/contracts";
 import { fmtAmount, fmtUnits, STATE_TR, UNIT } from "@/lib/labels";
 import { useTx } from "@/lib/tx";
 import { useDirectory, usePositions } from "@/lib/useDirectory";
+import { SimulatedHistory } from "@/components/me/SimulatedHistory";
 import { Reveal } from "@/components/Reveal";
-import { Badge, Button, Eyebrow } from "@/components/ui";
+import { SectionHead } from "@/components/SectionHead";
+import { Badge, Button } from "@/components/ui";
 
 export default function Portfolio() {
   const dir = useDirectory();
   const { address, positions, refetch } = usePositions(dir.items);
   const { connect, connectors } = useConnect();
   const tx = useTx();
+  const [claiming, setClaiming] = useState<{ escrow: `0x${string}`; hash: Hash } | null>(null);
+  const [pulsedEscrow, setPulsedEscrow] = useState<string | null>(null);
 
   const backed = positions.filter((x) => (x.contribution ?? 0n) > 0n);
   const founded = positions.filter((x) => x.isFounder);
@@ -26,7 +32,19 @@ export default function Portfolio() {
   async function claim(escrow: `0x${string}`) {
     if (!address) return;
     try {
-      await tx.send({ address: escrow, abi: MilestoneEscrowAbi as Abi, functionName: "claimRefund", account: address, label: "İade" });
+      await tx.send({
+        address: escrow,
+        abi: MilestoneEscrowAbi as Abi,
+        functionName: "claimRefund",
+        account: address,
+        label: "İade",
+        onHash: (h) => setClaiming({ escrow, hash: h }),
+      });
+      setClaiming(null);
+      setPulsedEscrow(escrow);
+      setTimeout(() => setPulsedEscrow((cur) => (cur === escrow ? null : cur)), 1900);
+    } catch {
+      setClaiming(null);
     } finally {
       await Promise.all([refetch(), dir.refetch()]);
     }
@@ -34,13 +52,12 @@ export default function Portfolio() {
 
   return (
     <div className="pb-10 pt-12 md:pt-16">
-      <div className="animate-fade-up">
-        <Eyebrow>Portföyüm</Eyebrow>
-        <h1 className="mt-4 font-display text-[clamp(40px,5.6vw,68px)] font-extrabold leading-[1.02] tracking-[-0.045em]">
-          Desteklediğin <span className="text-grad">projeler</span>
-        </h1>
-        <p className="mt-5 max-w-xl text-[17px] leading-[1.7] text-muted">Katkıların, hak birimlerin ve iade edilebilir tutarların; hepsi zincirden.</p>
-      </div>
+      <SectionHead
+        level={1}
+        eyebrow="Portföy"
+        lines={["Desteklediğin", <span key="2" className="text-grad">projeler.</span>]}
+        lede="Katkın, kazandığın proje hakları ve iade edilebilir tutarlar doğrudan Monad Testnet üzerinden okunur."
+      />
 
       {!address ? (
         <Reveal className="mt-10">
@@ -48,7 +65,10 @@ export default function Portfolio() {
             <span className="flex size-12 items-center justify-center rounded-2xl bg-raised text-accent shadow-[var(--shadow-soft)]">
               <Wallet className="size-6" strokeWidth={1.6} />
             </span>
-            <p className="mt-4 font-medium">Portföyünü görmek için cüzdan bağla</p>
+            <p className="mt-4 font-medium">Canlı portföyünü görmek için cüzdan bağla</p>
+            <p className="mt-1.5 max-w-md text-sm text-muted">
+              Aşağıda cüzdan bağlamadan v1 sözleşme akışlarını gösteren simüle örnek yatırımcı geçmişini inceleyebilirsin.
+            </p>
             <Button className="mt-5" onClick={() => connect({ connector: connectors[0] })}>
               Cüzdan bağla
             </Button>
@@ -77,7 +97,7 @@ export default function Portfolio() {
               {backed.length === 0 ? (
                 <p className="py-12 text-sm text-muted">
                   Henüz bir projeyi desteklemedin.{" "}
-                  <Link href="/projeler" className="font-medium text-accent hover:text-accent-strong">
+                  <Link href="/projeler" className="hit font-medium text-accent hover:text-accent-strong">
                     Projelere göz at
                   </Link>
                 </p>
@@ -86,10 +106,14 @@ export default function Portfolio() {
                   {backed.map((x) => {
                     const st = x.project.state !== undefined ? STATE_TR[x.project.state] : undefined;
                     const refundable = x.refundable ?? 0n;
+                    const isClaiming = claiming?.escrow === x.project.address;
+                    const isPulsed = pulsedEscrow === x.project.address;
                     return (
                       <li
                         key={x.project.address}
-                        className="grid grid-cols-2 items-center gap-x-4 gap-y-2 border-b border-line py-5 transition-colors last:border-b-0 md:grid-cols-[1.6fr_1fr_1fr_1fr_1.2fr]"
+                        className={`grid grid-cols-2 items-center gap-x-4 gap-y-2 border-b border-line py-5 transition-colors last:border-b-0 md:grid-cols-[1.6fr_1fr_1fr_1fr_1.2fr] ${
+                          isPulsed ? "pulse-confirm rounded-2xl px-2" : ""
+                        }`}
                       >
                         <Link href={`/p/${x.project.address}`} className="group col-span-2 md:col-span-1">
                           <p className="flex items-center gap-1 font-medium">
@@ -101,8 +125,22 @@ export default function Portfolio() {
                         <Num label="Katkın" value={`${fmtAmount(x.contribution)} ${UNIT}`} />
                         <Num label="Hak birimin" value={fmtUnits(x.rights)} />
                         <Num label="İade edilebilir" value={refundable ? `${fmtAmount(refundable)} ${UNIT}` : x.hasRefunded ? "Alındı" : "—"} />
-                        <div className="col-span-2 flex justify-end md:col-span-1">
-                          {refundable > 0n ? (
+                        <div className="col-span-2 flex flex-col items-end gap-1.5 md:col-span-1">
+                          {isClaiming ? (
+                            <>
+                              <Button size="sm" variant="secondary" disabled>
+                                <LoaderCircle className="size-3.5 animate-spin" strokeWidth={2} /> İade çekiliyor…
+                              </Button>
+                              <a
+                                href={txUrl(claiming.hash)}
+                                target="_blank"
+                                rel="noreferrer"
+                                className="hit inline-flex items-center gap-1 text-[11px] font-semibold text-accent-strong hover:text-accent"
+                              >
+                                Explorer <ExternalLink className="size-3" strokeWidth={2} />
+                              </a>
+                            </>
+                          ) : refundable > 0n ? (
                             <Button size="sm" disabled={tx.pending} onClick={() => claim(x.project.address)}>
                               <RotateCcw className="size-3.5" strokeWidth={2} /> İademi al
                             </Button>
@@ -148,6 +186,8 @@ export default function Portfolio() {
           )}
         </>
       )}
+
+      <SimulatedHistory />
     </div>
   );
 }

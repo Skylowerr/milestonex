@@ -7,8 +7,8 @@ export const metadata: Metadata = { title: "Projeler · MilestoneX" };
 export default function ProjelerPage() {
   return (
     <>
-      <DemoCatalog />
       <ProjectList />
+      <DemoCatalog />
     </>
   );
 }
