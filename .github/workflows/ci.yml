@@ -1,8 +1,8 @@
 name: ci
+# Manual until GitHub Actions billing is fixed for this private repo (jobs are refused otherwise).
+# Restore `pull_request` and `push: branches: [main]` triggers afterwards.
 on:
-  pull_request:
-  push:
-    branches: [main]
+  workflow_dispatch:
 jobs:
   contracts:
     runs-on: ubuntu-latest
