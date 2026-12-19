@@ -5,6 +5,7 @@ import { defineChain } from "viem";
 export const RPC_URLS = [
   ...new Set(
     [
+      "https://rpc.ankr.com/monad_testnet",
       process.env.NEXT_PUBLIC_RPC_URL?.trim(),
       "https://monad-testnet.drpc.org",
       "https://rpc.ankr.com/monad_testnet",
