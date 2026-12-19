@@ -1,4 +1,5 @@
 "use client";
+import Link from "next/link";
 import { useCallback, useState } from "react";
 import { formatEther, isAddress, keccak256, parseEther, stringToHex, toHex, type Abi, type Address, type Hash } from "viem";
 import { useAccount, useConnect, useReadContract } from "wagmi";
@@ -449,6 +450,12 @@ export function ActionPanel({ data }: { data: ProjectData }) {
           <Button size="lg" className="mt-5 w-full" disabled={tx.pending} onClick={openOfferSheet}>
             <Send className="size-5" strokeWidth={1.75} /> Teklif ver
           </Button>
+          <p className="mt-4 text-center text-xs leading-relaxed text-muted">
+            Kendi projeni yazılımcı olarak açmak mı istiyorsun?{" "}
+            <Link href="/projeler?create=1" className="hit font-semibold text-accent-strong hover:text-accent">
+              Yeni proje oluştur →
+            </Link>
+          </p>
           {offerSheet}
         </div>
       ) : (
@@ -653,7 +660,16 @@ export function ActionPanel({ data }: { data: ProjectData }) {
 
   return (
     <div key={pulse} className={`neu p-6 md:p-8 ${pulse ? "pulse-confirm" : ""}`}>
-      <p className="mb-5 text-[13px] font-semibold text-muted">İşlemler</p>
+      <div className="mb-5 flex flex-wrap items-center justify-between gap-2">
+        <p className="text-[13px] font-semibold text-muted">İşlemler</p>
+        {!isConnected ? (
+          <Badge tone="neutral">Cüzdan bağlı değil</Badge>
+        ) : user.isFounder ? (
+          <Badge tone="good">Kurucu · Yazılımcı</Badge>
+        ) : (
+          <Badge tone="accent">Yatırımcı</Badge>
+        )}
+      </div>
 
       {/* Optimistic in-flight transaction banner shown immediately on wallet sign (before block receipt) */}
       {optimistic && (

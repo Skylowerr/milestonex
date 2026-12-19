@@ -62,7 +62,12 @@ export function useDirectory() {
       rights: r(10) as Address | undefined,
     };
   });
-  return { items, loading: list.isLoading || (projects.length > 0 && q.isLoading), configured: !!ADDR.factory, refetch: q.refetch };
+  return {
+    items,
+    loading: list.isLoading || (projects.length > 0 && q.isLoading),
+    configured: !!ADDR.factory,
+    refetch: () => Promise.all([list.refetch(), q.refetch()]),
+  };
 }
 
 /** Per-user positions across the given projects. */

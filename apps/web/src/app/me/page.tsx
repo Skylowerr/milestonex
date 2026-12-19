@@ -164,9 +164,26 @@ export default function Portfolio() {
             </div>
           </Reveal>
 
-          {founded.length > 0 && (
-            <Reveal className="mt-10">
+          <Reveal className="mt-10">
+            <div className="flex flex-wrap items-center justify-between gap-3">
               <h2 className="font-display text-xl font-bold tracking-[-0.02em]">Kurucusu olduğun projeler</h2>
+              <Link href="/projeler?create=1">
+                <Button variant="secondary" size="sm">+ Yeni proje oluştur</Button>
+              </Link>
+            </div>
+            {founded.length === 0 ? (
+              <div className="neu-soft mt-4 flex flex-wrap items-center justify-between gap-4 p-6">
+                <div>
+                  <p className="font-medium text-ink">Bu cüzdanla açılmış bir projen henüz yok</p>
+                  <p className="mt-1 text-[13px] text-muted">
+                    Yazılımcı / kurucu olarak kendi 3 aşamalı kasanı açıp yatırımcı tekliflerini kabul edebilirsin.
+                  </p>
+                </div>
+                <Link href="/projeler?create=1">
+                  <Button size="sm">Kurucu olarak başlat</Button>
+                </Link>
+              </div>
+            ) : (
               <ul className="mt-4 grid gap-4 md:grid-cols-2">
                 {founded.map((x) => (
                   <li key={x.project.address}>
@@ -182,8 +199,8 @@ export default function Portfolio() {
                   </li>
                 ))}
               </ul>
-            </Reveal>
-          )}
+            )}
+          </Reveal>
         </>
       )}
 

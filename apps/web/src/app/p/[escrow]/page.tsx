@@ -57,6 +57,13 @@ function Project({ escrow }: { escrow: Address }) {
           <Badge>
             <Users className="size-3.5" strokeWidth={2} /> {p.backers?.toString() ?? "…"} destekçi
           </Badge>
+          {data.user.address && (
+            data.user.isFounder ? (
+              <Badge tone="good">Kurucu · Yazılımcı (Sen)</Badge>
+            ) : (
+              <Badge tone="accent">Yatırımcı görünümü</Badge>
+            )
+          )}
         </div>
         <h1 className="mt-5 font-display text-[clamp(40px,5.6vw,68px)] font-extrabold leading-[1.02] tracking-[-0.045em]">
           <span className="block overflow-hidden pb-[0.06em]">

@@ -44,6 +44,13 @@ export function Hero() {
               </span>
             </Link>
             <Link
+              href="/projeler?create=1"
+              className="hit group inline-flex items-center gap-1.5 text-[15px] font-semibold text-accent-strong transition-colors hover:text-accent"
+            >
+              Proje oluştur (Kurucu)
+              <ArrowRight className="size-4 transition-transform duration-200 ease-[var(--ease-spring)] group-hover:translate-x-0.5" strokeWidth={2.25} />
+            </Link>
+            <Link
               href="/nasil-calisir"
               className="hit group inline-flex items-center gap-1.5 text-[15px] font-semibold text-ink-2 transition-colors hover:text-accent-strong"
             >
