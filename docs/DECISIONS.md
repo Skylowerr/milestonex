@@ -7,7 +7,6 @@ protocol). Record answers here: status `DECIDED`, date/time, who decided, one-li
 | ID | Question | Options | Current draft | Status |
 |---|---|---|---|---|
 | D1 | Product name & tagline | MilestoneX / Kademe / other | MilestoneX, "Fund progress, not promises" | OPEN |
-| D3 | Default approval mode for the demo | Majority (>50% yes needed) / Optimistic (silence = approve, no > yes rejects) | both exist; demo A=Majority, B=Optimistic | OPEN |
 | D4 | Rights split | investor pool vs founder pool (e.g. 20/80, 30/70) | 2,000 / 8,000 units (20/80) | OPEN |
 | D5 | Review window & deadlines for the live demo | 60 s / 90 s / 120 s; deadline spacing | 60 s, submit deadlines +3/+5/+7 h | OPEN |
 | D8 | Create-project UI in MVP? | pre-deployed campaigns only (MVP) / build form | pre-deployed (Deploy.s.sol); form issue closed as MVP-out | OPEN |
@@ -24,4 +23,5 @@ protocol). Record answers here: status `DECIDED`, date/time, who decided, one-li
 - D6, D7 (audience QR onboarding & gas drip) — QR / live audience plan dropped; presentation is a 3-min video.
 
 ## Decided
+- D3 · Individual investor approval: each investor independently authorizes release only from their own funded balance for each milestone; no majority may release another investor's funds · Osman · 2026-12-19 (Europe/Istanbul; exact time not recorded) · Prevent large investors from controlling other investors' money. Implementation and ABI changes pending. Rejection, timeout, refunds and project continuation behavior remain OPEN; ask Osman before deciding.
 - D2 · Native testnet MON · Osman · 2026-12-19 (Europe/Istanbul; exact time not recorded) · Available test MON is sufficient for the demo; no separate mock token faucet. Implementation and ABI changes pending.
