@@ -38,7 +38,7 @@ export function Hero() {
               href="/projeler"
               className="group inline-flex h-14 items-center gap-2.5 rounded-full bg-[linear-gradient(135deg,var(--color-indigo),var(--color-accent)_70%)] pl-7 pr-2 text-[15px] font-semibold text-white shadow-[var(--shadow-btn)] transition-[transform,filter] duration-150 ease-[var(--ease-snap)] hover:brightness-[1.06] active:scale-[0.97]"
             >
-              Projeleri keşfet
+              Yatırımcı olarak keşfet
               <span className="grid size-10 place-items-center rounded-full bg-white/20 transition-transform duration-200 ease-[var(--ease-spring)] group-hover:translate-x-0.5">
                 <ArrowRight className="size-[18px]" strokeWidth={2.25} />
               </span>
@@ -47,7 +47,7 @@ export function Hero() {
               href="/projeler?create=1"
               className="hit group inline-flex items-center gap-1.5 text-[15px] font-semibold text-accent-strong transition-colors hover:text-accent"
             >
-              Proje oluştur (Kurucu)
+              Kurucu olarak proje oluştur
               <ArrowRight className="size-4 transition-transform duration-200 ease-[var(--ease-spring)] group-hover:translate-x-0.5" strokeWidth={2.25} />
             </Link>
             <Link

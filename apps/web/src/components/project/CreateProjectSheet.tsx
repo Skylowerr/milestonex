@@ -6,7 +6,7 @@ import { useAccount, useConnect, usePublicClient } from "wagmi";
 import { ChevronDown, Code2, ExternalLink, LoaderCircle, Rocket, Wallet } from "lucide-react";
 import { txUrl } from "@/lib/chain";
 import { ADDR, ProjectFactoryAbi } from "@/lib/contracts";
-import { buildProjectConfig, presetPhases, type PhaseInput } from "@/lib/createProjectConfig";
+import { buildProjectConfig, presetPhases, PHASE_PROFILES, type PhaseInput, type PhaseProfile } from "@/lib/createProjectConfig";
 import { fmtAmount, UNIT } from "@/lib/labels";
 import { useTx } from "@/lib/tx";
 import { Sheet } from "../Sheet";
@@ -25,29 +25,32 @@ export function CreateProjectSheet({
   open,
   onClose,
   onCreated,
+  initial,
 }: {
   open: boolean;
   onClose: () => void;
   onCreated?: () => void;
+  initial?: { name: string; total: string; profile: PhaseProfile };
 }) {
   const router = useRouter();
-  const { address, isConnected } = useAccount();
+  const { address, isConnected, chainId } = useAccount();
   const { connect, connectors } = useConnect();
   const rpc = usePublicClient({ chainId: 10143 });
   const tx = useTx();
 
-  const [name, setName] = useState("CampusFlow MVP");
+  const [name, setName] = useState(initial?.name ?? "");
   const [mode, setMode] = useState<"preset" | "custom">("preset");
-  const [presetTotal, setPresetTotal] = useState<(typeof TARGET_PRESETS)[number]>("0.1");
+  const [presetTotal, setPresetTotal] = useState(initial?.total ?? "0.1");
+  const [profile, setProfile] = useState<PhaseProfile>(initial?.profile ?? "product");
   const [fundingHours, setFundingHours] = useState<24 | 2>(24);
-  const [customPhases, setCustomPhases] = useState<PhaseInput[]>(() => presetPhases("0.1"));
+  const [customPhases, setCustomPhases] = useState<PhaseInput[]>(() => presetPhases(initial?.total ?? "0.1", initial?.profile ?? "product"));
   const [reviewSeconds, setReviewSeconds] = useState("120");
   const [reporter, setReporter] = useState("");
   const [advOpen, setAdvOpen] = useState(false);
   const [formError, setFormError] = useState<string | null>(null);
   const [optimisticHash, setOptimisticHash] = useState<Hash | null>(null);
 
-  const activePhases = mode === "preset" ? presetPhases(presetTotal) : customPhases;
+  const activePhases = mode === "preset" ? presetPhases(presetTotal, profile) : customPhases;
   const preview = address
     ? buildProjectConfig({
         name,
@@ -62,7 +65,7 @@ export function CreateProjectSheet({
 
   function switchMode(next: "preset" | "custom") {
     if (next === "custom" && mode === "preset") {
-      setCustomPhases(presetPhases(presetTotal));
+      setCustomPhases(presetPhases(presetTotal, profile));
     }
     setMode(next);
     setFormError(null);
@@ -74,7 +77,7 @@ export function CreateProjectSheet({
   }
 
   async function handleSubmit() {
-    if (!address || !ADDR.factory) return;
+    if (!address || !ADDR.factory || chainId !== 10143) return;
     setFormError(null);
 
     let nowTs = BigInt(Math.floor(Date.now() / 1000));
@@ -131,7 +134,7 @@ export function CreateProjectSheet({
   }
 
   return (
-    <Sheet open={open} onClose={onClose} title="Yeni proje oluştur (Kurucu)">
+    <Sheet open={open} onClose={onClose} title={initial ? "Yeni kampanya aç" : "Proje oluştur"}>
       <div className="max-h-[75vh] space-y-4 overflow-y-auto pr-1">
         {!ADDR.factory ? (
           <div className="well rounded-2xl p-4 text-sm text-muted">
@@ -167,6 +170,8 @@ export function CreateProjectSheet({
               <span className="text-[11px] text-muted">Yalnızca gas ödenir</span>
             </div>
 
+            {initial && <p className="rounded-xl bg-accent-soft p-3 text-sm text-ink-2">Yeni bir kasa açılacak. Eski kampanyanın fonları, hakları ve geçmişi bu işleme taşınmaz veya değiştirilmez. Aşağıdaki önerilen hedefleri onaylamadan önce düzenleyebilirsin.</p>}
+            {chainId !== 10143 && <p role="alert" className="text-sm text-warn">Devam etmek için cüzdanında Monad Testnet ağına geç.</p>}
             <p className="text-[12px] leading-relaxed text-muted">
               Bu işlem MON yatırmaz (yalnızca ağ ücreti ödenir). Proje oluştuğunda bu cüzdan kurucu olur ve seni
               doğrudan yeni kasa sayfasına yönlendirir.
@@ -210,8 +215,8 @@ export function CreateProjectSheet({
             <div className="well grid grid-cols-2 gap-1 rounded-full p-1" role="tablist" aria-label="Kurulum modu">
               {(
                 [
-                  ["preset", "Hızlı Demo Şablonu"],
-                  ["custom", "Aşamaları Özelleştir"],
+                  ["preset", "Hazır bütçe planı"],
+                  ["custom", "Aşamaları düzenle"],
                 ] as const
               ).map(([k, label]) => (
                 <button
@@ -232,7 +237,15 @@ export function CreateProjectSheet({
             {mode === "preset" ? (
               <div className="space-y-3">
                 <div>
-                  <p className="text-[12px] font-medium text-muted">Toplam hedef (20 / 40 / 40 · %60 min. eşik)</p>
+                  <label className="block text-[13px] font-medium text-muted">Proje türü ve aşama dağılımı
+                    <select value={profile} onChange={e => setProfile(e.target.value as PhaseProfile)} className={field}>
+                      {Object.entries(PHASE_PROFILES).map(([key, plan]) => <option key={key} value={key}>{plan.label} · {plan.split.join(" / ")}%</option>)}
+                    </select>
+                  </label>
+                  <label className="mt-3 block text-[13px] font-medium text-muted">Toplam hedef (MON)
+                    <input className={field} inputMode="decimal" value={presetTotal} onChange={e => setPresetTotal(e.target.value)} />
+                  </label>
+                  <p className="mt-2 text-xs text-muted">Hazır planda her aşamanın minimum onay eşiği hedefinin %60’ıdır. İstersen aşamaları düzenle.</p>
                   <div className="mt-2 grid grid-cols-3 gap-2">
                     {TARGET_PRESETS.map((v) => (
                       <button
@@ -251,39 +264,16 @@ export function CreateProjectSheet({
                   </div>
                 </div>
 
-                <div>
-                  <p className="text-[12px] font-medium text-muted">Fonlama süresi</p>
-                  <div className="well mt-1.5 grid grid-cols-2 gap-1 rounded-full p-1" role="tablist" aria-label="Fonlama süresi">
-                    {(
-                      [
-                        [24, "24 saat (Video kaydı)"],
-                        [2, "2 saat (Hızlı prova)"],
-                      ] as const
-                    ).map(([h, label]) => (
-                      <button
-                        key={h}
-                        type="button"
-                        role="tab"
-                        aria-selected={fundingHours === h}
-                        onClick={() => setFundingHours(h)}
-                        className={`h-10 rounded-full text-[12px] font-semibold transition-[background-color,box-shadow,color,transform] duration-150 ease-[var(--ease-spring)] active:scale-[0.98] ${
-                          fundingHours === h ? "bg-raised text-accent-strong shadow-[var(--shadow-soft)]" : "text-muted hover:text-ink"
-                        }`}
-                      >
-                        {label}
-                      </button>
-                    ))}
-                  </div>
-                  <p className="mt-2 text-[11px] leading-relaxed text-muted">
-                    İlk yatırımcı fonladıktan sonra süreyi beklemeden çalışmayı hemen başlatabilirsin.
-                  </p>
-                </div>
+
               </div>
             ) : (
               <div className="space-y-3">
                 {customPhases.map((ph, idx) => (
                   <div key={idx} className="well grid grid-cols-2 gap-2.5 rounded-2xl p-3">
-                    <p className="col-span-2 text-xs font-semibold text-ink-2">Aşama {idx + 1}</p>
+                    <div className="col-span-2 flex items-center justify-between gap-3">
+                      <p className="text-sm font-semibold text-ink">Aşama {idx + 1}</p>
+                      {customPhases.length > 1 && <button type="button" className="text-xs font-semibold text-bad" onClick={() => setCustomPhases(prev => prev.filter((_, k) => k !== idx))}>Kaldır</button>}
+                    </div>
                     <label className="text-[11px] text-muted">
                       Hedef (MON)
                       <input
@@ -302,8 +292,12 @@ export function CreateProjectSheet({
                         onChange={(e) => updateCustomPhase(idx, { minimumEth: e.target.value })}
                       />
                     </label>
+                    <label className="col-span-2 text-[11px] text-muted">Fonlama bitiminden sonra teslim (saat)
+                      <input type="number" min={1} className={field} value={ph.submitAfterFundingHours} onChange={e => updateCustomPhase(idx, { submitAfterFundingHours: Number(e.target.value) })} />
+                    </label>
                   </div>
                 ))}
+                {customPhases.length < 5 && <Button variant="secondary" className="w-full" onClick={() => setCustomPhases(prev => [...prev, { targetEth: "0.01", minimumEth: "0.006", submitAfterFundingHours: prev[prev.length - 1].submitAfterFundingHours + 2 }])}>+ Aşama ekle</Button>}
 
                 {/* Expand the same element: optional advanced settings */}
                 <div className="rounded-[18px] bg-surface p-1.5">
@@ -359,6 +353,34 @@ export function CreateProjectSheet({
               </div>
             )}
 
+                <div>
+                  <p className="text-[12px] font-medium text-muted">Fonlama süresi</p>
+                  <div className="well mt-1.5 grid grid-cols-2 gap-1 rounded-full p-1" role="tablist" aria-label="Fonlama süresi">
+                    {(
+                      [
+                        [24, "24 saat"],
+                        [2, "2 saat"],
+                      ] as const
+                    ).map(([h, label]) => (
+                      <button
+                        key={h}
+                        type="button"
+                        role="tab"
+                        aria-selected={fundingHours === h}
+                        onClick={() => setFundingHours(h)}
+                        className={`h-10 rounded-full text-[12px] font-semibold transition-[background-color,box-shadow,color,transform] duration-150 ease-[var(--ease-spring)] active:scale-[0.98] ${
+                          fundingHours === h ? "bg-raised text-accent-strong shadow-[var(--shadow-soft)]" : "text-muted hover:text-ink"
+                        }`}
+                      >
+                        {label}
+                      </button>
+                    ))}
+                  </div>
+                  <p className="mt-2 text-[11px] leading-relaxed text-muted">
+                    İlk yatırımcı fonladıktan sonra süreyi beklemeden çalışmayı hemen başlatabilirsin.
+                  </p>
+                </div>
+
             {/* Live summary */}
             {preview?.ok ? (
               <div className="well space-y-2 rounded-2xl p-3.5 text-xs">
@@ -402,7 +424,7 @@ export function CreateProjectSheet({
               </Button>
               <Button
                 className="flex-[2]"
-                disabled={tx.pending || !preview?.ok}
+                disabled={tx.pending || !preview?.ok || chainId !== 10143}
                 onClick={handleSubmit}
               >
                 <Rocket className="size-4" strokeWidth={2} />

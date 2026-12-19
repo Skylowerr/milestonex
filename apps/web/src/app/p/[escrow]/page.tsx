@@ -1,19 +1,21 @@
 "use client";
 import Link from "next/link";
-import { use } from "react";
-import { formatUnits, isAddress, type Address } from "viem";
+import { use, useState } from "react";
+import { formatEther, formatUnits, isAddress, type Address } from "viem";
 import { ArrowLeft, ArrowUpRight, Users } from "lucide-react";
 import { addrUrl } from "@/lib/chain";
 import { fmtAmount, pct, STATE_TR, UNIT } from "@/lib/labels";
 import { useProject } from "@/components/project/useProject";
 import { Milestones } from "@/components/project/Milestones";
 import { ActionPanel } from "@/components/project/ActionPanel";
-import { ExitSimulator } from "@/components/project/ExitSimulator";
+import { ProjectParticipants } from "@/components/project/ProjectParticipants";
+import { CreateProjectSheet } from "@/components/project/CreateProjectSheet";
+import { projectRole, projectTitle, replacementSuggestion } from "@/lib/projectPresentation";
 import { ReviewNotice } from "@/components/project/ReviewNotice";
 import { RightsPanel } from "@/components/project/RightsPanel";
 import { RiskBox } from "@/components/project/RiskBox";
 import { Reveal } from "@/components/Reveal";
-import { Badge } from "@/components/ui";
+import { Badge, Button } from "@/components/ui";
 import { CountUp, Meter, Ring } from "@/components/charts";
 import { MonadMarks } from "@/components/MonadMarks";
 import { MON_DECIMALS } from "@/lib/contracts";
@@ -30,7 +32,8 @@ export default function ProjectPage({ params }: { params: Promise<{ escrow: stri
 
 function Project({ escrow }: { escrow: Address }) {
   const data = useProject(escrow);
-  const { p } = data;
+  const { p, user } = data;
+  const [renewOpen, setRenewOpen] = useState(false);
 
   if (data.notFound) {
     return <p className="py-24 text-center text-muted">Bu adreste bir MilestoneX projesi bulunamadı (Monad Testnet).</p>;
@@ -40,6 +43,8 @@ function Project({ escrow }: { escrow: Address }) {
   const inEscrow =
     p.funded !== undefined && p.released !== undefined ? p.funded - p.released - (p.refunded ?? 0n) : undefined;
   const progress = pct(p.funded, p.target);
+  const suggested = replacementSuggestion(p.name);
+  const renewal = { name: projectTitle(p.name), total: suggested?.target ?? (p.target ? formatEther(p.target) : "0.1"), profile: suggested?.profile ?? "product" as const };
 
   return (
     <div className="pb-10 pt-10 md:pt-12">
@@ -57,29 +62,31 @@ function Project({ escrow }: { escrow: Address }) {
           <Badge>
             <Users className="size-3.5" strokeWidth={2} /> {p.backers?.toString() ?? "…"} destekçi
           </Badge>
-          {data.user.address && (
-            data.user.isFounder ? (
-              <Badge tone="good">Kurucu · Yazılımcı (Sen)</Badge>
-            ) : (
-              <Badge tone="accent">Yatırımcı görünümü</Badge>
-            )
-          )}
+          <Badge tone={user.isFounder ? "good" : user.agreement?.funded ? "accent" : "neutral"}>{projectRole(user)}</Badge>
         </div>
         <h1 className="mt-5 font-display text-[clamp(40px,5.6vw,68px)] font-extrabold leading-[1.02] tracking-[-0.045em]">
           <span className="block overflow-hidden pb-[0.06em]">
             <span className="mask-reveal is-visible block">
-              {p.name ?? <span className="text-faint">Yükleniyor…</span>}
+              {projectTitle(p.name)}
             </span>
           </span>
         </h1>
         <div className="mt-3 flex flex-wrap gap-x-5 gap-y-1 text-[13px] text-muted">
           <ExtLink href={addrUrl(escrow)}>Escrow kontratı</ExtLink>
+          <a href="#participants-heading" className="font-semibold text-accent-strong hover:underline">Katılımcılar ↓</a>
           {p.current !== undefined && <a href="#ai-inceleme" className="font-semibold text-accent-strong hover:underline">AI incelemesi ↓</a>}
           {p.rights && <ExtLink href={addrUrl(p.rights)}>Hak kontratı</ExtLink>}
           {p.founder && <ExtLink href={addrUrl(p.founder)}>Kurucu {p.founder.slice(0, 6)}…{p.founder.slice(-4)}</ExtLink>}
         </div>
       </header>
 
+      {user.isFounder && p.name && (
+        <div className="mt-5 flex flex-wrap items-center justify-between gap-3 rounded-xl bg-surface p-4">
+          <p className="max-w-xl text-xs leading-relaxed text-muted">Yeni hedeflerle ayrı bir kampanya açabilirsin. Bu kasadaki mevcut yatırım ve haklar değişmez.</p>
+          <Button variant="secondary" size="sm" onClick={() => setRenewOpen(true)}>Yeni hedeflerle kampanya aç</Button>
+        </div>
+      )}
+      {renewOpen && user.isFounder && <CreateProjectSheet open={renewOpen} onClose={() => setRenewOpen(false)} initial={renewal} />}
       {/* Summary: funding ring + figures that count up from zero */}
       <Reveal className="neu relative isolate mt-10 overflow-hidden p-6 md:p-10">
         <MonadMarks spots={[{ top: "-30%", right: "-6%", size: 220, filled: true }]} />
@@ -100,15 +107,14 @@ function Project({ escrow }: { escrow: Address }) {
         </div>
       </Reveal>
 
-      {p.current !== undefined && <div className="mt-8"><ReviewNotice escrow={escrow} phase={p.current} /></div>}
+
       <div className="mt-8 grid items-start gap-6 lg:grid-cols-[1.6fr_1fr]">
         <div className="space-y-6">
+          <ProjectParticipants data={data} />
           <Reveal>
             <Milestones data={data} />
           </Reveal>
-          <Reveal delay={120}>
-            <ExitSimulator />
-          </Reveal>
+          {p.current !== undefined && <ReviewNotice escrow={escrow} phase={p.current} />}
         </div>
         <div className="space-y-6 lg:sticky lg:top-24">
           <Reveal delay={80}>

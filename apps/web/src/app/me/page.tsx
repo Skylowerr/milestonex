@@ -9,7 +9,7 @@ import { MilestoneEscrowAbi } from "@/lib/contracts";
 import { fmtAmount, fmtUnits, STATE_TR, UNIT } from "@/lib/labels";
 import { useTx } from "@/lib/tx";
 import { useDirectory, usePositions } from "@/lib/useDirectory";
-import { SimulatedHistory } from "@/components/me/SimulatedHistory";
+import { projectTitle, shortWallet } from "@/lib/projectPresentation";
 import { Reveal } from "@/components/Reveal";
 import { SectionHead } from "@/components/SectionHead";
 import { Badge, Button } from "@/components/ui";
@@ -55,7 +55,7 @@ export default function Portfolio() {
       <SectionHead
         level={1}
         eyebrow="Portföy"
-        lines={["Desteklediğin", <span key="2" className="text-grad">projeler.</span>]}
+        lines={["Hesabım ve", <span key="2" className="text-grad">portföyüm.</span>]}
         lede="Katkın, kazandığın proje hakları ve iade edilebilir tutarlar doğrudan Monad Testnet üzerinden okunur."
       />
 
@@ -67,7 +67,7 @@ export default function Portfolio() {
             </span>
             <p className="mt-4 font-medium">Canlı portföyünü görmek için cüzdan bağla</p>
             <p className="mt-1.5 max-w-md text-sm text-muted">
-              Aşağıda cüzdan bağlamadan v1 sözleşme akışlarını gösteren simüle örnek yatırımcı geçmişini inceleyebilirsin.
+              Kurucusu olduğun projeler ve yatırım yaptığın projeler bu cüzdanın zincir kayıtlarına göre gösterilir.
             </p>
             <Button className="mt-5" onClick={() => connect({ connector: connectors[0] })}>
               Cüzdan bağla
@@ -77,6 +77,10 @@ export default function Portfolio() {
       ) : (
         <>
           <Reveal className="mt-10">
+            <div className="neu mb-5 flex flex-wrap items-center justify-between gap-3 p-5">
+              <div><p className="text-xs text-muted">Bağlı cüzdan</p><p className="mt-1 font-mono font-semibold">{shortWallet(address)}</p></div>
+              <div className="flex flex-wrap gap-2"><Badge tone="good">{founded.length} kurucu projesi</Badge><Badge tone="accent">{backed.length} yatırım</Badge></div>
+            </div>
             <dl className="grid grid-cols-2 gap-4 md:grid-cols-4 md:gap-6">
               <Tile label={`Toplam katkı (${UNIT})`} value={fmtAmount(totalIn)} />
               <Tile label="Hak birimi olan proje" value={String(withRights)} />
@@ -86,6 +90,7 @@ export default function Portfolio() {
           </Reveal>
 
           <Reveal className="mt-8">
+            <h2 className="mb-4 font-display text-xl font-bold">Yatırımlarım</h2>
             <div className="neu overflow-hidden px-6 md:px-8">
               <div className="hidden grid-cols-[1.6fr_1fr_1fr_1fr_1.2fr] gap-4 border-b border-line py-5 text-[12px] font-semibold text-muted md:grid">
                 <span>Proje</span>
@@ -117,7 +122,7 @@ export default function Portfolio() {
                       >
                         <Link href={`/p/${x.project.address}`} className="group col-span-2 md:col-span-1">
                           <p className="flex items-center gap-1 font-medium">
-                            {x.project.name ?? "…"}
+                            {projectTitle(x.project.name)}
                             <ArrowUpRight className="size-4 text-faint transition-all group-hover:text-accent" strokeWidth={1.75} />
                           </p>
                           {st && <Badge tone={st.tone} className="mt-1">{st.label}</Badge>}
@@ -176,7 +181,7 @@ export default function Portfolio() {
                 <div>
                   <p className="font-medium text-ink">Bu cüzdanla açılmış bir projen henüz yok</p>
                   <p className="mt-1 text-[13px] text-muted">
-                    Yazılımcı / kurucu olarak kendi 3 aşamalı kasanı açıp yatırımcı tekliflerini kabul edebilirsin.
+                    Yazılımcı / kurucu olarak kendi proje kasanı açıp yatırımcı tekliflerini kabul edebilirsin.
                   </p>
                 </div>
                 <Link href="/projeler?create=1">
@@ -189,7 +194,7 @@ export default function Portfolio() {
                   <li key={x.project.address}>
                     <Link href={`/p/${x.project.address}`} className="neu-soft neu-hover group flex items-center justify-between p-6">
                       <div>
-                        <p className="font-medium">{x.project.name}</p>
+                        <p className="font-medium">{projectTitle(x.project.name)}</p>
                         <p className="mt-1 text-[13px] text-muted">
                           {fmtAmount(x.project.released)} {UNIT} aldın · {fmtUnits(x.rights)} hak
                         </p>
@@ -204,7 +209,6 @@ export default function Portfolio() {
         </>
       )}
 
-      <SimulatedHistory />
     </div>
   );
 }

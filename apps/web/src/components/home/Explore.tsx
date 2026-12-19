@@ -6,7 +6,7 @@ import { IconWell } from "../ui";
 const LINKS = [
   { href: "/hizmetler", icon: Sparkles, title: "Hizmetler", text: "Kasa, destekçi onayı, haklar ve iade: neyi neden kodla güvenceye alıyoruz." },
   { href: "/nasil-calisir", icon: Route, title: "Nasıl çalışır", text: "Fonla, kanıt gönder, onayla, öde ya da iade et. Dört adım." },
-  { href: "/projeler", icon: Layers, title: "Projeler", text: "Açık kaynak GitHub demosu, AI incelemeleri ve zincirdeki canlı kampanyalar." },
+  { href: "/projeler", icon: Layers, title: "Projeler", text: "Fonlama arayan projeleri incele, yatırım teklifi ver veya kendi projeni oluştur." },
 ];
 
 /** Landing hand-off: one raised panel with three rows that lead to the detail pages. */

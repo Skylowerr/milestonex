@@ -20,7 +20,7 @@ type Prepared = { label: string; next: string; to?: Address; data: Hex; gas: big
 
 const STEPS = [
   { icon: Factory, title: "Ortak factory", text: "Projeleri üreten kontrat. Yerel derlemeyle aynı kodu taşıdığı zincirde doğrulanır." },
-  { icon: Boxes, title: "MileStoneX A", text: "Üç fazlı ilk demo projesi. Kurucu sensin; rapor cüzdanı isteğe bağlı." },
+  { icon: Boxes, title: "MileStoneX A", text: "Üç fazlı ilk testnet projesi. Kurucu sensin; rapor cüzdanı isteğe bağlı." },
   { icon: Boxes, title: "MileStoneX B", text: "Bağımsız ikinci proje. Ayrı kasa, ayrı durum: Monad bunları paralel işler." },
 ];
 
@@ -209,7 +209,7 @@ export function DeployPanel({ bytecode, runtime }: { bytecode: Hex; runtime: Hex
       <section className="relative isolate">
         <MonadMarks spots={[{ top: "-10%", right: "-4%", size: 200, filled: true }, { top: "60%", left: "-6%", size: 120, delay: 3 }]} />
         <div className="max-w-2xl animate-fade-up">
-          <Eyebrow>Demo kurulumu · Monad Testnet 10143</Eyebrow>
+          <Eyebrow>Testnet kurulumu</Eyebrow>
           <h1 className="mt-4 font-display text-[clamp(40px,5.6vw,68px)] font-extrabold leading-[1.02] tracking-[-0.045em]">
             MilestoneX <span className="text-grad">kurulumu</span>
           </h1>

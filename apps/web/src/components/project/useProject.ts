@@ -71,7 +71,7 @@ export function useProject(escrow: Address) {
     contracts: Array.from({ length: n }, (_, i) => ({ ...e, functionName: "getMilestone", args: [BigInt(i)] }) as const),
     query: { ...LIVE, enabled: n > 0 },
   });
-  const milestones: Milestone[] | undefined = ms.data
+  const milestones: Milestone[] | undefined = ms.data?.every(x => x.status === "success") ? ms.data
     ?.map((x) => x.result as Omit<Milestone, "status" | "amount"> & { target: bigint } | undefined)
     .filter((m): m is NonNullable<typeof m> => !!m)
     .map((m, i) => {
@@ -81,7 +81,7 @@ export function useProject(escrow: Address) {
       else if (i === cur && p.state === 2) status = 1;
       else if (i === cur && p.state === 4 && m.reviewEnd > 0n && m.approved < m.minimum) status = 3;
       return { ...m, amount: m.target, status };
-    });
+    }) : undefined;
 
   const me = address ?? ZERO;
   const cur = p.current ?? 0n;
