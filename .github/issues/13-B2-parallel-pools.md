@@ -1,9 +1,9 @@
 ---
 title: "[B2] Parallel pools evidence (honest measurement)"
 labels: area:demo, P1, needs-decision, owner:goktug
-owner: Göktuğ
+owner: sudeeOz
 ---
-**Owner:** Göktuğ Ferdi Uylaş · **Priority:** P1 · **Depends on:** #3
+**Owner:** @sudeeOz (Sudenur) · **Priority:** P1 · **Depends on:** #3
 
 ### Tasks
 - [ ] Script (`scripts/parallel-pools.ts`, viem) sending independent fund/vote txs from several wallets to campaigns A and B concurrently (one in-flight tx per wallet — Monad reserve-balance rule)

@@ -1,9 +1,9 @@
 ---
 title: "[C2] Contract hardening: security review + missing tests"
 labels: area:contracts, P0
-owner: sudeeOz
+owner: GoktugFerdi
 ---
-**Owner:** @sudeeOz (Sudenur) · **Priority:** P0 · **Depends on:** #1
+**Owner:** Göktuğ Ferdi Uylaş · **Priority:** P0 · **Depends on:** #1
 
 ### Context
 Use the `contract-security` skill and the `contract-auditor` sub-agent on `contracts/src`.

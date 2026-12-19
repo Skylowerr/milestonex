@@ -1,9 +1,9 @@
 ---
 title: "[B1] Gas cost per action — real measurement on Monad testnet"
 labels: area:demo, P1, needs-decision, owner:goktug
-owner: Göktuğ
+owner: sudeeOz
 ---
-**Owner:** Göktuğ Ferdi Uylaş · **Priority:** P1 · **Depends on:** #3
+**Owner:** @sudeeOz (Sudenur) · **Priority:** P1 · **Depends on:** #3
 
 ### Context
 For the "why Monad" part of the video we want real numbers, not claims: what does each user action cost on Monad testnet? Remember: **Monad charges the gas LIMIT, not gas used** — measure both and the effect of our ×1.15 limit in `apps/web/src/lib/tx.ts`.

@@ -1,9 +1,9 @@
 ---
 title: "[B4] README, Monad differentiation & submission package"
 labels: area:demo, P0
-owner: sudeeOz
+owner: GoktugFerdi
 ---
-**Owner:** @sudeeOz · **Priority:** P0 (final hour) · **Depends on:** #3, #6, #14
+**Owner:** Göktuğ Ferdi Uylaş · **Priority:** P0 (final hour) · **Depends on:** #3, #6, #14
 
 ### Tasks
 - [ ] README: one-liner, screenshots/GIF, video link, deployed addresses + explorer links, real test summary, how to run

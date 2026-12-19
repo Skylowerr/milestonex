@@ -1,9 +1,9 @@
 ---
 title: "[C4] Demo campaigns & rehearsal data on testnet"
 labels: area:contracts, P1, needs-decision
-owner: sudeeOz
+owner: GoktugFerdi
 ---
-**Owner:** @sudeeOz (Sudenur) · **Priority:** P1 · **Depends on:** #3
+**Owner:** Göktuğ Ferdi Uylaş · **Priority:** P1 · **Depends on:** #3
 
 ### Tasks
 - [ ] Script/cast commands to pre-fund campaign B from 2 team wallets and drive it to "milestone 2 rejected → refunds" for the reject-path scene of the video

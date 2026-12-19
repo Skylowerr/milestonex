@@ -1,9 +1,9 @@
 ---
 title: "[C3] Deploy to Monad testnet + publish addresses/ABIs"
 labels: area:contracts, P0, needs-decision
-owner: sudeeOz
+owner: GoktugFerdi
 ---
-**Owner:** @sudeeOz (Sudenur) · **Priority:** P0 (first deploy within hour 1, redeploy after C1/C2 changes) · **Depends on:** #1
+**Owner:** Göktuğ Ferdi Uylaş · **Priority:** P0 (first deploy within hour 1, redeploy after C1/C2 changes) · **Depends on:** #1
 
 ### Tasks
 - [ ] Follow `monad-deploy-demo` skill: keystore, faucet MON, chain check
