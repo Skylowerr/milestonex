@@ -45,3 +45,27 @@ forge test --match-contract DemoBTest -vv
 ## Teslim kontrolü
 
 Yalnızca zincirde doğrulanan işlem ve adresleri paylaşın. AI yoksa bunu açıkça belirtin. Proje hakları test birimleridir. Videoda teklif, kabul, yatırma, bireysel onay, ödemeyle hak kazanımı, kesintisiz iade ve kalan yatırımcının devamını gösterin. Gizli anahtar, servis anahtarı veya kurtarma kelimesi görüntülemeyin.
+
+## Beş hackathon demo kampanyası (Monad testnet · chain 10143)
+
+Beş demo kampanyası, aynı doğrulanmış `ProjectFactory` (`0x69D16305ec09435F2c3F13445fe31C2B40BFdEbc`) altında kurucu cüzdanı (`0xa0A6cd96Cb045B535Fc8b4827A482006e5bc1814`) ile oluşturuldu ve zincirden okunarak doğrulandı:
+
+| Proje ID | Görünen Ad | Escrow (MonadVision) | ProjectRights (MonadVision) | Son Fonlama (UTC / TRT) |
+| --- | --- | --- | --- | --- |
+| `codeproof` | CodeProof · Better Code Crew (Demo) | [`0x85121169eBa0a3a81177caFd1F502924b599EBF0`](https://testnet.monadvision.com/address/0x85121169eBa0a3a81177caFd1F502924b599EBF0) | [`0x8467153Ded67ae6B79056324BF09f4E860d17692`](https://testnet.monadvision.com/address/0x8467153Ded67ae6B79056324BF09f4E860d17692) | 2026-12-19 13:29:31 UTC / 16:29:31 TRT |
+| `cosigners` | CoSig Vault · Co-Signer Crew (Demo) | [`0xaf30c076bf9fE367124Be2c690953D83eD76e48B`](https://testnet.monadvision.com/address/0xaf30c076bf9fE367124Be2c690953D83eD76e48B) | [`0x0F31dcBeEe25e4d1589eee47B3fEE41bC67CD1E5`](https://testnet.monadvision.com/address/0x0F31dcBeEe25e4d1589eee47B3fEE41bC67CD1E5) | 2026-12-19 13:34:16 UTC / 16:34:16 TRT |
+| `dealhunt` | DealHunt Pool · DealHunter Collective (Demo) | [`0x40a6267Da75CBE3Db4f9d3e866C968A2fA378E0A`](https://testnet.monadvision.com/address/0x40a6267Da75CBE3Db4f9d3e866C968A2fA378E0A) | [`0x315Ae1c1e45AeAD9f006aB4B1964d8a477980468`](https://testnet.monadvision.com/address/0x315Ae1c1e45AeAD9f006aB4B1964d8a477980468) | 2026-12-19 13:31:14 UTC / 16:31:14 TRT |
+| `gradus` | Gradus Passport · Gradus Prime (Demo) | [`0xaaF3cd3E2cF4d8Ce4187c1FFe31f05f4BAe45984`](https://testnet.monadvision.com/address/0xaaF3cd3E2cF4d8Ce4187c1FFe31f05f4BAe45984) | [`0xC5A6AfCc2f9a2cf36C6720F55456aA06E41e1762`](https://testnet.monadvision.com/address/0xC5A6AfCc2f9a2cf36C6720F55456aA06E41e1762) | 2026-12-19 13:35:34 UTC / 16:35:34 TRT |
+| `tri-nad` | TriLane · TriNadia (Demo) | [`0xb92b2726d3fCEfE27F6Ad7fed4fDDd831BB86A4a`](https://testnet.monadvision.com/address/0xb92b2726d3fCEfE27F6Ad7fed4fDDd831BB86A4a) | [`0xd099B2115a606C6D7114199758f04272E063765d`](https://testnet.monadvision.com/address/0xd099B2115a606C6D7114199758f04272E063765d) | 2026-12-19 13:35:56 UTC / 16:35:56 TRT |
+
+### Zincir üzerinden yeniden doğrulama
+
+```powershell
+cd apps/web
+# Varsayılan RPC 429 verirse yedek RPC kullanın:
+$env:MONAD_RPC_URL = "https://monad-testnet.drpc.org"
+node scripts/prepare-demo-seed.mjs 0x69D16305ec09435F2c3F13445fe31C2B40BFdEbc 0xa0A6cd96Cb045B535Fc8b4827A482006e5bc1814
+```
+
+Doğrulanan çıktı beş projenin tamamı için `ALREADY_EXISTS <escrow_adresi>` döndürür. Bu kampanyalarda kullanılan tema isimleri demo amaçlıdır.
+
