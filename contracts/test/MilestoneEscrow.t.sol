@@ -370,4 +370,112 @@ contract NativeEscrowTest is Test {
         assertEq(address(e).balance, 0);
         assertEq(address(this).balance, e.totalReleased());
     }
+
+    function test_DemoPaymentAndProtectedExitThroughCompletion() public {
+        start();
+        assertEq(e.totalFunded(), 0.1 ether);
+        for (uint256 i; i < 3; ++i) {
+            submit();
+            if (i == 0) approve(bob, i);
+            if (i == 1) {
+                vm.prank(bob);
+                e.reject(i, keccak256("insufficient-evidence"));
+                assertEq(e.refundableOf(bob), 0.032 ether);
+                vm.prank(bob);
+                e.claimRefund();
+                assertEq(rights.balanceOf(bob), 80);
+                assertEq(rights.reserved(bob), 0);
+            }
+            approve(alice, i);
+            e.settle(alice, i);
+            if (i == 0) e.settle(bob, i);
+            advance();
+        }
+        assertEq(uint8(e.state()), uint8(E.State.Completed));
+        assertEq(e.totalPenalties(), 0);
+        assertEq(e.totalReleased(), 0.068 ether);
+        assertEq(rights.balanceOf(alice), 600);
+        assertEq(rights.balanceOf(address(this)), 9320);
+        assertEq(address(e).balance, 0);
+        assertEq(bob.balance, 0.032 ether);
+    }
+
+    function test_FounderAndInvestorActionsStaySeparate() public {
+        vm.expectRevert(E.InvalidTerms.selector);
+        offer(address(this), UNIT, 1);
+        deposit(alice, 60 * UNIT, 600);
+        vm.startPrank(bob);
+        vm.expectRevert(E.Unauthorized.selector);
+        e.start();
+        vm.expectRevert(E.Unauthorized.selector);
+        e.stop();
+        vm.expectRevert(ProjectRights.OnlyEscrow.selector);
+        rights.update(alice, 0, 0);
+        vm.warp(expiry);
+        e.start();
+        vm.expectRevert(E.Unauthorized.selector);
+        e.submitMilestone(keccak256("proof"), "ipfs://proof");
+        vm.stopPrank();
+        submit();
+        vm.expectRevert(E.InvalidDecision.selector);
+        approve(bob, 0);
+    }
+
+    function test_OfferReplacementRequiresFreshAcceptance() public {
+        bytes32 oldId = offer(alice, UNIT, 10);
+        bytes32 id = offer(alice, 2 * UNIT, 15);
+        vm.expectRevert(E.InvalidTerms.selector);
+        e.accept(alice, oldId);
+        e.accept(alice, id);
+        vm.deal(alice, 4 * UNIT);
+        vm.startPrank(alice);
+        e.fund{value: 2 * UNIT}();
+        vm.expectRevert(E.InvalidTerms.selector);
+        e.fund{value: 2 * UNIT}();
+        vm.stopPrank();
+        assertEq(e.totalFunded(), 2 * UNIT);
+    }
+
+    function test_SinglePhaseFeeAndUnsupportedPhase() public {
+        E.Config memory c;
+        c.founder = address(this);
+        c.fundingDeadline = expiry;
+        c.reviewWindow = 120;
+        c.phases = new E.PhaseConfig[](1);
+        c.phases[0] = E.PhaseConfig(UNIT, UNIT, expiry + 1 hours);
+        E single = new E(c);
+        assertEq(single.exitRateBps(0), 500);
+        vm.expectRevert(E.InvalidTerms.selector);
+        single.exitRateBps(1);
+    }
+
+    function test_NoFeeWithdrawalDuringReviewOrAfterMissedDeadline() public {
+        start();
+        submit();
+        vm.prank(alice);
+        vm.expectRevert(E.WrongState.selector);
+        e.withdraw(0);
+        approve(alice, 0);
+        advance();
+        vm.warp(uint256(e.getMilestone(1).submitDeadline) + 1);
+        (uint256 refund, uint256 fee) = e.withdrawalQuote(alice);
+        assertEq(refund + fee, 0);
+        assertEq(e.refundableOf(alice), 48 * UNIT);
+        vm.prank(alice);
+        e.claimRefund();
+        assertEq(e.totalPenalties(), 0);
+    }
+
+    function test_ApprovalAtLastSecondSurvivesDelayedFinalization() public {
+        start();
+        submit();
+        vm.warp(uint256(e.getMilestone(0).reviewEnd) - 1);
+        vm.expectRevert(E.WrongState.selector);
+        e.finalizeMilestone();
+        approve(alice, 0);
+        vm.warp(uint256(e.getMilestone(0).reviewEnd) + 1);
+        e.finalizeMilestone();
+        e.settle(alice, 0);
+        assertEq(e.totalReleased(), 12 * UNIT);
+    }
 }

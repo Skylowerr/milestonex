@@ -16,7 +16,7 @@ contract Deploy is Script {
         string memory nameA = local ? "Local A" : vm.envString("DEMO_NAME_A");
         string memory nameB = local ? "Local B" : vm.envString("DEMO_NAME_B");
         require(bytes(nameA).length != 0 && bytes(nameB).length != 0, "missing demo names");
-        uint256 duration = vm.envOr("FUNDING_HOURS", uint256(24)) * 1 hours;
+        uint256 duration = vm.envOr("FUNDING_HOURS", uint256(2)) * 1 hours;
         require(duration != 0 && block.timestamp + duration + 5 hours <= type(uint64).max, "bad deadline");
         uint64 end = uint64(block.timestamp + duration);
         E.PhaseConfig[] memory phases = new E.PhaseConfig[](3);

@@ -8,6 +8,7 @@ import { fmtAmount, MODE_TR, pct, STATE_TR, UNIT } from "@/lib/labels";
 import { useProject } from "@/components/project/useProject";
 import { Milestones } from "@/components/project/Milestones";
 import { ActionPanel } from "@/components/project/ActionPanel";
+import { ReviewNotice } from "@/components/project/ReviewNotice";
 import { RightsPanel } from "@/components/project/RightsPanel";
 import { RiskBox } from "@/components/project/RiskBox";
 import { Reveal } from "@/components/Reveal";
@@ -83,6 +84,7 @@ function Project({ escrow }: { escrow: Address }) {
         </div>
       </Reveal>
 
+      {p.state === 2 && p.current !== undefined && <ReviewNotice escrow={escrow} phase={p.current} />}
       <div className="mt-10 grid items-start gap-5 md:mt-14 md:gap-8 lg:grid-cols-[1.6fr_1fr]">
         <Reveal>
           <Milestones data={data} />
