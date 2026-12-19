@@ -28,6 +28,7 @@ const MONAD_TESTNET_CHAIN_ID = 10143;
 const DEFAULT_RPC_URL = "https://testnet-rpc.monad.xyz";
 const FALLBACK_RPC_URLS = [
   "https://monad-testnet.drpc.org",
+  "https://testnet-rpc.monad.xyz",
   "https://rpc-testnet.monadinfra.com",
 ];
 const EXPLORER_TX_BASE = "https://testnet.monadvision.com/tx/";
@@ -148,7 +149,7 @@ async function main() {
   };
 
   const rpcUrls = [...new Set([rpcUrl, ...FALLBACK_RPC_URLS])];
-  const transport = fallback(rpcUrls.map((u) => http(u, { retryCount: 1 })));
+  const transport = fallback(rpcUrls.map((u) => http(u, { retryCount: 3, retryDelay: 700 })));
 
   const publicClient = createPublicClient({ chain: monadTestnet, transport });
   const chainId = await publicClient.getChainId();
@@ -188,13 +189,15 @@ async function main() {
     const value = params.value ?? 0n;
 
     // Simulate first before paying gas (saves shared testnet MON budget on reverts).
+    // Pass account.address (not local Account object) so RPC eth_estimateGas/eth_call
+    // doesn't reject extra EIP-1559/nonce fields on dRPC.
     await publicClient.simulateContract({
       address: params.address,
       abi: params.abi,
       functionName: params.functionName,
       args: params.args,
       value,
-      account,
+      account: account.address,
     });
 
     const gasEstimate = await publicClient.estimateContractGas({
@@ -203,7 +206,7 @@ async function main() {
       functionName: params.functionName,
       args: params.args,
       value,
-      account,
+      account: account.address,
     });
     const gasLimitSent = (gasEstimate * marginBps) / 10_000n;
     const gasPrice = await publicClient.getGasPrice();
