@@ -61,6 +61,15 @@ npm run lint && npm run build                # must pass before PR
 If forge cannot download solc: `--use /path/to/solc-0.8.28`.
 
 ## Monad rules — non-negotiable
+**Shared testnet budget (D29).** The entire team has **200 test MON total** across all
+wallets, including gas, deployments, rehearsals and demos. Keep amounts small. Use
+0.01 MON per contribution and 0.1 MON per campaign as starting examples for demo
+scripts and UI presets. Scale milestone amounts accordingly. These are examples,
+not contract limits. Test locally first and reuse deployments where possible.
+Before broadcasting, simulate and estimate fees. Check the sending wallet can cover
+the value plus gas and preserve funds for the final demo. Count locked funds as
+unavailable until returned. Avoid redundant writes and blind retries.
+
 1. **Gas limit is charged, not gas used.** Frontend sets explicit gas = estimate × ~1.15
    (`apps/web/src/lib/tx.ts`). Never send huge default limits.
 2. **Reserve balance:** a 2nd tx from the same EOA within ~3 blocks (~0.9 s) may be excluded or
