@@ -62,6 +62,7 @@ function Project({ escrow }: { escrow: Address }) {
         </h1>
         <div className="mt-3 flex flex-wrap gap-x-5 gap-y-1 text-[13px] text-muted">
           <ExtLink href={addrUrl(escrow)}>Escrow kontratı</ExtLink>
+          {p.current !== undefined && <a href="#ai-inceleme" className="font-semibold text-accent-strong hover:underline">AI incelemesi ↓</a>}
           {p.rights && <ExtLink href={addrUrl(p.rights)}>Hak kontratı</ExtLink>}
           {p.founder && <ExtLink href={addrUrl(p.founder)}>Kurucu {p.founder.slice(0, 6)}…{p.founder.slice(-4)}</ExtLink>}
         </div>
@@ -87,7 +88,7 @@ function Project({ escrow }: { escrow: Address }) {
         </div>
       </Reveal>
 
-      {p.state === 2 && p.current !== undefined && <ReviewNotice escrow={escrow} phase={p.current} />}
+      {p.current !== undefined && <div className="mt-8"><ReviewNotice escrow={escrow} phase={p.current} /></div>}
       <div className="mt-8 grid items-start gap-6 lg:grid-cols-[1.6fr_1fr]">
         <Reveal>
           <Milestones data={data} />
