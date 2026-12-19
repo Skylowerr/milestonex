@@ -1,32 +1,12 @@
 // SPDX-License-Identifier: MIT
 pragma solidity ^0.8.24;
 
-import {IERC20} from "@openzeppelin/contracts/token/ERC20/IERC20.sol";
-import {IERC20Permit} from "@openzeppelin/contracts/token/ERC20/extensions/IERC20Permit.sol";
-import {SafeERC20} from "@openzeppelin/contracts/token/ERC20/utils/SafeERC20.sol";
+import {Math} from "@openzeppelin/contracts/utils/math/Math.sol";
 import {ReentrancyGuard} from "@openzeppelin/contracts/utils/ReentrancyGuard.sol";
 import {ProjectRights} from "./ProjectRights.sol";
 
-/// @title MilestoneEscrow — the "payment contract" for ONE project.
-/// @notice Funding -> Active -> Review -> (Active | Completed), any of them -> Cancelled.
-///
-///  Investor protection
-///   - Capital sits here; the founder has no withdraw function.
-///   - Each tranche is released only through a milestone review.
-///   - Missed submission deadline, rejected milestone, or failed funding => Cancelled =>
-///     every backer pulls back the UNRELEASED part pro-rata (once).
-///  Founder protection
-///   - Released tranches and the rights vested with them are final.
-///   - A yes-majority can always be finalized, even after the review window.
-///   - Optional Optimistic mode: if nobody objects by majority, silence does not kill the project.
-///  Rights follow money
-///   - ProjectRights vests from the cumulative released amount, updated atomically with payment.
-///
-///  Monad: one escrow + rights per project (disjoint storage) so different campaigns
-///  parallelize; all windows use block.timestamp (300 ms blocks).
+/// Native test MON escrow. No investor enumeration, pooled vote or admin sweep.
 contract MilestoneEscrow is ReentrancyGuard {
-    using SafeERC20 for IERC20;
-
     enum State {
         Funding,
         Active,
@@ -35,292 +15,393 @@ contract MilestoneEscrow is ReentrancyGuard {
         Cancelled
     }
 
-    /// Majority: release needs > 50% of funded weight voting yes (else cancel at window end).
-    /// Optimistic: at window end, release unless no > yes (silence = approval).
-    enum ApprovalMode {
-        Majority,
-        Optimistic
-    }
-
-    enum MilestoneStatus {
-        Pending,
-        Review,
-        Released,
-        Rejected
-    }
-
-    struct Milestone {
-        uint256 amount;
+    struct PhaseConfig {
+        uint256 target;
+        uint256 minimum;
         uint64 submitDeadline;
-        uint64 reviewEnd;
-        MilestoneStatus status;
-        bytes32 evidenceHash;
-        string evidenceURI;
-        uint256 yesWeight;
-        uint256 noWeight;
     }
 
     struct Config {
         string name;
-        string metadataURI;
         address founder;
-        IERC20 asset;
-        uint256 target;
+        address reporter;
         uint64 fundingDeadline;
         uint64 reviewWindow;
-        ApprovalMode mode;
-        uint256 investorPool;
-        uint256 founderPool;
-        uint256[] amounts;
-        uint64[] submitDeadlines;
+        PhaseConfig[] phases;
     }
 
-    IERC20 public immutable asset;
-    ProjectRights public immutable rights;
+    struct Milestone {
+        uint256 target;
+        uint256 minimum;
+        uint256 approved;
+        uint64 submitDeadline;
+        uint64 reviewEnd;
+        bytes32 evidenceHash;
+        bytes32 reportHash;
+        string evidenceURI;
+    }
+
+    struct Agreement {
+        bytes32 id;
+        uint256 total;
+        uint256 authorized;
+        uint256 paid;
+        uint256 next;
+        uint64 expiry;
+        uint16 units;
+        bool accepted;
+        bool funded;
+        bool exited;
+    }
+    string public name;
     address public immutable founder;
-    uint256 public immutable target;
+    address public immutable reporter;
+    ProjectRights public immutable rights;
     uint64 public immutable fundingDeadline;
     uint64 public immutable reviewWindow;
-    ApprovalMode public immutable mode;
-
-    string public name;
-    string public metadataURI;
-
+    uint256 public immutable target;
     State public state;
+    uint256 public currentMilestone;
     uint256 public totalFunded;
     uint256 public totalReleased;
     uint256 public totalRefunded;
-    uint256 public currentMilestone;
+    uint256 public totalPenalties;
+    uint256 public feesClaimed;
     uint256 public backerCount;
+    Milestone[] private phases;
+    mapping(address => Agreement) public agreements;
+    mapping(address => uint256[]) private tranches;
+    mapping(address => mapping(uint256 => bool)) public approved;
+    mapping(address => mapping(uint256 => bool)) public settled;
+    mapping(address => uint256) private refundCredit;
 
-    Milestone[] internal _milestones;
-    mapping(address => uint256) public contributionOf;
-    mapping(address => bool) public refunded;
-    mapping(uint256 => mapping(address => bool)) public hasVoted;
-
-    event Funded(address indexed backer, uint256 accepted, uint256 totalFunded);
-    event StateChanged(State state);
-    event MilestoneSubmitted(
-        uint256 indexed index, bytes32 evidenceHash, string evidenceURI, uint64 reviewEnd
-    );
-    event Voted(uint256 indexed index, address indexed backer, bool approve, uint256 weight);
-    event MilestoneReleased(uint256 indexed index, uint256 amount, uint256 totalReleased);
-    event MilestoneRejected(uint256 indexed index);
-    event RefundClaimed(address indexed backer, uint256 amount);
-
-    error InvalidConfig();
+    error Unauthorized();
+    error InvalidTerms();
     error WrongState();
-    error NotFounder();
-    error FounderCannotFund();
-    error FundingClosed();
-    error ZeroAmount();
-    error TargetReached();
-    error DeadlinePassed();
-    error NotExpired();
-    error VotingClosed();
-    error VotingOpen();
-    error NotBacker();
-    error AlreadyVoted();
-    error NothingToRefund();
+    error InvalidDecision();
+    error NotPayable();
+    error NoRefund();
+    error TransferFailed();
+
+    event Offered(address indexed investor, bytes32 indexed id, uint256 total, uint16 units, uint64 expiry);
+    event Accepted(address indexed investor, bytes32 indexed id);
+    event Expired(address indexed investor, bytes32 indexed id);
+    event Funded(address indexed investor, uint256 amount);
+    event StateChanged(State state, uint256 indexed phase);
+    event EvidenceSubmitted(uint256 indexed phase, bytes32 evidenceHash, string uri, uint64 reviewEnd);
+    event ReportPublished(uint256 indexed phase, bytes32 evidenceHash, bytes32 reportHash);
+    event Approved(address indexed investor, uint256 indexed phase, uint256 amount, uint256 cumulative);
+    event Rejected(address indexed investor, uint256 indexed phase, bytes32 reason);
+    event Paid(address indexed investor, uint256 indexed phase, uint256 amount, uint256 vested);
+    event Exited(address indexed investor, uint256 refund, uint256 fee);
+    event Refunded(address indexed investor, uint256 amount);
+    event FeesClaimed(uint256 amount);
 
     modifier onlyFounder() {
-        if (msg.sender != founder) revert NotFounder();
-        _;
-    }
-
-    modifier inState(State s) {
-        if (state != s) revert WrongState();
+        if (msg.sender != founder) revert Unauthorized();
         _;
     }
 
     constructor(Config memory c) {
-        uint256 n = c.amounts.length;
         if (
-            n == 0 || n != c.submitDeadlines.length || c.founder == address(0)
-                || address(c.asset) == address(0) || c.target == 0 || c.reviewWindow == 0
-                || c.fundingDeadline <= block.timestamp || c.investorPool == 0
-        ) revert InvalidConfig();
-
-        uint256 sum;
-        for (uint256 i; i < n; ++i) {
-            uint64 minDeadline = i == 0 ? c.fundingDeadline + 1 : c.submitDeadlines[i - 1] + c.reviewWindow;
-            if (c.amounts[i] == 0 || c.submitDeadlines[i] < minDeadline) revert InvalidConfig();
-            sum += c.amounts[i];
-            _milestones.push(
-                Milestone({
-                    amount: c.amounts[i],
-                    submitDeadline: c.submitDeadlines[i],
-                    reviewEnd: 0,
-                    status: MilestoneStatus.Pending,
-                    evidenceHash: bytes32(0),
-                    evidenceURI: "",
-                    yesWeight: 0,
-                    noWeight: 0
-                })
-            );
-        }
-        if (sum != c.target) revert InvalidConfig();
-
+            c.founder == address(0) || c.reporter == c.founder || c.fundingDeadline <= block.timestamp
+                || c.reviewWindow == 0 || c.phases.length == 0
+        ) revert InvalidTerms();
         name = c.name;
-        metadataURI = c.metadataURI;
         founder = c.founder;
-        asset = c.asset;
-        target = c.target;
+        reporter = c.reporter;
         fundingDeadline = c.fundingDeadline;
         reviewWindow = c.reviewWindow;
-        mode = c.mode;
-        // Deployed here => this escrow is its only controller, no front-runnable init.
-        rights = new ProjectRights(string.concat(c.name, " Rights"), c.investorPool, c.founderPool);
-    }
-
-    // ─────────────────────────────── Funding ───────────────────────────────
-
-    function fund(uint256 amount) external nonReentrant returns (uint256) {
-        return _fund(amount);
-    }
-
-    /// @notice One-transaction funding with an EIP-2612 permit (no separate approve).
-    function fundWithPermit(uint256 amount, uint256 deadline, uint8 v, bytes32 r, bytes32 s)
-        external
-        nonReentrant
-        returns (uint256)
-    {
-        // try/catch: a front-run permit must not block funding if allowance already exists.
-        try IERC20Permit(address(asset)).permit(msg.sender, address(this), amount, deadline, v, r, s) {}
-            catch {}
-        return _fund(amount);
-    }
-
-    function _fund(uint256 amount) internal returns (uint256 accepted) {
-        if (state != State.Funding) revert WrongState();
-        if (block.timestamp >= fundingDeadline) revert FundingClosed();
-        if (msg.sender == founder) revert FounderCannotFund();
-        if (amount == 0) revert ZeroAmount();
-        uint256 remaining = target - totalFunded;
-        if (remaining == 0) revert TargetReached();
-        accepted = amount < remaining ? amount : remaining; // never oversubscribe; take only what fits
-
-        if (contributionOf[msg.sender] == 0) backerCount++;
-        contributionOf[msg.sender] += accepted;
-        totalFunded += accepted;
-        if (totalFunded == target) _setState(State.Active); // weights frozen from here on
-
-        asset.safeTransferFrom(msg.sender, address(this), accepted);
-        emit Funded(msg.sender, accepted, totalFunded);
-    }
-
-    // ────────────────────────────── Milestones ─────────────────────────────
-
-    function submitMilestone(bytes32 evidenceHash, string calldata evidenceURI)
-        external
-        onlyFounder
-        inState(State.Active)
-    {
-        Milestone storage m = _milestones[currentMilestone];
-        if (block.timestamp > m.submitDeadline) revert DeadlinePassed();
-        m.status = MilestoneStatus.Review;
-        m.evidenceHash = evidenceHash;
-        m.evidenceURI = evidenceURI;
-        m.reviewEnd = uint64(block.timestamp) + reviewWindow;
-        _setState(State.Review);
-        emit MilestoneSubmitted(currentMilestone, evidenceHash, evidenceURI, m.reviewEnd);
-    }
-
-    function vote(bool approve) external inState(State.Review) {
-        uint256 i = currentMilestone;
-        Milestone storage m = _milestones[i];
-        if (block.timestamp >= m.reviewEnd) revert VotingClosed();
-        uint256 w = contributionOf[msg.sender];
-        if (w == 0) revert NotBacker();
-        if (hasVoted[i][msg.sender]) revert AlreadyVoted();
-        hasVoted[i][msg.sender] = true;
-        if (approve) m.yesWeight += w;
-        else m.noWeight += w;
-        emit Voted(i, msg.sender, approve, w);
-    }
-
-    /// @notice Anyone may finalize.
-    ///  - yes > 50% of funded weight  => release (any time, even after the window)
-    ///  - no  > 50% of funded weight  => cancel  (any time)
-    ///  - otherwise only after the window: Majority => cancel; Optimistic => release unless no > yes
-    function finalizeMilestone() external nonReentrant inState(State.Review) {
-        uint256 i = currentMilestone;
-        Milestone storage m = _milestones[i];
-
-        bool release;
-        if (m.yesWeight * 2 > totalFunded) {
-            release = true;
-        } else if (m.noWeight * 2 > totalFunded) {
-            release = false;
-        } else {
-            if (block.timestamp < m.reviewEnd) revert VotingOpen();
-            release = mode == ApprovalMode.Optimistic && m.yesWeight >= m.noWeight;
+        rights = new ProjectRights(c.founder);
+        uint256 sum;
+        uint256 previous = c.fundingDeadline;
+        for (uint256 i; i < c.phases.length; ++i) {
+            PhaseConfig memory p = c.phases[i];
+            if (
+                p.target == 0 || p.minimum == 0 || p.submitDeadline <= previous
+                    || uint256(p.submitDeadline) + c.reviewWindow > type(uint64).max
+            ) revert InvalidTerms();
+            previous = uint256(p.submitDeadline) + c.reviewWindow;
+            sum += p.target;
+            Milestone storage m = phases.push();
+            m.target = p.target;
+            m.minimum = p.minimum;
+            m.submitDeadline = p.submitDeadline;
         }
-
-        if (!release) {
-            m.status = MilestoneStatus.Rejected;
-            _setState(State.Cancelled);
-            emit MilestoneRejected(i);
-            return;
-        }
-
-        // Effects
-        m.status = MilestoneStatus.Released;
-        totalReleased += m.amount;
-        currentMilestone = i + 1;
-        _setState(currentMilestone == _milestones.length ? State.Completed : State.Active);
-        // Interactions — payment and rights checkpoint are atomic: any failure reverts all.
-        rights.checkpointReleased(totalReleased);
-        asset.safeTransfer(founder, m.amount);
-        emit MilestoneReleased(i, m.amount, totalReleased);
-    }
-
-    /// @notice Anyone may cancel an expired campaign: funding failed, or the founder missed
-    ///         the current milestone's submission deadline.
-    function cancelExpired() external {
-        if (state == State.Funding) {
-            if (block.timestamp < fundingDeadline) revert NotExpired();
-        } else if (state == State.Active) {
-            if (block.timestamp <= _milestones[currentMilestone].submitDeadline) revert NotExpired();
-        } else {
-            revert WrongState();
-        }
-        _setState(State.Cancelled);
-    }
-
-    // ─────────────────────────────── Refunds ───────────────────────────────
-
-    /// @notice Pull refund of the unreleased share: C * (F - R) / F. Once per backer.
-    function claimRefund() external nonReentrant inState(State.Cancelled) {
-        uint256 amount = refundableOf(msg.sender);
-        if (amount == 0) revert NothingToRefund();
-        refunded[msg.sender] = true;
-        totalRefunded += amount;
-        asset.safeTransfer(msg.sender, amount);
-        emit RefundClaimed(msg.sender, amount);
-    }
-
-    // ──────────────────────────────── Views ────────────────────────────────
-
-    function refundableOf(address backer) public view returns (uint256) {
-        if (state != State.Cancelled || refunded[backer] || totalFunded == 0) return 0;
-        return (contributionOf[backer] * (totalFunded - totalReleased)) / totalFunded;
-    }
-
-    function milestoneCount() external view returns (uint256) {
-        return _milestones.length;
+        target = sum;
     }
 
     function getMilestone(uint256 i) external view returns (Milestone memory) {
-        return _milestones[i];
+        return phases[i];
     }
 
-    function getMilestones() external view returns (Milestone[] memory) {
-        return _milestones;
+    function milestoneCount() external view returns (uint256) {
+        return phases.length;
     }
 
-    function _setState(State s) internal {
+    function getTranches(address who) external view returns (uint256[] memory) {
+        return tranches[who];
+    }
+
+    function offer(uint256[] calldata parts, uint16 units, uint64 expiry) external returns (bytes32 id) {
+        Agreement storage a = agreements[msg.sender];
+        if (
+            state != State.Funding || msg.sender == founder || a.accepted || expiry <= block.timestamp
+                || expiry > fundingDeadline || units > 10000 || parts.length != phases.length
+        ) revert InvalidTerms();
+        uint256 sum;
+        uint256 first = parts.length;
+        for (uint256 i; i < parts.length; ++i) {
+            sum += parts[i];
+            if (first == parts.length && parts[i] != 0) first = i;
+        }
+        if (sum == 0) revert InvalidTerms();
+        id = keccak256(abi.encode(block.chainid, address(this), msg.sender, parts, units, expiry));
+        tranches[msg.sender] = parts;
+        a.id = id;
+        a.total = sum;
+        a.next = first;
+        a.expiry = expiry;
+        a.units = units;
+        emit Offered(msg.sender, id, sum, units, expiry);
+    }
+
+    function accept(address who, bytes32 expectedId) external onlyFounder {
+        Agreement storage a = agreements[who];
+        if (state != State.Funding || a.accepted || a.id != expectedId || block.timestamp >= a.expiry) {
+            revert InvalidTerms();
+        }
+        a.accepted = true;
+        rights.update(who, a.units, 0);
+        emit Accepted(who, a.id);
+    }
+
+    function expireOffer(address who) external {
+        Agreement storage a = agreements[who];
+        if (a.id == 0 || a.funded || (state == State.Funding && block.timestamp < a.expiry)) {
+            revert InvalidTerms();
+        }
+        if (a.accepted) rights.update(who, 0, 0);
+        emit Expired(who, a.id);
+        delete agreements[who];
+        delete tranches[who];
+    }
+
+    function fund() external payable {
+        Agreement storage a = agreements[msg.sender];
+        if (
+            state != State.Funding || !a.accepted || a.funded || msg.value != a.total
+                || block.timestamp >= a.expiry
+        ) {
+            revert InvalidTerms();
+        }
+        a.funded = true;
+        totalFunded += msg.value;
+        ++backerCount;
+        emit Funded(msg.sender, msg.value);
+    }
+
+    function _state(State s) private {
         state = s;
-        emit StateChanged(s);
+        emit StateChanged(s, currentMilestone);
+    }
+
+    function start() external {
+        if (state != State.Funding || totalFunded == 0 || block.timestamp > phases[0].submitDeadline) {
+            revert WrongState();
+        }
+        if (msg.sender != founder && block.timestamp < fundingDeadline) revert Unauthorized();
+        _state(State.Active);
+    }
+
+    function stop() external onlyFounder {
+        if (state == State.Cancelled || state == State.Completed) revert WrongState();
+        _state(State.Cancelled);
+    }
+
+    function cancelExpired() external {
+        if (
+            (state != State.Active && state != State.Funding)
+                || block.timestamp <= phases[currentMilestone].submitDeadline
+        ) revert WrongState();
+        _state(State.Cancelled);
+    }
+
+    function submitMilestone(bytes32 digest, string calldata uri) external onlyFounder {
+        Milestone storage m = phases[currentMilestone];
+        if (state != State.Active || block.timestamp > m.submitDeadline) revert WrongState();
+        if (digest == 0 || bytes(uri).length == 0) revert InvalidTerms();
+        m.evidenceHash = digest;
+        m.evidenceURI = uri;
+        m.reviewEnd = uint64(block.timestamp) + reviewWindow;
+        _state(State.Review);
+        emit EvidenceSubmitted(currentMilestone, digest, uri, m.reviewEnd);
+    }
+
+    /// Optional write-once advisory commitment. No report is needed to decide.
+    function publishReport(uint256 i, bytes32 evidence, bytes32 digest) external {
+        if (msg.sender != reporter) revert Unauthorized();
+        Milestone storage m = phases[i];
+        if (
+            state != State.Review || i != currentMilestone || block.timestamp >= m.reviewEnd
+                || evidence != m.evidenceHash || digest == 0 || m.reportHash != 0
+        ) revert InvalidTerms();
+        m.reportHash = digest;
+        emit ReportPublished(i, evidence, digest);
+    }
+
+    function _eligible(uint256 i) private view {
+        Agreement storage a = agreements[msg.sender];
+        if (
+            state != State.Review || i != currentMilestone || block.timestamp >= phases[i].reviewEnd
+                || !a.funded || a.exited || a.next != i
+        ) revert InvalidDecision();
+    }
+
+    function approve(uint256 i) external {
+        _eligible(i);
+        Agreement storage a = agreements[msg.sender];
+        uint256[] storage parts = tranches[msg.sender];
+        uint256 amount = parts[i];
+        // Skip only this investor's zero-value phases.
+        uint256 next = i + 1;
+        while (next < parts.length && parts[next] == 0) ++next;
+        a.next = next;
+        a.authorized += amount;
+        approved[msg.sender][i] = true;
+        phases[i].approved += amount;
+        emit Approved(msg.sender, i, amount, phases[i].approved);
+    }
+
+    function reject(uint256 i, bytes32 reason) external {
+        _eligible(i);
+        emit Rejected(msg.sender, i, reason);
+        _exit(msg.sender, 0);
+    }
+
+    function finalizeMilestone() external {
+        Milestone storage m = phases[currentMilestone];
+        if (state != State.Review || block.timestamp < m.reviewEnd) revert WrongState();
+        if (m.approved < m.minimum) {
+            _state(State.Cancelled);
+        } else if (currentMilestone + 1 == phases.length) {
+            _state(State.Completed);
+        } else {
+            ++currentMilestone;
+            _state(State.Active);
+        }
+    }
+
+    /// Earlier successful phases are final. Only the current phase may be below minimum.
+    function committedOf(address who) public view returns (uint256 amount) {
+        amount = agreements[who].authorized;
+        uint256 i = currentMilestone;
+        if (approved[who][i] && phases[i].approved < phases[i].minimum) amount -= tranches[who][i];
+    }
+
+    function _units(Agreement storage a, uint256 amount) private view returns (uint256) {
+        return Math.mulDiv(a.units, amount, a.total);
+    }
+
+    function settle(address who, uint256 i) external nonReentrant {
+        if (!approved[who][i] || settled[who][i] || phases[i].approved < phases[i].minimum) {
+            revert NotPayable();
+        }
+        Agreement storage a = agreements[who];
+        settled[who][i] = true;
+        uint256 amount = tranches[who][i];
+        a.paid += amount;
+        totalReleased += amount;
+        uint256 vested = _units(a, a.paid);
+        rights.update(who, a.exited ? _units(a, committedOf(who)) : a.units, vested);
+        emit Paid(who, i, amount, vested);
+        _pay(founder, amount);
+    }
+
+    function exitRateBps(uint256 i) public view returns (uint256) {
+        uint256 n = phases.length;
+        if (i >= n) revert InvalidTerms();
+        return n == 1 ? 500 : 500 - 400 * i / (n - 1);
+    }
+
+    function _timeout(Agreement storage a) private view returns (bool) {
+        if (a.next < currentMilestone) return true;
+        Milestone storage m = phases[currentMilestone];
+        return state == State.Review && block.timestamp >= m.reviewEnd
+            && (a.next == currentMilestone || m.approved < m.minimum);
+    }
+
+    function _protected(Agreement storage a) private view returns (bool) {
+        return state == State.Cancelled || state == State.Completed || _timeout(a)
+            || ((state == State.Active || state == State.Funding)
+                && block.timestamp > phases[currentMilestone].submitDeadline);
+    }
+
+    /// Includes protected claims that have not yet been materialized by a transaction.
+    function refundableOf(address who) public view returns (uint256) {
+        Agreement storage a = agreements[who];
+        if (a.exited) return refundCredit[who];
+        if (!a.funded || !_protected(a)) return 0;
+        return a.total - committedOf(who);
+    }
+
+    /// Both values are zero when a voluntary withdrawal is unavailable.
+    function withdrawalQuote(address who) external view returns (uint256 refund, uint256 fee) {
+        Agreement storage a = agreements[who];
+        if (state != State.Active || !a.funded || a.exited || _protected(a)) return (0, 0);
+        uint256 remaining = a.total - committedOf(who);
+        fee = Math.mulDiv(remaining, exitRateBps(currentMilestone), 10000);
+        refund = remaining - fee;
+    }
+
+    function _exit(address who, uint256 rate) private {
+        Agreement storage a = agreements[who];
+        if (!a.funded || a.exited) revert NoRefund();
+        uint256 committed = committedOf(who);
+        uint256 remaining = a.total - committed;
+        if (remaining == 0) revert NoRefund();
+        a.exited = true;
+        uint256 fee = Math.mulDiv(remaining, rate, 10000);
+        totalPenalties += fee;
+        refundCredit[who] = remaining - fee;
+        rights.update(who, _units(a, committed), _units(a, a.paid));
+        emit Exited(who, remaining - fee, fee);
+    }
+
+    /// Bind consent to the displayed phase. A protected exit always uses claimRefund.
+    function withdraw(uint256 i) external nonReentrant {
+        if (i != currentMilestone || state != State.Active || _protected(agreements[msg.sender])) {
+            revert WrongState();
+        }
+        _exit(msg.sender, exitRateBps(i));
+        _refund();
+    }
+
+    function claimRefund() external nonReentrant {
+        Agreement storage a = agreements[msg.sender];
+        if (!a.exited && _protected(a)) _exit(msg.sender, 0);
+        _refund();
+    }
+
+    function _refund() private {
+        uint256 amount = refundCredit[msg.sender];
+        if (amount == 0) revert NoRefund();
+        delete refundCredit[msg.sender];
+        totalRefunded += amount;
+        emit Refunded(msg.sender, amount);
+        _pay(msg.sender, amount);
+    }
+
+    function claimFees() external nonReentrant {
+        uint256 amount = totalPenalties - feesClaimed;
+        if (amount == 0) revert NotPayable();
+        feesClaimed = totalPenalties;
+        emit FeesClaimed(amount);
+        _pay(founder, amount);
+    }
+
+    function _pay(address to, uint256 amount) private {
+        (bool ok,) = to.call{value: amount}("");
+        if (!ok) revert TransferFailed();
     }
 }

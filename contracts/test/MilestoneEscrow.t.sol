@@ -2,413 +2,372 @@
 pragma solidity ^0.8.24;
 
 import {Test} from "forge-std/Test.sol";
-import {ERC20} from "@openzeppelin/contracts/token/ERC20/ERC20.sol";
-import {IERC20} from "@openzeppelin/contracts/token/ERC20/IERC20.sol";
-import {MockUSD} from "../src/MockUSD.sol";
-import {MilestoneEscrow} from "../src/MilestoneEscrow.sol";
-import {ProjectRights} from "../src/ProjectRights.sol";
+import {MilestoneEscrow as E} from "../src/MilestoneEscrow.sol";
 import {ProjectFactory} from "../src/ProjectFactory.sol";
+import {ProjectRights} from "../src/ProjectRights.sol";
 
-/// Token whose transfers to `blocked` revert — used to prove payout failure rolls back rights.
-contract BlockingToken is ERC20 {
-    address public blocked;
-
-    constructor() ERC20("Block", "BLK") {}
-
-    function mint(address to, uint256 a) external {
-        _mint(to, a);
-    }
-
-    function setBlocked(address b) external {
-        blocked = b;
-    }
-
-    function _update(address from, address to, uint256 v) internal override {
-        require(to != blocked || blocked == address(0), "blocked");
-        super._update(from, to, v);
-    }
-}
-
-contract MilestoneEscrowTest is Test {
-    MockUSD usd;
-    ProjectFactory factory;
-    MilestoneEscrow esc;
+contract NativeEscrowTest is Test {
+    E e;
     ProjectRights rights;
+    address alice = makeAddr("alice");
+    address bob = makeAddr("bob");
+    address carol = makeAddr("carol");
+    address reporter = makeAddr("reporter");
+    bool blockPayout;
+    uint256 constant UNIT = 0.001 ether;
+    uint64 expiry;
 
-    address founder = makeAddr("founder");
-    address alice = makeAddr("alice"); // 60
-    address bob = makeAddr("bob"); // 40
-    uint64 constant WINDOW = 60;
-    uint256 constant POOL = 2_000e18;
+    receive() external payable {
+        require(!blockPayout);
+    }
 
     function setUp() public {
-        vm.warp(1_000_000);
-        usd = new MockUSD();
-        factory = new ProjectFactory();
-        esc = _create(IERC20(address(usd)), MilestoneEscrow.ApprovalMode.Majority);
-        rights = esc.rights();
-        _fund(esc, alice, 60e6);
-        _fund(esc, bob, 40e6);
+        vm.warp(100000);
+        vm.deal(address(this), 0);
+        expiry = uint64(block.timestamp + 1 hours);
+        E.Config memory c;
+        c.founder = address(this);
+        c.reporter = reporter;
+        c.name = "Demo";
+        c.reviewWindow = 120;
+        c.fundingDeadline = expiry;
+        c.phases = new E.PhaseConfig[](3);
+        for (uint256 i; i < 3; ++i) {
+            uint256 target = (i == 0 ? 20 : 40) * UNIT;
+            c.phases[i] = E.PhaseConfig(target, target * 60 / 100, uint64(expiry + (i + 1) * 1 hours));
+        }
+        e = E(new ProjectFactory().createProject(c));
+        rights = e.rights();
     }
 
-    // ───────────── helpers ─────────────
-
-    function _config(IERC20 asset, MilestoneEscrow.ApprovalMode mode)
-        internal
-        view
-        returns (MilestoneEscrow.Config memory c)
-    {
-        uint256[] memory amts = new uint256[](3);
-        amts[0] = 30e6;
-        amts[1] = 40e6;
-        amts[2] = 30e6;
-        uint64[] memory dl = new uint64[](3);
-        dl[0] = uint64(block.timestamp + 2 days);
-        dl[1] = uint64(block.timestamp + 4 days);
-        dl[2] = uint64(block.timestamp + 6 days);
-        c = MilestoneEscrow.Config({
-            name: "Demo",
-            metadataURI: "ipfs://demo",
-            founder: founder,
-            asset: asset,
-            target: 100e6,
-            fundingDeadline: uint64(block.timestamp + 1 days),
-            reviewWindow: WINDOW,
-            mode: mode,
-            investorPool: POOL,
-            founderPool: 8_000e18,
-            amounts: amts,
-            submitDeadlines: dl
-        });
-    }
-
-    function _create(IERC20 asset, MilestoneEscrow.ApprovalMode mode) internal returns (MilestoneEscrow) {
-        MilestoneEscrow.Config memory c = _config(asset, mode);
-        vm.prank(founder);
-        return MilestoneEscrow(factory.createProject(c));
-    }
-
-    function _fund(MilestoneEscrow e, address who, uint256 amt) internal {
-        deal(address(e.asset()), who, IERC20(address(e.asset())).balanceOf(who) + amt);
-        vm.startPrank(who);
-        e.asset().approve(address(e), amt);
-        e.fund(amt);
-        vm.stopPrank();
-    }
-
-    function _submit(MilestoneEscrow e) internal {
-        vm.prank(founder);
-        e.submitMilestone(keccak256("proof"), "https://github.com/x/commit/1");
-    }
-
-    function _vote(MilestoneEscrow e, address who, bool yes) internal {
+    function offer(address who, uint256 amount, uint16 units) internal returns (bytes32) {
+        uint256[] memory parts = new uint256[](3);
+        parts[0] = amount / 5;
+        parts[1] = amount * 2 / 5;
+        parts[2] = amount - parts[0] - parts[1];
         vm.prank(who);
-        e.vote(yes);
+        return e.offer(parts, units, expiry);
     }
 
-    function _approveCurrent(MilestoneEscrow e) internal {
-        _submit(e);
-        _vote(e, alice, true);
+    function deposit(address who, uint256 amount, uint16 units) internal {
+        bytes32 id = offer(who, amount, units);
+        e.accept(who, id);
+        vm.deal(who, amount);
+        vm.prank(who);
+        e.fund{value: amount}();
+    }
+
+    function start() internal {
+        deposit(alice, 60 * UNIT, 600);
+        deposit(bob, 40 * UNIT, 400);
+        e.start();
+    }
+
+    function submit() internal {
+        e.submitMilestone(keccak256("proof"), "ipfs://proof");
+    }
+
+    function approve(address who, uint256 i) internal {
+        vm.prank(who);
+        e.approve(i);
+    }
+
+    function advance() internal {
+        vm.warp(e.getMilestone(e.currentMilestone()).reviewEnd);
         e.finalizeMilestone();
     }
 
-    // ───────────── funding ─────────────
-
-    function test_ExactTargetActivates() public view {
-        assertEq(uint8(esc.state()), uint8(MilestoneEscrow.State.Active));
-        assertEq(esc.totalFunded(), 100e6);
-        assertEq(esc.backerCount(), 2);
-    }
-
-    function test_OversubscriptionTakesOnlyRemaining() public {
-        MilestoneEscrow e = _create(IERC20(address(usd)), MilestoneEscrow.ApprovalMode.Majority);
-        _fund(e, alice, 70e6);
-        deal(address(usd), bob, 50e6);
-        vm.startPrank(bob);
-        usd.approve(address(e), 50e6);
-        uint256 accepted = e.fund(50e6);
+    function test_OfferAndExactOverfunding() public {
+        bytes32 id = offer(alice, 150 * UNIT, 7000);
+        vm.prank(bob);
+        vm.expectRevert(E.Unauthorized.selector);
+        e.accept(alice, id);
+        vm.expectRevert(E.InvalidTerms.selector);
+        e.accept(alice, bytes32(0));
+        e.accept(alice, id);
+        vm.expectRevert(E.InvalidTerms.selector);
+        vm.prank(alice);
+        e.offer(new uint256[](3), 0, expiry);
+        bytes32 bid = offer(bob, 50 * UNIT, 3001);
+        vm.expectRevert(ProjectRights.InsufficientRights.selector);
+        e.accept(bob, bid);
+        vm.deal(alice, 200 * UNIT);
+        vm.startPrank(alice);
+        vm.expectRevert(E.InvalidTerms.selector);
+        e.fund{value: 149 * UNIT}();
+        e.fund{value: 150 * UNIT}();
         vm.stopPrank();
-        assertEq(accepted, 30e6);
-        assertEq(usd.balanceOf(bob), 20e6); // excess never left the wallet
-        assertEq(e.totalFunded(), 100e6);
+        assertGt(e.totalFunded(), e.target());
+        assertEq(rights.balanceOf(address(this)), 3000);
     }
 
-    function test_FundingGuards() public {
-        MilestoneEscrow e = _create(IERC20(address(usd)), MilestoneEscrow.ApprovalMode.Majority);
+    function test_ExpiryFreesRights() public {
+        e.accept(alice, offer(alice, UNIT, 10000));
+        vm.warp(expiry);
+        vm.deal(alice, UNIT);
         vm.prank(alice);
-        vm.expectRevert(MilestoneEscrow.ZeroAmount.selector);
-        e.fund(0);
-
-        vm.prank(founder);
-        vm.expectRevert(MilestoneEscrow.FounderCannotFund.selector);
-        e.fund(1);
-
-        vm.warp(block.timestamp + 1 days);
-        vm.prank(alice);
-        vm.expectRevert(MilestoneEscrow.FundingClosed.selector);
-        e.fund(1);
+        vm.expectRevert(E.InvalidTerms.selector);
+        e.fund{value: UNIT}();
+        e.expireOffer(alice);
+        assertEq(rights.balanceOf(address(this)), 10000);
     }
 
-    function test_NoDepositAfterActive() public {
-        deal(address(usd), makeAddr("carol"), 1e6);
-        vm.prank(makeAddr("carol"));
-        vm.expectRevert(MilestoneEscrow.WrongState.selector);
-        esc.fund(1e6);
-    }
-
-    function test_FundWithPermit_OneTx() public {
-        MilestoneEscrow e = _create(IERC20(address(usd)), MilestoneEscrow.ApprovalMode.Majority);
-        (address carol, uint256 pk) = makeAddrAndKey("carol");
-        deal(address(usd), carol, 10e6);
-        uint256 deadline = block.timestamp + 1 hours;
-        bytes32 structHash = keccak256(
-            abi.encode(
-                keccak256(
-                    "Permit(address owner,address spender,uint256 value,uint256 nonce,uint256 deadline)"
-                ),
-                carol,
-                address(e),
-                10e6,
-                usd.nonces(carol),
-                deadline
-            )
-        );
-        bytes32 digest = keccak256(abi.encodePacked("\x19\x01", usd.DOMAIN_SEPARATOR(), structHash));
-        (uint8 v, bytes32 r, bytes32 s) = vm.sign(pk, digest);
+    function test_PayableSurvivesStopAndVestsOnlyOnPayment() public {
+        start();
+        submit();
+        approve(bob, 0);
+        vm.expectRevert(E.NotPayable.selector);
+        e.settle(bob, 0);
+        approve(alice, 0);
+        vm.expectRevert(E.InvalidDecision.selector);
+        approve(alice, 0);
+        e.stop();
+        vm.prank(bob);
+        e.claimRefund();
+        assertEq(bob.balance, 32 * UNIT);
+        assertEq(rights.balanceOf(bob), 0);
         vm.prank(carol);
-        e.fundWithPermit(10e6, deadline, v, r, s);
-        assertEq(e.contributionOf(carol), 10e6);
+        e.settle(bob, 0);
+        assertEq(rights.balanceOf(bob), 80);
+        assertEq(address(this).balance, 8 * UNIT);
+        vm.expectRevert(E.NotPayable.selector);
+        e.settle(bob, 0);
+        vm.prank(bob);
+        vm.expectRevert(E.NoRefund.selector);
+        e.claimRefund();
     }
 
-    function test_FundingFailure_FullRefund_ZeroRights() public {
-        MilestoneEscrow e = _create(IERC20(address(usd)), MilestoneEscrow.ApprovalMode.Majority);
-        _fund(e, alice, 25e6);
-        vm.expectRevert(MilestoneEscrow.NotExpired.selector);
+    function test_RejectDoesNotCancelOthers() public {
+        start();
+        submit();
+        approve(alice, 0);
+        vm.prank(bob);
+        e.reject(0, keccak256("incomplete"));
+        vm.prank(bob);
+        e.claimRefund();
+        assertEq(bob.balance, 40 * UNIT);
+        assertEq(rights.balanceOf(address(this)), 9400);
+        advance();
+        e.settle(alice, 0);
+        assertEq(rights.balanceOf(alice), 120);
+        assertEq(e.currentMilestone(), 1);
+    }
+
+    function test_TimeoutNoApprovalOrLaterParticipation() public {
+        start();
+        submit();
+        approve(alice, 0);
+        vm.warp(e.getMilestone(0).reviewEnd);
+        vm.expectRevert(E.InvalidDecision.selector);
+        approve(bob, 0);
+        e.finalizeMilestone();
+        submit();
+        vm.expectRevert(E.InvalidDecision.selector);
+        approve(bob, 1);
+        vm.prank(bob);
+        e.claimRefund();
+        assertEq(bob.balance, 40 * UNIT);
+    }
+
+    function test_FailedThresholdVoidsPendingApproval() public {
+        start();
+        submit();
+        approve(bob, 0);
+        advance();
+        vm.prank(bob);
+        e.claimRefund();
+        assertEq(bob.balance, 40 * UNIT);
+        vm.expectRevert(E.NotPayable.selector);
+        e.settle(bob, 0);
+    }
+
+    function test_PayoutFailureRollsBackVesting() public {
+        start();
+        submit();
+        approve(alice, 0);
+        blockPayout = true;
+        vm.expectRevert(E.TransferFailed.selector);
+        e.settle(alice, 0);
+        assertEq(rights.balanceOf(alice), 0);
+        assertEq(e.totalReleased(), 0);
+        blockPayout = false;
+        e.settle(alice, 0);
+    }
+
+    function test_DeadlineAndMissedDelivery() public {
+        start();
+        vm.warp(e.getMilestone(0).submitDeadline);
+        submit();
+        approve(alice, 0);
+        advance();
+        vm.warp(uint256(e.getMilestone(1).submitDeadline) + 1);
+        vm.expectRevert(E.WrongState.selector);
+        submit();
         e.cancelExpired();
-        vm.warp(block.timestamp + 1 days);
-        e.cancelExpired();
-        uint256 before = usd.balanceOf(alice);
         vm.prank(alice);
         e.claimRefund();
-        assertEq(usd.balanceOf(alice) - before, 25e6);
-        assertEq(e.rights().balanceOf(alice), 0);
+        assertEq(alice.balance, 48 * UNIT);
+        assertEq(e.totalPenalties(), 0);
     }
 
-    // ───────────── spec illustration ─────────────
+    function test_ReviewReportIsAdvisoryAndImmutable() public {
+        start();
+        submit();
+        bytes32 evidence = keccak256("proof");
+        bytes32 digest = sha256("report");
+        bytes32 edited = sha256("edited");
+        vm.expectRevert(E.Unauthorized.selector);
+        e.publishReport(0, evidence, digest);
+        vm.startPrank(reporter);
+        vm.expectRevert(E.InvalidTerms.selector);
+        e.publishReport(0, keccak256("other"), digest);
+        e.publishReport(0, evidence, digest);
+        vm.expectRevert(E.InvalidTerms.selector);
+        e.publishReport(0, evidence, edited);
+        vm.stopPrank();
+        assertEq(e.getMilestone(0).reportHash, digest);
+        assertEq(e.getMilestone(0).approved, 0);
+        assertEq(e.committedOf(alice), 0);
+        approve(alice, 0);
+        assertEq(e.committedOf(bob), 0);
+        approve(bob, 0);
+        e.settle(bob, 0);
+    }
 
-    /// target 100, phases 30/40/30, P=2,000, A=60, B=40.
-    /// After milestone 1: rights A=360, B=240. Reject milestone 2: refunds A=42, B=28.
-    function test_SpecIllustration() public {
-        _approveCurrent(esc);
-        assertEq(usd.balanceOf(founder), 30e6);
-        assertEq(rights.balanceOf(alice), 360e18);
-        assertEq(rights.balanceOf(bob), 240e18);
-        assertEq(rights.balanceOf(founder), 2_400e18); // 8,000 * 30%
-
-        _submit(esc);
-        _vote(esc, alice, false); // 60% no
-        esc.finalizeMilestone();
-        assertEq(uint8(esc.state()), uint8(MilestoneEscrow.State.Cancelled));
-
-        vm.prank(alice);
-        esc.claimRefund();
+    function test_SparseTranchesAndRightsRounding() public {
+        deposit(alice, 60 * UNIT, 100);
+        uint256[] memory parts = new uint256[](3);
+        parts[1] = 1;
+        parts[2] = 2;
         vm.prank(bob);
-        esc.claimRefund();
-        assertEq(usd.balanceOf(alice), 42e6);
-        assertEq(usd.balanceOf(bob), 28e6);
-        assertEq(rights.balanceOf(alice), 360e18); // earned rights survive cancellation
-        assertEq(usd.balanceOf(address(esc)), 0);
-
-        vm.prank(alice);
-        vm.expectRevert(MilestoneEscrow.NothingToRefund.selector);
-        esc.claimRefund();
-    }
-
-    function test_AllMilestones_Complete_NoRefund() public {
+        bytes32 id = e.offer(parts, 7, expiry);
+        e.accept(bob, id);
+        vm.deal(bob, 3);
+        vm.prank(bob);
+        e.fund{value: 3}();
+        e.start();
         for (uint256 i; i < 3; ++i) {
-            _approveCurrent(esc);
+            submit();
+            approve(alice, i);
+            if (i > 0) approve(bob, i);
+            advance();
         }
-        assertEq(uint8(esc.state()), uint8(MilestoneEscrow.State.Completed));
-        assertEq(usd.balanceOf(founder), 100e6);
-        assertEq(rights.balanceOf(alice), 1_200e18);
-        assertEq(rights.balanceOf(bob), 800e18);
-        vm.prank(alice);
-        vm.expectRevert(MilestoneEscrow.WrongState.selector);
-        esc.claimRefund();
-    }
-
-    // ───────────── access & phases ─────────────
-
-    function test_OnlyFounderSubmits() public {
-        vm.prank(alice);
-        vm.expectRevert(MilestoneEscrow.NotFounder.selector);
-        esc.submitMilestone(bytes32(0), "");
-    }
-
-    function test_OnlyEscrowCheckpoints() public {
-        vm.expectRevert(ProjectRights.OnlyEscrow.selector);
-        rights.checkpointReleased(1);
-    }
-
-    function test_RightsNonTransferable() public {
-        vm.expectRevert(ProjectRights.NonTransferable.selector);
-        rights.transfer(bob, 1);
-    }
-
-    function test_VoteGuards() public {
-        vm.prank(alice);
-        vm.expectRevert(MilestoneEscrow.WrongState.selector);
-        esc.vote(true); // not in review
-
-        _submit(esc);
-        vm.prank(makeAddr("stranger"));
-        vm.expectRevert(MilestoneEscrow.NotBacker.selector);
-        esc.vote(true);
-
-        _vote(esc, bob, true);
+        assertEq(uint8(e.state()), uint8(E.State.Completed));
+        e.settle(bob, 2);
+        assertEq(rights.balanceOf(bob), 4);
+        e.settle(bob, 1);
+        assertEq(rights.balanceOf(bob), 7);
+        assertEq(e.refundableOf(bob), 0);
         vm.prank(bob);
-        vm.expectRevert(MilestoneEscrow.AlreadyVoted.selector);
-        esc.vote(true);
-
-        vm.warp(block.timestamp + WINDOW);
-        vm.prank(alice);
-        vm.expectRevert(MilestoneEscrow.VotingClosed.selector);
-        esc.vote(true);
+        vm.expectRevert(E.NoRefund.selector);
+        e.claimRefund();
     }
 
-    function test_NoDoubleRelease() public {
-        _approveCurrent(esc);
-        vm.expectRevert(MilestoneEscrow.WrongState.selector);
-        esc.finalizeMilestone();
-        assertEq(usd.balanceOf(founder), 30e6);
-    }
-
-    function test_CannotFinalizeEarlyWithoutMajority() public {
-        _submit(esc);
-        _vote(esc, bob, true); // 40% only
-        vm.expectRevert(MilestoneEscrow.VotingOpen.selector);
-        esc.finalizeMilestone();
-    }
-
-    // ───────────── approval modes ─────────────
-
-    function test_Majority_NoQuorumAtTimeout_Cancels() public {
-        _submit(esc);
-        _vote(esc, bob, true); // 40% yes, no majority
-        vm.warp(block.timestamp + WINDOW);
-        esc.finalizeMilestone();
-        assertEq(uint8(esc.state()), uint8(MilestoneEscrow.State.Cancelled));
-    }
-
-    function test_Optimistic_SilenceReleases() public {
-        MilestoneEscrow e = _create(IERC20(address(usd)), MilestoneEscrow.ApprovalMode.Optimistic);
-        _fund(e, alice, 60e6);
-        _fund(e, bob, 40e6);
-        _submit(e);
-        vm.warp(block.timestamp + WINDOW);
-        e.finalizeMilestone();
-        assertEq(uint8(e.state()), uint8(MilestoneEscrow.State.Active));
-        assertEq(e.totalReleased(), 30e6);
-    }
-
-    function test_Optimistic_MinorityObjectionCancels() public {
-        MilestoneEscrow e = _create(IERC20(address(usd)), MilestoneEscrow.ApprovalMode.Optimistic);
-        _fund(e, alice, 60e6);
-        _fund(e, bob, 40e6);
-        _submit(e);
-        _vote(e, bob, false); // 40% no, nobody else votes => no > yes at timeout
-        vm.warp(block.timestamp + WINDOW);
-        e.finalizeMilestone();
-        assertEq(uint8(e.state()), uint8(MilestoneEscrow.State.Cancelled));
-    }
-
-    function test_YesMajorityWinsEvenAfterTimeout() public {
-        _submit(esc);
-        _vote(esc, alice, true);
-        vm.warp(block.timestamp + 10 days); // way past window and next deadline
-        esc.finalizeMilestone();
-        assertEq(esc.totalReleased(), 30e6);
-    }
-
-    // ───────────── deadlines ─────────────
-
-    function test_MissedSubmitDeadline_Cancels() public {
-        vm.expectRevert(MilestoneEscrow.NotExpired.selector);
-        esc.cancelExpired();
-        vm.warp(block.timestamp + 2 days + 1);
-        vm.prank(founder);
-        vm.expectRevert(MilestoneEscrow.DeadlinePassed.selector);
-        esc.submitMilestone(bytes32(0), "");
-        esc.cancelExpired();
+    function test_CancelBeforeThresholdProtectsPendingInvestor() public {
+        start();
+        submit();
+        approve(bob, 0);
+        assertEq(e.refundableOf(bob), 0);
+        e.stop();
+        assertEq(e.refundableOf(bob), 40 * UNIT);
         vm.prank(bob);
-        esc.claimRefund();
-        assertEq(usd.balanceOf(bob), 40e6);
+        e.claimRefund();
+        assertEq(bob.balance, 40 * UNIT);
+        assertEq(e.totalPenalties(), 0);
     }
 
-    // ───────────── atomicity ─────────────
-
-    function test_PayoutFailureRollsBackRights() public {
-        BlockingToken bt = new BlockingToken();
-        MilestoneEscrow e = _create(IERC20(address(bt)), MilestoneEscrow.ApprovalMode.Majority);
-        _fund(e, alice, 60e6);
-        _fund(e, bob, 40e6);
-        _submit(e);
-        _vote(e, alice, true);
-        bt.setBlocked(founder);
-        vm.expectRevert(bytes("blocked"));
+    function test_SuccessfulReviewTimeoutBeforeFinalization() public {
+        start();
+        submit();
+        approve(alice, 0);
+        vm.warp(e.getMilestone(0).reviewEnd);
+        assertEq(e.refundableOf(bob), 40 * UNIT);
+        assertEq(e.refundableOf(alice), 0);
+        vm.prank(bob);
+        e.claimRefund();
         e.finalizeMilestone();
-        assertEq(e.rights().releasedCheckpoint(), 0);
-        assertEq(e.totalReleased(), 0);
-        assertEq(uint8(e.state()), uint8(MilestoneEscrow.State.Review));
+        assertEq(bob.balance, 40 * UNIT);
     }
 
-    // ───────────── isolation ─────────────
-
-    function test_IndependentCampaigns() public {
-        MilestoneEscrow e2 = _create(IERC20(address(usd)), MilestoneEscrow.ApprovalMode.Majority);
-        assertTrue(address(e2) != address(esc));
-        assertTrue(address(e2.rights()) != address(rights));
-        _fund(e2, alice, 10e6);
-        assertEq(e2.totalFunded(), 10e6);
-        assertEq(esc.totalFunded(), 100e6);
-        assertEq(factory.projectCount(), 2);
+    function test_FeeRoundsDownAndNoRightsForFees() public {
+        deposit(alice, 19, 1);
+        e.start();
+        vm.prank(alice);
+        e.withdraw(0);
+        assertEq(alice.balance, 19);
+        assertEq(e.totalPenalties(), 0);
+        assertEq(rights.balanceOf(alice), 0);
+        assertEq(rights.balanceOf(address(this)), 10000);
     }
 
-    // ───────────── fuzz invariants ─────────────
-
-    function testFuzz_AccountingInvariants(uint256 a, uint8 released, bool cancel) public {
-        a = bound(a, 1, 99e6);
-        MilestoneEscrow e = _create(IERC20(address(usd)), MilestoneEscrow.ApprovalMode.Majority);
-        _fund(e, alice, a);
-        _fund(e, bob, 100e6 - a);
-        uint256 n = bound(released, 0, 3);
-        for (uint256 i; i < n; ++i) {
-            _submit(e);
-            _vote(e, alice, true);
-            _vote(e, bob, true);
-            e.finalizeMilestone();
+    function testFuzz_PhaseFeesOnUncommittedOnly(uint8 seed, uint96 raw) public {
+        uint256 phase = bound(seed, 0, 2);
+        uint256 amount = bound(raw, 60 * UNIT, 1 ether);
+        deposit(alice, amount, 333);
+        e.start();
+        uint256 committed;
+        for (uint256 i; i < phase; ++i) {
+            submit();
+            approve(alice, i);
+            advance();
+            committed += i == 0 ? amount / 5 : amount * 2 / 5;
         }
-        ProjectRights rr = e.rights();
-        assertLe(rr.investorRights(alice) + rr.investorRights(bob), POOL);
-        assertLe(e.totalReleased(), e.target());
-
-        if (cancel && n < 3) {
-            _submit(e);
-            _vote(e, alice, false);
-            _vote(e, bob, false);
-            e.finalizeMilestone();
-            uint256 liabilities = e.refundableOf(alice) + e.refundableOf(bob);
-            assertLe(e.totalReleased() + liabilities, e.totalFunded());
-            assertLe(e.totalFunded() - e.totalReleased() - liabilities, 2); // dust <= 1 unit per backer
-            if (e.refundableOf(alice) > 0) {
-                vm.prank(alice);
-                e.claimRefund();
-            }
-            if (e.refundableOf(bob) > 0) {
-                vm.prank(bob);
-                e.claimRefund();
-            }
-            assertLe(usd.balanceOf(address(e)), 2);
+        uint256 rate = phase == 0 ? 500 : phase == 1 ? 300 : 100;
+        uint256 expected = (amount - committed) * rate / 10000;
+        (uint256 refund, uint256 fee) = e.withdrawalQuote(alice);
+        assertEq(fee, expected);
+        assertEq(refund, amount - committed - expected);
+        vm.prank(alice);
+        e.withdraw(phase);
+        assertEq(alice.balance, refund);
+        assertEq(e.totalPenalties(), expected);
+        assertEq(rights.balanceOf(alice), 0);
+        vm.prank(bob);
+        e.claimFees();
+        assertEq(address(this).balance, expected);
+        vm.expectRevert(E.NotPayable.selector);
+        e.claimFees();
+        vm.prank(alice);
+        vm.expectRevert(E.NoRefund.selector);
+        e.withdraw(phase);
+        for (uint256 i; i < phase; ++i) {
+            e.settle(alice, i);
         }
+        assertEq(rights.balanceOf(alice), 333 * committed / amount);
+        assertEq(rights.reserved(alice), 0);
+        assertEq(address(e).balance, 0);
+        assertEq(e.totalReleased() + e.totalRefunded() + e.feesClaimed(), amount);
+    }
+
+    function testFuzz_ThreeInvestorConservation(uint96 b, uint96 c, uint8 mask) public {
+        deposit(alice, 60 * UNIT, 600);
+        uint256 amountB = bound(b, 5, 1 ether);
+        uint256 amountC = bound(c, 5, 1 ether);
+        deposit(bob, amountB, 100);
+        deposit(carol, amountC, 100);
+        e.start();
+        submit();
+        if (mask & 1 != 0) approve(alice, 0);
+        if (mask & 2 != 0) approve(bob, 0);
+        if (mask & 4 != 0) approve(carol, 0);
+        advance();
+        if (e.state() == E.State.Active) e.stop();
+        address[3] memory users = [alice, bob, carol];
+        uint256[3] memory amounts = [60 * UNIT, amountB, amountC];
+        uint256 approvedTotal;
+        for (uint256 i; i < 3; ++i) {
+            if ((mask >> i) & 1 != 0) approvedTotal += amounts[i] / 5;
+        }
+        for (uint256 i; i < 3; ++i) {
+            address who = users[i];
+            uint256 due = approvedTotal >= 12 * UNIT && (mask >> i) & 1 != 0 ? amounts[i] / 5 : 0;
+            vm.prank(who);
+            e.claimRefund();
+            assertEq(who.balance, amounts[i] - due);
+            if (due > 0) e.settle(who, 0);
+            assertEq(e.totalReleased() + e.totalRefunded() + address(e).balance, e.totalFunded());
+        }
+        assertEq(address(e).balance, 0);
+        assertEq(address(this).balance, e.totalReleased());
     }
 }
