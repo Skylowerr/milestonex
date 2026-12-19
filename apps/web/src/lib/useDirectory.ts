@@ -15,6 +15,7 @@ const FIELDS = [
   "milestoneCount",
   "founder",
   "rights",
+  "fundingDeadline",
 ] as const;
 
 export type ProjectSummary = {
@@ -30,6 +31,7 @@ export type ProjectSummary = {
   count?: bigint;
   founder?: Address;
   rights?: Address;
+  fundingDeadline?: bigint;
 };
 
 /** Every factory project with its summary fields, read from chain and polled. */
@@ -60,12 +62,14 @@ export function useDirectory() {
       count: r(8) as bigint | undefined,
       founder: r(9) as Address | undefined,
       rights: r(10) as Address | undefined,
+      fundingDeadline: r(11) as bigint | undefined,
     };
   });
   return {
     items,
     loading: list.isLoading || (projects.length > 0 && q.isLoading),
     configured: !!ADDR.factory,
+    error: list.isError || q.isError,
     refetch: () => Promise.all([list.refetch(), q.refetch()]),
   };
 }

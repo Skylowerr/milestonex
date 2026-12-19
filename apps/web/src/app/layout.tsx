@@ -15,6 +15,7 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
       <body className="min-h-dvh">
         <Providers>
           <ConnectBar />
+          <div className="mx-auto mt-2 max-w-6xl px-6 text-right text-[11px] font-medium text-muted">Monad Testnet · Gerçek para kullanılmaz</div>
           <div className="stage-dim">
             <main className="mx-auto max-w-6xl px-6">{children}</main>
             <Footer />

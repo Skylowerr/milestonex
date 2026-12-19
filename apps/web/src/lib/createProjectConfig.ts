@@ -1,4 +1,4 @@
-import { isAddress, parseEther, zeroAddress, type Address } from "viem";
+import { formatEther, isAddress, parseEther, zeroAddress, type Address } from "viem";
 
 export interface PhaseInput {
   targetEth: string;
@@ -50,24 +50,24 @@ function safeParsePositiveEth(raw: string): bigint | null {
   }
 }
 
-/** Formats wei cleanly as a plain decimal string (up to 6 decimal places, no locale commas). */
-export function presetPhases(totalTargetEth: string): PhaseInput[] {
-  const total = safeParsePositiveEth(totalTargetEth) ?? 100_000_000_000_000_000n; // 0.1 MON fallback
-  // D46 split: 20% / 40% / 40%, 60% minimum approval value per phase.
-  const t0 = (total * 20n) / 100n;
-  const t1 = (total * 40n) / 100n;
-  const t2 = total - t0 - t1;
-  const targets = [t0, t1, t2];
-  const hoursAfterFunding = [1, 3, 5]; // +25/+27/+29h for 24h funding; +3/+5/+7h for 2h funding
-  const fmt = (wei: bigint) => {
-    const whole = wei / 10n ** 18n;
-    const frac = (wei % 10n ** 18n).toString().padStart(18, "0").slice(0, 6).replace(/0+$/, "");
-    return frac ? `${whole}.${frac}` : `${whole}`;
-  };
+export const PHASE_PROFILES = {
+  product: { label: "Ürün geliştirme", split: [20, 35, 45] },
+  research: { label: "Araştırma ve prototip", split: [30, 45, 25] },
+  infrastructure: { label: "Altyapı ve entegrasyon", split: [15, 50, 35] },
+} as const;
+export type PhaseProfile = keyof typeof PHASE_PROFILES;
+
+/** Legacy rehearsal default remains compatible; product templates have distinct phase weights. */
+export function presetPhases(totalTargetEth: string, profile?: PhaseProfile): PhaseInput[] {
+  const total = safeParsePositiveEth(totalTargetEth) ?? 0n;
+  const split = profile ? PHASE_PROFILES[profile].split : [20, 40, 40];
+  const t0 = total * BigInt(split[0]) / 100n;
+  const t1 = total * BigInt(split[1]) / 100n;
+  const targets = [t0, t1, total - t0 - t1];
   return targets.map((t, idx) => ({
-    targetEth: fmt(t),
-    minimumEth: fmt((t * 60n) / 100n),
-    submitAfterFundingHours: hoursAfterFunding[idx],
+    targetEth: formatEther(t),
+    minimumEth: formatEther(t * 60n / 100n),
+    submitAfterFundingHours: 1 + idx * 2,
   }));
 }
 

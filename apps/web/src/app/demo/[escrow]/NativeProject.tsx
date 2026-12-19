@@ -97,7 +97,7 @@ export function NativeProject({ escrow }: { escrow: Address }) {
         <div className="neu mx-auto max-w-xl p-8 text-center">
           <p className="font-display text-xl font-bold">Proje okunuyor…</p>
           <p className="mt-2 text-[14px] leading-relaxed text-muted">
-            Üç fazlı demo projesi zincirden yükleniyor. Veri gelmezse adresi ve Monad Testnet bağlantısını kontrol et.
+            Üç fazlı proje zincirden yükleniyor. Veri gelmezse adresi ve Monad Testnet bağlantısını kontrol et.
           </p>
         </div>
       </div>
@@ -177,7 +177,7 @@ export function NativeProject({ escrow }: { escrow: Address }) {
     steps.push(<Step key="start" icon={<Flag />} title="Fonlamayı kapat" text="Yatırılan paylar kilitlenir, ilk faz çalışması başlar.">{action("Fonlamayı kapat ve başlat", "start", [], "Kurucu ilk fazın kanıtını göndersin.")}</Step>);
   if (state === 1 && owner && now <= current.submitDeadline)
     steps.push(
-      <Step key="submit" icon={<FileCheck2 />} title={`Faz ${Number(i) + 1} kanıtını gönder`} text={`GitHub commit ya da demo bağlantısı. Son tarih ${date(current.submitDeadline)}.`}>
+      <Step key="submit" icon={<FileCheck2 />} title={`Faz ${Number(i) + 1} kanıtını gönder`} text={`GitHub commit ya da teslim bağlantısı. Son tarih ${date(current.submitDeadline)}.`}>
         <input className={input} type="url" placeholder="https://github.com/…/commit/…" value={uri} onChange={(ev) => setUri(ev.target.value.trim())} aria-label="Kanıt bağlantısı" />
         <div className="mt-3">
           {/^https:\/\/[^\s]+$/.test(uri) ? action("İncelemeyi başlat", "submitMilestone", [keccak256(stringToHex(uri)), uri], "İnceleme penceresi açıldı. Yatırımcılar kendi paylarını onaylar ya da reddeder.")

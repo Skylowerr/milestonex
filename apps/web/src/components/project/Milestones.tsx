@@ -24,9 +24,10 @@ export function Milestones({ data }: { data: ProjectData }) {
   return (
     <div className="neu p-6 md:p-8">
       <div className="flex items-baseline justify-between">
-        <h2 className="font-display text-2xl font-bold tracking-[-0.03em]">Aşamalar</h2>
+        <h2 className="font-display text-2xl font-bold tracking-[-0.03em]">Aşama hedefleri</h2>
         <span className="text-sm text-muted">{milestones?.length ?? "…"} aşama</span>
       </div>
+      <p className="mt-2 text-xs leading-relaxed text-muted">Hedef, aşama bütçesidir. Minimum onay eşiği ödeme koşuludur; bu tutarlar kampanya açılırken zincirde sabitlenir.</p>
       <ol className="relative mt-7">
         {(milestones ?? []).map((m, i) => {
           const isCurrent = BigInt(i) === p.current && (p.state === 1 || p.state === 2);
@@ -65,13 +66,14 @@ export function Milestones({ data }: { data: ProjectData }) {
                     <span className="flex flex-wrap items-baseline gap-x-2 gap-y-0.5 font-semibold">
                       <span>Aşama {i + 1}</span>
                       <span className="font-normal tabular-nums text-muted">
-                        {fmtAmount(m.amount)} {UNIT}
+                        Hedef {fmtAmount(m.amount)} {UNIT}
                       </span>
                     </span>
                     <span className="mt-1 flex flex-wrap items-center gap-x-2 gap-y-1 text-[12px] text-muted">
                       <span className="tabular-nums">
-                        Min. eşik <b className="font-semibold text-ink-2">{fmtAmount(m.minimum)} {UNIT}</b> (%{minPct})
+                        Ödeme için gereken onay <b className="font-semibold text-ink-2">{fmtAmount(m.minimum)} {UNIT}</b> (%{minPct})
                       </span>
+                      {p.target !== undefined && p.target > 0n && <span>· Toplam bütçenin %{Math.round(pct(m.amount, p.target))}</span>}
                       {inReview && left > 0 && (
                         <>
                           <span aria-hidden>·</span>

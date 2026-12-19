@@ -1,44 +1,37 @@
 import Link from "next/link";
-import { ArrowUpRight } from "lucide-react";
+import { ArrowUpRight, Users } from "lucide-react";
 import { fmtAmount, pct, STATE_TR, UNIT } from "@/lib/labels";
+import { projectTitle, shortWallet } from "@/lib/projectPresentation";
 import type { ProjectSummary } from "@/lib/useDirectory";
-import { Ring } from "./charts";
+import { Meter } from "./charts";
 import { Badge } from "./ui";
 
-/** One project as a raised row: funding ring, name + status, amount, arrow. */
-export function ProjectRow({ p }: { p: ProjectSummary; index: number }) {
-  const st = p.state !== undefined ? STATE_TR[p.state] : undefined;
+export function ProjectRow({ p, isMine = false, invested = false, open }: { p: ProjectSummary; index: number; isMine?: boolean; invested?: boolean; open: boolean }) {
+  const st = p.state === 0 && !open && p.fundingDeadline !== undefined
+    ? { label: "Teklif süresi kapandı", tone: "warn" as const }
+    : p.state !== undefined ? STATE_TR[p.state] : undefined;
   const progress = pct(p.funded, p.target);
-  const step =
-    p.state === 3
-      ? "Tüm aşamalar bitti"
-      : p.count !== undefined && p.current !== undefined
-        ? `Aşama ${Math.min(Number(p.current) + 1, Number(p.count))}/${p.count}`
-        : "…";
+  const step = p.state === 3 ? "Tamamlandı" : p.count !== undefined && p.current !== undefined ? `${Math.min(Number(p.current) + 1, Number(p.count))} / ${p.count} aşama` : "—";
   return (
-    <Link
-      href={`/p/${p.address}`}
-      className="neu-soft neu-hover group grid grid-cols-[auto_1fr_auto] items-center gap-x-6 gap-y-4 p-5 md:grid-cols-[auto_1.4fr_1fr_48px] md:gap-x-10 md:p-6"
-    >
-      <Ring value={progress} size={76} stroke={9} label={<span className="text-[15px]">%{Math.round(progress)}</span>} />
+    <Link href={`/p/${p.address}`} className="neu-soft neu-hover group grid gap-4 p-5 md:grid-cols-[1.5fr_1fr_auto] md:items-center md:p-6">
       <div className="min-w-0">
-        <h3 className="truncate font-display text-xl font-bold tracking-[-0.02em] md:text-[22px]">{p.name ?? "…"}</h3>
-        <div className="mt-2 flex flex-wrap items-center gap-x-2 gap-y-1 text-[13px] text-muted">
-          <Badge tone={st?.tone}>{st?.label ?? "…"}</Badge>
-          <span>{p.backers?.toString() ?? "…"} destekçi</span>
-          <span aria-hidden>·</span>
-          <span>{step}</span>
+        <div className="flex flex-wrap gap-2">
+          <Badge tone={st?.tone}>{st?.label ?? "Okunuyor"}</Badge>
+          {isMine && <Badge tone="good">Kurucusu sensin</Badge>}
+          {invested && <Badge tone="accent">Yatırımın var</Badge>}
         </div>
+        <h3 className="mt-2 font-display text-xl font-bold text-ink">{projectTitle(p.name)}</h3>
+        <p className="mt-1 text-xs text-muted">Kurucu <span className="font-mono font-semibold text-ink-2">{shortWallet(p.founder)}</span></p>
+        <p className="mt-3 flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-muted"><Users className="size-4" />{p.backers?.toString() ?? "…"} yatırımcı <span>·</span> {step}</p>
       </div>
-      <span className="grid size-11 place-items-center rounded-full bg-raised text-faint shadow-[var(--shadow-soft)] transition-colors duration-200 group-hover:bg-accent group-hover:text-white md:order-last">
-        <ArrowUpRight className="size-5 transition-transform duration-200 ease-[var(--ease-spring)] group-hover:-translate-y-0.5 group-hover:translate-x-0.5" strokeWidth={2} />
+      <div>
+        <div className="flex flex-wrap justify-between gap-2 text-xs text-muted"><span>Toplanan</span><span>Hedef</span></div>
+        <div className="mt-1 flex justify-between gap-2 font-display font-bold tabular-nums"><span>{fmtAmount(p.funded)} {UNIT}</span><span className="text-muted">{fmtAmount(p.target)} {UNIT}</span></div>
+        <Meter value={progress} className="mt-3" height={6} />
+      </div>
+      <span className="inline-flex items-center justify-center gap-1.5 rounded-xl bg-accent-soft px-4 py-3 text-sm font-semibold text-accent-strong">
+        {isMine ? "Yönet" : invested ? "Yatırımımı gör" : open ? "Teklif ver" : "İncele"} <ArrowUpRight className="size-4 shrink-0" />
       </span>
-      <div className="col-span-3 md:col-span-1 md:text-right">
-        <p className="text-[12px] font-medium text-muted">Toplanan</p>
-        <p className="mt-0.5 font-display text-lg font-bold tabular">
-          {fmtAmount(p.funded)} <span className="font-medium text-muted">/ {fmtAmount(p.target)} {UNIT}</span>
-        </p>
-      </div>
     </Link>
   );
 }

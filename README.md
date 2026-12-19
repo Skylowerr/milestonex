@@ -93,11 +93,11 @@ Verified on 2026-12-19 by reading the factory registry, deployment receipts and 
 
 The three setup transactions cost **1.1185311 test MON** altogether. Funding deadlines on 2026-12-19 are 12:33:02 UTC for A and 12:50:29 UTC for B. Both deployments have a zero reporter address. Off-chain AI review is optional and neither campaign can anchor reports on-chain.
 
-### Open-source showcase (web)
+### Project directory (web)
 
-The `/projeler` showcase contains eight independent public GitHub repositories: Next.js, VS Code, Vite, Rust, FastAPI, Supabase, Transformers and Grafana. Each entry is visibly marked DEMO and links to a pinned real commit (GitHub snapshot: 2026-12-19). The static, diff-based AI example commentary is not a live Gemini report, an on-chain commitment, or a funding offer. No third-party project is affiliated with MilestoneX. The showcase is separate from the on-chain testnet directory and seed data; no new transactions are required.
+The public project directory shows only actual Monad Testnet campaigns from the factory; the former open-source showcase and simulated portfolio history are not rendered. Roles, founders, and funded wallet addresses are taken from blockchain records (wallet addresses are not verified real-world identities). Funded log history may be limited by public RPCs; the wallet lookup reads an agreement directly. The live AI report is advisory, with explicit service and publication states.
 
-The actual escrow project page displays the live advisory AI report section and explicit evidence/service/publication status even without a connected wallet. Only eligible investors receive report notifications; the existing operator-only publication and on-chain integrity verification remain unchanged.
+Founders can open a new campaign with editable project-specific targets and template distributions (20/35/45, 30/45/25, 15/50/35). Existing campaign addresses and fixed terms remain unchanged. Creating a new campaign requires the founder wallet's signature and gas; funds or rights are not migrated.
 
 ### Five technical rehearsal campaigns (verified on-chain under the same factory)
 

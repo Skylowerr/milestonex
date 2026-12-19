@@ -26,6 +26,7 @@ import {
 import { txUrl } from "@/lib/chain";
 import { MilestoneEscrowAbi } from "@/lib/contracts";
 import { fmtAmount, fmtUnits, UNIT } from "@/lib/labels";
+import { projectRole, projectTitle } from "@/lib/projectPresentation";
 import { useTx } from "@/lib/tx";
 import { fmtCountdown, useNow } from "@/lib/useNow";
 import { OfferInbox } from "../demo/OfferInbox";
@@ -206,7 +207,7 @@ export function ActionPanel({ data }: { data: ProjectData }) {
   const offerSheet = (
     <Sheet open={sheet} onClose={closeSheet} title={a && !a.accepted ? "Teklif koşullarını güncelle" : "Yatırım teklifi"}>
       <p className="text-sm text-muted">
-        {p.name} · bakiyen <b className="tabular-nums text-ink">{fmtAmount(user.monBalance)} {UNIT}</b>
+        {projectTitle(p.name)} · bakiyen <b className="tabular-nums text-ink">{fmtAmount(user.monBalance)} {UNIT}</b>
       </p>
 
       {/* Segmented mode switcher: auto proportional vs per-phase custom */}
@@ -526,7 +527,7 @@ export function ActionPanel({ data }: { data: ProjectData }) {
     body = user.isFounder && !submitExpired ? (
       <div>
         <Title icon={<FileUp />}>Aşama {Number(i) + 1} kanıtını gönder</Title>
-        <p className="mt-1 text-[13px] text-muted">GitHub commit veya demo bağlantısı; keccak256 özeti zincire yazılır.</p>
+        <p className="mt-1 text-[13px] text-muted">GitHub commit veya teslim bağlantısı; keccak256 özeti zincire yazılır.</p>
         <input className={field} placeholder="https://github.com/…/commit/…" value={proof} onChange={(x) => setProof(x.target.value)} />
         {proofHash && <p className="mt-2 truncate font-mono text-[11px] text-muted">hash: {proofHash}</p>}
         <Button className="mt-4 w-full" disabled={tx.pending || !proofValid} onClick={() => run("Kanıt gönderimi", "submitMilestone", [proofHash, proof.trim()])}>
@@ -661,13 +662,13 @@ export function ActionPanel({ data }: { data: ProjectData }) {
   return (
     <div key={pulse} className={`neu p-6 md:p-8 ${pulse ? "pulse-confirm" : ""}`}>
       <div className="mb-5 flex flex-wrap items-center justify-between gap-2">
-        <p className="text-[13px] font-semibold text-muted">İşlemler</p>
+        <h2 className="font-display text-xl font-bold text-ink">Sıradaki işlemin</h2>
         {!isConnected ? (
-          <Badge tone="neutral">Cüzdan bağlı değil</Badge>
+          <Badge tone="neutral">Ziyaretçi</Badge>
         ) : user.isFounder ? (
           <Badge tone="good">Kurucu · Yazılımcı</Badge>
         ) : (
-          <Badge tone="accent">Yatırımcı</Badge>
+          <Badge tone="accent">{projectRole(user)}</Badge>
         )}
       </div>
 
