@@ -22,6 +22,10 @@ export const monadTestnet = defineChain({
       webSocket: [process.env.NEXT_PUBLIC_WS_URL ?? "wss://testnet-rpc.monad.xyz"],
     },
   },
+  // Required for readContracts to batch calls instead of falling back to individual RPC calls.
+  contracts: {
+    multicall3: { address: "0xcA11bde05977b3631167028862bE2a173976CA11", blockCreated: 251449 },
+  },
   blockExplorers: {
     default: { name: "MonadVision", url: "https://testnet.monadvision.com" },
   },
