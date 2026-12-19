@@ -77,7 +77,7 @@ export default function Portfolio() {
               {backed.length === 0 ? (
                 <p className="py-12 text-sm text-muted">
                   Henüz bir projeyi desteklemedin.{" "}
-                  <Link href="/#projeler" className="font-medium text-accent hover:text-accent-strong">
+                  <Link href="/projeler" className="font-medium text-accent hover:text-accent-strong">
                     Projelere göz at
                   </Link>
                 </p>

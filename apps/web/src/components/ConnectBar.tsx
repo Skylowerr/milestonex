@@ -23,39 +23,22 @@ import { Button } from "./ui";
 import { useToast } from "./Toaster";
 
 const NAV = [
-  { href: "/#hizmetler", label: "Hizmetler" },
-  { href: "/#nasil", label: "Nasıl çalışır" },
-  { href: "/#projeler", label: "Projeler" },
+  { href: "/hizmetler", label: "Hizmetler" },
+  { href: "/nasil-calisir", label: "Nasıl çalışır" },
+  { href: "/projeler", label: "Projeler" },
   { href: "/me", label: "Portföyüm" },
 ];
 
 export function ConnectBar() {
   const pathname = usePathname();
   const [scrolled, setScrolled] = useState(false);
-  const [section, setSection] = useState<string | null>(null);
   useEffect(() => {
     const on = () => setScrolled(window.scrollY > 8);
     on();
     window.addEventListener("scroll", on, { passive: true });
     return () => window.removeEventListener("scroll", on);
   }, []);
-  // Scroll-spy on the home page: highlight the section in view.
-  useEffect(() => {
-    if (pathname !== "/") return setSection(null);
-    const els = ["hizmetler", "nasil", "projeler"].map((id) => document.getElementById(id)).filter(Boolean) as HTMLElement[];
-    const io = new IntersectionObserver(
-      (entries) => {
-        const hit = entries.filter((e) => e.isIntersecting).sort((a, b) => b.intersectionRatio - a.intersectionRatio)[0];
-        if (hit) setSection(hit.target.id);
-        else if (window.scrollY < 200) setSection(null);
-      },
-      { rootMargin: "-35% 0px -55% 0px", threshold: [0, 0.25, 0.5] },
-    );
-    els.forEach((e) => io.observe(e));
-    return () => io.disconnect();
-  }, [pathname]);
-
-  const isActive = (href: string) => (href.startsWith("/#") ? pathname === "/" && section === href.slice(2) : pathname === href);
+  const isActive = (href: string) => pathname === href || pathname.startsWith(`${href}/`);
 
   return (
     <header className="stage-dim sticky top-0 z-40 px-4 pt-3">

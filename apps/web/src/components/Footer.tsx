@@ -7,9 +7,9 @@ import { Wordmark } from "./Logo";
 import { MonadMarks } from "./MonadMarks";
 
 const PRODUCT = [
-  { href: "/#hizmetler", label: "Neden MilestoneX" },
-  { href: "/#nasil", label: "Nasıl çalışır" },
-  { href: "/#projeler", label: "Projeler" },
+  { href: "/hizmetler", label: "Hizmetler" },
+  { href: "/nasil-calisir", label: "Nasıl çalışır" },
+  { href: "/projeler", label: "Projeler" },
   { href: "/me", label: "Portföyüm" },
 ];
 
@@ -27,7 +27,7 @@ export function Footer() {
     { label: "Test doları (mUSD)", addr: ADDR.usd },
   ];
   return (
-    <footer className="relative isolate mt-24 px-4 pb-6">
+    <footer className="relative isolate mt-12 px-4 pb-6">
       <div className="neu relative mx-auto max-w-6xl overflow-hidden px-6 pb-8 pt-12 md:px-12 md:pt-14">
         <MonadMarks spots={[{ top: "-20%", right: "-4%", size: 240, filled: true }, { top: "55%", right: "22%", size: 80, delay: 4 }]} />
         <div className="grid gap-12 md:grid-cols-[1.5fr_1fr_1fr_1fr] md:gap-10">
@@ -40,7 +40,7 @@ export function Footer() {
               Aşama onaylı fonlama: para proje kasasında kilitli durur, onayla serbest kalır, proje durursa geri döner.
             </p>
             <Link
-              href="/#projeler"
+              href="/projeler"
               className="group mt-6 inline-flex h-11 items-center gap-2 rounded-full bg-[linear-gradient(135deg,var(--color-indigo),var(--color-accent)_70%)] px-5 text-sm font-semibold text-white shadow-[var(--shadow-btn)] transition-[transform,filter] duration-150 hover:brightness-[1.06] active:scale-[0.97]"
             >
               Projeleri keşfet
