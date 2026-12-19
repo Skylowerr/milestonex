@@ -1,10 +1,8 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { ArrowLeft, ArrowUpRight, CheckCircle2, Sparkles } from "lucide-react";
-import { demoMon, demoProjects, findDemoProject } from "@/lib/demoCatalog";
-import { Badge, IconWell } from "@/components/ui";
-import { Reveal } from "@/components/Reveal";
+import { ArrowUpRight, Code2, GitCommitHorizontal, Sparkles } from "lucide-react";
+import { demoDate, demoProjects, demoSnapshotDate, demoStars, findDemoProject } from "@/lib/demoCatalog";
 
 type Props = { params: Promise<{ slug: string }> };
 
@@ -22,138 +20,59 @@ export default async function DemoProjectPage({ params }: Props) {
   if (!project) notFound();
 
   return (
-    <article className="pb-16 pt-10 md:pt-12">
-      <Link
-        href="/projeler"
-        className="hit group inline-flex items-center gap-1.5 text-sm text-muted transition-colors hover:text-ink"
-      >
-        <ArrowLeft
-          className="size-4 transition-transform duration-300 group-hover:-translate-x-0.5"
-          strokeWidth={1.75}
-        />
-        Tüm projeler
-      </Link>
-
-      <header className="mt-6 animate-fade-up">
-        <div className="flex flex-wrap items-center gap-2">
-          <Badge tone="warn">
-            <Sparkles className="size-3" strokeWidth={2} />
-            Demo konsepti · Yatırım yapılamaz
-          </Badge>
-          <Badge tone="neutral">
-            {project.category} · {project.teamTheme}
-          </Badge>
+    <article className="py-10 md:py-16">
+      <Link href="/projeler" className="text-sm font-semibold text-muted hover:underline">← Tüm projeler</Link>
+      <header className="mt-6">
+        <div className="flex flex-wrap items-center gap-3">
+          <span className="rounded-full bg-accent-soft px-3 py-1 text-xs font-bold tracking-wide text-accent-strong">DEMO</span>
+          <p className="text-sm font-semibold text-muted">{project.category} · {project.license}</p>
         </div>
-
-        <h1 className="mt-5 font-display text-[clamp(38px,5.4vw,64px)] font-extrabold leading-[1.03] tracking-[-0.04em] text-ink">
-          <span className="block overflow-hidden pb-[0.06em]">
-            <span className="mask-reveal is-visible block">
-              <span aria-hidden="true" className="mr-3">{project.icon}</span>
-              {project.title}
-            </span>
-          </span>
-        </h1>
-
-        <p className="mt-4 max-w-3xl text-[17px] leading-[1.7] text-muted">{project.summary}</p>
-
-        <div className="well mt-5 max-w-3xl rounded-2xl p-4 text-sm leading-relaxed text-muted">
-          <strong className="font-semibold text-ink-2">Demo bildirimi:</strong> {project.affiliation}{" "}
-          {project.implementation}
+        <h1 className="mt-3 font-display text-4xl font-bold text-ink md:text-5xl">{project.title}</h1>
+        <p className="mt-4 max-w-3xl text-lg leading-relaxed text-muted">{project.summary}</p>
+        <div className="mt-4 flex flex-wrap gap-3">
+          <a href={`https://github.com/${project.repo}`} target="_blank" rel="noreferrer" className="neu-soft inline-flex items-center gap-2 rounded-xl px-4 py-3 text-sm font-semibold"><Code2 className="size-4" /> {project.repo} <ArrowUpRight className="size-4" /></a>
+          <a href={project.commitUrl} target="_blank" rel="noreferrer" className="neu-soft inline-flex items-center gap-2 rounded-xl px-4 py-3 text-sm font-semibold"><GitCommitHorizontal className="size-4" /> Commit {project.commitSha.slice(0, 7)} <ArrowUpRight className="size-4" /></a>
         </div>
-      </header>
-
-      <Reveal className="mt-8 grid gap-4 sm:grid-cols-3">
-        <div className="neu-soft p-6">
-          <p className="text-[13px] font-medium text-muted">Örnek hedef</p>
-          <p className="mt-2 font-display text-2xl font-bold tabular-nums tracking-[-0.03em] text-ink">
-            {demoMon(project.fundingTargetWei)}
-          </p>
-        </div>
-        <div className="neu-soft p-6">
-          <p className="text-[13px] font-medium text-muted">Aşama sayısı</p>
-          <p className="mt-2 font-display text-2xl font-bold tabular-nums tracking-[-0.03em] text-ink">
-            {project.milestones.length}
-          </p>
-        </div>
-        <div className="neu-soft p-6">
-          <p className="text-[13px] font-medium text-muted">Hedef ağ</p>
-          <p className="mt-2 font-display text-2xl font-bold tracking-[-0.03em] text-ink">Monad testnet</p>
-          <p className="mt-1 text-xs tabular-nums text-muted">Chain ID: {project.chainId}</p>
-        </div>
-      </Reveal>
-
-      <Reveal className="neu mt-8 grid gap-6 p-6 md:grid-cols-3 md:p-8">
-        <div>
-          <h2 className="font-display text-lg font-bold tracking-[-0.02em] text-ink">Neden Monad?</h2>
-          <p className="mt-2 text-sm leading-relaxed text-muted">{project.monadFit}</p>
-        </div>
-        <div>
-          <h2 className="font-display text-lg font-bold tracking-[-0.02em] text-ink">Demo akışı</h2>
-          <p className="mt-2 text-sm leading-relaxed text-muted">{project.demoFlow}</p>
-        </div>
-        <div>
-          <h2 className="font-display text-lg font-bold tracking-[-0.02em] text-ink">Hedef kullanıcı</h2>
-          <p className="mt-2 text-sm leading-relaxed text-muted">{project.audience}</p>
-        </div>
-      </Reveal>
-
-      <section className="mt-12" aria-labelledby="milestones-heading">
-        <div className="flex flex-wrap items-baseline justify-between gap-2">
-          <h2 id="milestones-heading" className="font-display text-3xl font-bold tracking-[-0.03em] text-ink">
-            Aşamalar ve teslim kanıtları
-          </h2>
-          <span className="text-sm text-muted">{project.milestones.length} aşama</span>
-        </div>
-        <p className="mt-2 text-sm text-muted">
-          Hedefler örnektir. Commit bağlantıları gerçek kaynak kodunu gösterir; zincir üstü onay veya AI kararı değildir.
+        <p className="mt-4 rounded-xl border border-line p-4 text-sm leading-relaxed text-muted">
+          <strong className="text-ink">Bağımsız, salt okunur demo.</strong> Bu mevcut açık kaynak proje MilestoneX ile ilişkili değildir.
+          Bu sayfa bağış, yatırım, proje hakkı veya gerçek fonlama talebi oluşturmaz.
         </p>
-
-        <ol className="mt-6 grid gap-4">
-          {project.milestones.map((milestone, idx) => (
-            <Reveal as="li" key={milestone.index} delay={idx * 60}>
-              <article className="neu-soft p-6 md:p-7">
-                <div className="flex flex-wrap items-center justify-between gap-3">
-                  <div className="flex items-center gap-3">
-                    <IconWell className="size-10 rounded-xl font-display text-sm font-bold text-accent">
-                      {milestone.index + 1}
-                    </IconWell>
-                    <h3 className="font-display text-xl font-bold tracking-[-0.02em] text-ink">
-                      {milestone.name}
-                    </h3>
-                  </div>
-                  <div className="flex flex-wrap items-center gap-2">
-                    <Badge tone="neutral">Hedef {demoMon(milestone.targetWei)}</Badge>
-                    <Badge tone="accent">Min. eşik {demoMon(milestone.minimumWei)}</Badge>
-                  </div>
-                </div>
-
-                <ul className="mt-5 space-y-2 text-sm leading-relaxed text-ink-2">
-                  {milestone.criteria.map((criterion) => (
-                    <li key={criterion} className="flex items-start gap-2.5">
-                      <CheckCircle2 className="mt-0.5 size-4 shrink-0 text-accent" strokeWidth={2} />
-                      <span>{criterion}</span>
-                    </li>
-                  ))}
-                </ul>
-
-                <div className="mt-5 border-t border-line pt-4">
-                  <a
-                    className="hit group inline-flex h-10 items-center gap-1.5 rounded-full bg-raised px-4 text-[13px] font-semibold text-accent-strong shadow-[var(--shadow-soft)] transition-[transform,color,background-color] duration-150 ease-[var(--ease-snap)] hover:bg-accent-soft hover:text-accent active:scale-[0.97]"
-                    href={milestone.evidenceUrl}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                  >
-                    GitHub commit kanıtını aç
-                    <ArrowUpRight
-                      className="size-4 transition-transform duration-200 ease-[var(--ease-spring)] group-hover:-translate-y-0.5 group-hover:translate-x-0.5"
-                      strokeWidth={2}
-                    />
-                  </a>
-                </div>
-              </article>
-            </Reveal>
+      </header>
+      <div className="mt-6 grid gap-4 sm:grid-cols-3">
+        <div className="neu p-5"><p className="text-sm text-muted">GitHub yıldızı</p><p className="mt-2 font-display text-2xl font-bold">{demoStars(project.stars)}</p></div>
+        <div className="neu p-5"><p className="text-sm text-muted">İncelenen commit</p><p className="mt-2 font-display text-xl font-bold">{demoDate(project.commitDate)}</p></div>
+        <div className="neu p-5"><p className="text-sm text-muted">Veri tarihi</p><p className="mt-2 font-display text-xl font-bold">{demoDate(demoSnapshotDate)}</p></div>
+      </div>
+      <section id="ai-inceleme" aria-labelledby="demo-ai-heading" className="neu mt-6 scroll-mt-28 p-6 md:p-8">
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <h2 id="demo-ai-heading" className="flex items-center gap-2 font-display text-2xl font-bold"><Sparkles className="size-6 text-accent-strong" /> AI incelemesi</h2>
+          <span className="rounded-full bg-accent-soft px-3 py-1 text-xs font-semibold text-accent-strong">Örnek yorum · Zincir dışı</span>
+        </div>
+        <p className="mt-2 text-sm leading-relaxed text-muted">Bu sabit AI örnek yorumu, seçilen gerçek GitHub commit diff’i üzerinden hazırlanmıştır; MilestoneX Gemini servisinin canlı, yayımlanmış veya zincire bağlı raporu değildir.</p>
+        <h3 className="mt-6 font-display text-xl font-bold">{project.changeTitle}</h3>
+        <p className="mt-2 leading-relaxed text-ink-2">{project.review.observed}</p>
+        <div className="mt-5 grid gap-3 sm:grid-cols-2">
+          <div className="rounded-xl border border-line p-4">
+            <h3 className="font-semibold text-good">Olumlu gözlem</h3>
+            <p className="mt-2 text-sm leading-relaxed text-muted">{project.review.positive}</p>
+          </div>
+          <div className="rounded-xl border border-line p-4">
+            <h3 className="font-semibold text-warn">Belirsizlik / doğrulanmadı</h3>
+            <p className="mt-2 text-sm leading-relaxed text-muted">{project.review.unknown}</p>
+          </div>
+        </div>
+        <h3 className="mt-6 font-semibold">GitHub kanıtları</h3>
+        <ul className="mt-2 space-y-2">
+          {project.review.files.map((file) => (
+            <li key={file}><a href={project.commitUrl} target="_blank" rel="noreferrer" className="break-all text-sm font-medium text-accent-strong underline underline-offset-4">{file} ↗</a></li>
           ))}
-        </ol>
+        </ul>
+        <p className="mt-5 text-xs leading-relaxed text-muted">Yalnızca seçilen değişiklikler incelenmiştir; proje bütünü, test başarısı, güvenlik veya yatırım uygunluğu doğrulanmamıştır.</p>
+      </section>
+      <section className="neu mt-6 p-6">
+        <h2 className="font-display text-xl font-bold">Canlı inceleme nasıl çalışır?</h2>
+        <p className="mt-2 text-sm leading-relaxed text-muted">Gerçek MilestoneX testnet kampanyasında kurucu milestone kanıtını zincire gönderir. Operatör Gemini raporunu yayımlar; yatırımcı raporu kanıtlarla birlikte değerlendirip kendi payı için karar verir. AI ödeme yapmaz.</p>
+        <Link href="/projeler#projeler" className="mt-4 inline-flex items-center gap-1.5 text-sm font-semibold text-accent-strong">Zincirdeki kampanyalara git <ArrowUpRight className="size-4" /></Link>
       </section>
     </article>
   );

@@ -87,11 +87,18 @@ export function usePositions(items: ProjectSummary[]) {
   });
   const positions = items.map((p, i) => {
     const r = (k: number) => q.data?.[i * PER + k]?.result;
+    const ag = r(0) as
+      | readonly [`0x${string}`, bigint, bigint, bigint, bigint, bigint, number, boolean, boolean, boolean]
+      | undefined;
+    const funded = Boolean(ag?.[8]);
+    const exited = Boolean(ag?.[9]);
+    const refundable = r(1) as bigint | undefined;
     return {
       project: p,
-      contribution: r(0) as bigint | undefined,
-      refundable: r(1) as bigint | undefined,
-      hasRefunded: r(2) as boolean | undefined,
+      contribution: funded ? ag?.[1] : 0n,
+      refundable,
+      exited,
+      hasRefunded: exited && (refundable ?? 0n) === 0n,
       voted: r(2) as boolean | undefined,
       rights: r(3) as bigint | undefined,
       isFounder: !!address && p.founder?.toLowerCase() === address.toLowerCase(),

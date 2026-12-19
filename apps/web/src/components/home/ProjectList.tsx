@@ -47,7 +47,7 @@ export function ProjectList() {
           level={1}
           eyebrow="Projeler"
           lines={["Zincirdeki", <span key="2" className="text-grad">kampanyalar.</span>]}
-          lede="Liste doğrudan zincirden okunur: durum, aşama, toplanan tutar. Bir projeye tıkla, kasasını aç."
+          lede="Monad Testnet’te oluşturulmuş kampanyalar ve testnet provaları. Bağımsız GitHub demo vitrininden farklı olarak buradaki durum ve tutarlar doğrudan zincirden okunur."
         />
         <div className="flex shrink-0 flex-col items-start md:items-end">
           <Button size="lg" onClick={() => setCreateOpen(true)}>

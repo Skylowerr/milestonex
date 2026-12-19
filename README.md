@@ -93,7 +93,13 @@ Verified on 2026-12-19 by reading the factory registry, deployment receipts and 
 
 The three setup transactions cost **1.1185311 test MON** altogether. Funding deadlines on 2026-12-19 are 12:33:02 UTC for A and 12:50:29 UTC for B. Both deployments have a zero reporter address. Off-chain AI review is optional and neither campaign can anchor reports on-chain.
 
-### Five hackathon demo campaigns (verified on-chain under the same factory)
+### Open-source showcase (web)
+
+The `/projeler` showcase contains eight independent public GitHub repositories: Next.js, VS Code, Vite, Rust, FastAPI, Supabase, Transformers and Grafana. Each entry is visibly marked DEMO and links to a pinned real commit (GitHub snapshot: 2026-12-19). The static, diff-based AI example commentary is not a live Gemini report, an on-chain commitment, or a funding offer. No third-party project is affiliated with MilestoneX. The showcase is separate from the on-chain testnet directory and seed data; no new transactions are required.
+
+The actual escrow project page displays the live advisory AI report section and explicit evidence/service/publication status even without a connected wallet. Only eligible investors receive report notifications; the existing operator-only publication and on-chain integrity verification remain unchanged.
+
+### Five technical rehearsal campaigns (verified on-chain under the same factory)
 
 Created with founder wallet [`0xa0A6cd96Cb045B535Fc8b4827A482006e5bc1814`](https://testnet.monadvision.com/address/0xa0A6cd96Cb045B535Fc8b4827A482006e5bc1814) and verified with `apps/web/scripts/prepare-demo-seed.mjs` (all 5 return `ALREADY_EXISTS`):
 

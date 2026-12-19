@@ -1,12 +1,18 @@
-import catalog from "../../../../demo-projects/catalog.json";
-import { formatEther } from "viem";
+import catalog from "./open-source-demos.json";
 
-// Canonical catalog shared with the deployment/evidence tooling. Never use it as chain state.
+// Public repository snapshots, never escrow fixtures or chain state.
 export const demoProjects = catalog.projects;
+export const demoSnapshotDate = catalog.snapshotDate;
 export function findDemoProject(slug: string) {
   return demoProjects.find((project) => project.id === slug);
 }
 
-export function demoMon(wei: string) {
-  return formatEther(BigInt(wei)).replace(".", ",") + " MON";
+export function demoDate(value: string) {
+  return new Intl.DateTimeFormat("tr-TR", {
+    day: "numeric", month: "short", year: "numeric", timeZone: "UTC",
+  }).format(new Date(value));
+}
+
+export function demoStars(value: number) {
+  return new Intl.NumberFormat("tr-TR", { notation: "compact", maximumFractionDigits: 1 }).format(value);
 }

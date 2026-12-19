@@ -19,7 +19,7 @@ const STATUS_META = {
   unknown: { label: "Kanıt yetersiz", tone: "warn" as const },
 };
 
-// Publicly displays advisory AI evidence review when evidence exists; only notifies eligible pending investors.
+// Public advisory section includes evidence/service/publication status; notifications stay investor-only.
 export function ReviewNotice({ escrow, phase }: { escrow: Address; phase: bigint }) {
   const { address } = useAccount();
   const now = useNow();
@@ -37,13 +37,14 @@ export function ReviewNotice({ escrow, phase }: { escrow: Address; phase: bigint
   });
   const eligible = !!address && !!terms && terms[8] && !terms[9] && terms[4] === phase;
 
-  const { data: m } = useReadContract({
+  const milestone = useReadContract({
     ...contract,
     functionName: "getMilestone",
     args: [phase],
     query: { refetchInterval: 4000 },
   });
 
+  const m = milestone.data;
   const proof = commitUrl(m?.evidenceURI ?? "");
   const hasEvidence = !!m && (Boolean(m.evidenceURI) || Number(m.reviewEnd) > 0);
   const reviewActive = !!m && Number(m.reviewEnd) > now;
@@ -81,28 +82,38 @@ export function ReviewNotice({ escrow, phase }: { escrow: Address; phase: bigint
     });
   }, [eligible, reviewActive, address, result, toast]);
 
-  if (!hasEvidence) return null;
-
-  function copyReportHash(hash: string) {
-    navigator.clipboard?.writeText(hash).catch(() => {});
-    setCopiedHash(true);
-    setTimeout(() => setCopiedHash(false), 1500);
+  async function copyReportHash(hash: string) {
+    try {
+      await navigator.clipboard.writeText(hash);
+      setCopiedHash(true);
+      setTimeout(() => setCopiedHash(false), 1500);
+    } catch {
+      toast.show({ kind: "error", title: "Rapor özeti kopyalanamadı" });
+    }
   }
 
-  const message = !proof
-    ? "Bu bağlantı türü için otomatik AI incelemesi yok."
-    : !service
-      ? "AI hizmeti şu an yapılandırılmamış."
-      : report.error?.message === "INVALID_REPORT"
-        ? "Rapor bütünlüğü doğrulanamadı ve gösterilmedi."
-        : report.isError
-          ? "AI hizmetine şu an ulaşılamıyor."
-          : report.isPending
-            ? "Rapor kontrol ediliyor…"
-            : "Rapor henüz yayımlanmadı.";
+  const stateText = result ? "Rapor hazır"
+    : milestone.isError ? "Zincir verisi okunamadı"
+    : !m ? "Faz okunuyor"
+    : !m.evidenceURI ? "Kanıt bekleniyor"
+    : !proof ? "Manuel inceleme"
+    : !service ? "AI hizmeti bağlı değil"
+    : report.error?.message === "INVALID_REPORT" ? "Rapor doğrulanamadı"
+    : report.isError ? "AI hizmetine ulaşılamıyor"
+    : report.isPending ? "Rapor kontrol ediliyor"
+    : "Rapor henüz yayımlanmadı";
+  const message = milestone.isError ? "Monad bağlantısını kontrol et."
+    : !m ? "Milestone bilgileri zincirden okunuyor."
+    : !m.evidenceURI ? "Kurucu kanıt gönderdiğinde burada kanıt ve AI rapor durumu görünecek."
+    : !proof ? "AI yalnızca herkese açık, tam GitHub commit URL’lerini inceleyebilir."
+    : !service ? "Canlı Gemini raporları için AI backend bağlantısı yapılandırılmalı."
+    : report.error?.message === "INVALID_REPORT" ? "Raporun özeti veya bağlamı eşleşmediği için sonuç gösterilmiyor."
+    : report.isError ? "Servis yanıt vermedi."
+    : report.isPending ? "Yayımlanmış rapor aranıyor."
+    : "Platform operatörünün raporu yayımlaması bekleniyor.";
 
   return (
-    <section className="neu p-6 md:p-8" aria-label="AI kanıt incelemesi">
+    <section id="ai-inceleme" className="neu scroll-mt-28 p-6 md:p-8" aria-labelledby="ai-review-heading">
       <div className="flex flex-wrap items-start justify-between gap-4">
         <div className="flex items-start gap-3">
           <IconWell className="size-10 rounded-xl">
@@ -110,9 +121,10 @@ export function ReviewNotice({ escrow, phase }: { escrow: Address; phase: bigint
           </IconWell>
           <div>
             <div className="flex flex-wrap items-center gap-2">
-              <h2 className="font-display text-lg font-bold tracking-[-0.02em]">
+              <h2 id="ai-review-heading" className="font-display text-lg font-bold tracking-[-0.02em]">
                 Faz {Number(phase) + 1} · AI Kanıt İncelemesi
               </h2>
+              <Badge tone={result ? "good" : "neutral"}>{stateText}</Badge>
               <Badge tone="accent">Yalnızca tavsiye</Badge>
             </div>
             <p className="mt-1 text-[13px] text-muted">
@@ -121,14 +133,14 @@ export function ReviewNotice({ escrow, phase }: { escrow: Address; phase: bigint
           </div>
         </div>
 
-        {(proof || m?.evidenceURI) && (
+        {proof && (
           <a
             className="hit inline-flex min-h-9 items-center gap-1.5 rounded-full bg-raised px-4 text-[13px] font-semibold text-accent-strong shadow-[var(--shadow-soft)] transition-[transform,color,background-color] duration-150 ease-[var(--ease-snap)] hover:bg-accent-soft active:scale-[0.97]"
-            href={proof ?? m.evidenceURI}
+            href={proof}
             target="_blank"
             rel="noreferrer"
           >
-            {proof ? "GitHub commit kanıtını aç" : "Kanıt bağlantısını aç"}
+            GitHub commit kanıtını aç
             <ExternalLink className="size-3.5" strokeWidth={2} />
           </a>
         )}
@@ -136,10 +148,18 @@ export function ReviewNotice({ escrow, phase }: { escrow: Address; phase: bigint
 
       {!result ? (
         <div role="status" className="well mt-5 rounded-2xl px-4 py-3.5 text-sm text-muted">
-          {message} Kanıtları kendin inceleyip karar verebilirsin.
+          {message} {m?.evidenceURI && "Kanıtları kendin inceleyip karar verebilirsin."}
         </div>
       ) : (
         <div className="mt-5 rounded-[20px] bg-surface p-1.5">
+          <div className="grid grid-cols-3 gap-2 p-2">
+            {(["positive", "negative", "unknown"] as const).map(key => (
+              <div key={key} className="rounded-xl bg-raised p-3">
+                <p className="font-display text-2xl font-bold text-ink">{result.review.findings.filter(f => f.status === key).length}</p>
+                <p className="text-xs text-muted">{STATUS_META[key].label}</p>
+              </div>
+            ))}
+          </div>
           <button
             type="button"
             onClick={() => setExpanded((v) => !v)}
@@ -197,7 +217,7 @@ export function ReviewNotice({ escrow, phase }: { escrow: Address; phase: bigint
                   <p className="leading-relaxed">{result.review.limitation}</p>
                   <div className="flex flex-wrap items-center justify-between gap-2 pt-1">
                     <Badge tone={result.anchored ? "good" : "neutral"}>
-                      {result.anchored ? "Zincir özeti eşleşti" : "Zincir dışı doğrulandı"}
+                      {result.anchored ? "Zincir özeti eşleşti" : "Zincirde kayıtlı değil"}
                     </Badge>
                     <button
                       type="button"
