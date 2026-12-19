@@ -23,6 +23,9 @@ protocol). Record answers here: status `DECIDED`, date/time, who decided, one-li
 - D6, D7 (audience QR onboarding & gas drip) — QR / live audience plan dropped; presentation is a 3-min video.
 
 ## Decided
+- D22 · Founder specifies a minimum budget for each milestone, visible to backers before funding · Osman · 2026-12-19 · Funding threshold behavior and interaction with immediate individual release need design before implementation.
+- D23 · Investor history: use clearly labeled mock investors and simulated project/milestone history in the hackathon demo; real on-chain history is post-MVP · Osman · 2026-12-19 · Illustrate future portfolio without presenting fixtures as real data.
+- D24 · Investors can choose a reason when rejecting a milestone (e.g. incomplete delivery or changed goals) · Osman · 2026-12-19 · Give founders actionable feedback; storage and privacy design pending.
 - D19 · No investor response: their funds remain locked during the review; after the deadline the investor may reclaim their own unreleased funds · Osman · 2026-12-19 · Prevent silent approval.
 - D20 · An investor's approval releases that investor's milestone portion immediately, without waiting for others · Osman · 2026-12-19 · Individual control. Rights accounting and milestone progression require implementation and tests.
 - D21 · If investors withdraw, the founder may stop the project; remaining unreleased funds become refundable to the respective investors · Osman · 2026-12-19 · Avoid forcing the founder to continue with insufficient funding.
