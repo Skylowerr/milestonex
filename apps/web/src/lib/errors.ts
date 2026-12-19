@@ -2,7 +2,7 @@ import { BaseError, ContractFunctionRevertedError, UserRejectedRequestError } fr
 
 /** Custom contract errors → short Turkish explanations shown in toasts and forms. */
 const CONTRACT_ERRORS: Record<string, string> = {
-  AlreadyVoted: "Bu kademe için zaten oy verdin.",
+  AlreadyVoted: "Bu aşama için zaten oy verdin.",
   VotingClosed: "Oylama penceresi kapandı.",
   VotingOpen: "Oylama hâlâ açık; sonuçlandırmak için pencerenin bitmesini bekle.",
   NotBacker: "Oy vermek için bu projeyi desteklemiş olman gerekiyor.",
@@ -12,7 +12,7 @@ const CONTRACT_ERRORS: Record<string, string> = {
   NotFounder: "Bu işlemi yalnızca proje kurucusu yapabilir.",
   FounderCannotFund: "Kurucu kendi projesini fonlayamaz.",
   FounderMustBeSender: "Kurucu adresi işlemi gönderen adres olmalı.",
-  DeadlinePassed: "Bu kademenin teslim süresi geçti.",
+  DeadlinePassed: "Bu aşamanın teslim süresi geçti.",
   NotExpired: "Süre henüz dolmadı; iptal edilemez.",
   NothingToRefund: "İade edilecek bir tutar yok (ya da zaten iade aldın).",
   ZeroAmount: "Tutar sıfırdan büyük olmalı.",

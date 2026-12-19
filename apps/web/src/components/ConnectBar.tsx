@@ -42,20 +42,20 @@ export function ConnectBar() {
   return (
     <header
       className={`stage-dim sticky top-0 z-40 transition-all duration-500 ease-[var(--ease-soft)] ${
-        scrolled ? "border-b border-line bg-canvas/75 backdrop-blur-xl" : "border-b border-transparent"
+        scrolled ? "border-b border-white/60 bg-canvas/80 shadow-[0_8px_24px_-16px_rgb(163_177_198/0.6)] backdrop-blur-xl" : "border-b border-transparent"
       }`}
     >
-      <div className="mx-auto flex h-16 max-w-6xl items-center justify-between px-5">
+      <div className="mx-auto flex h-[72px] max-w-6xl items-center justify-between px-6">
         <Link href="/" aria-label="MilestoneX ana sayfa" className="transition-opacity hover:opacity-80">
           <Wordmark />
         </Link>
-        <nav className="hidden items-center gap-1 md:flex">
+        <nav className="hidden items-center gap-1 rounded-full bg-sunken/70 p-1 shadow-[var(--shadow-well)] md:flex">
           {NAV.map((n) => (
             <Link
               key={n.href}
               href={n.href}
-              className={`flex h-10 items-center rounded-full px-4 text-sm font-medium transition-colors duration-150 hover:bg-white/[0.08] hover:text-ink ${
-                pathname === n.href ? "bg-white/[0.08] text-ink" : "text-ink-2"
+              className={`flex h-9 items-center rounded-full px-4 text-sm font-medium transition-[background-color,color,box-shadow] duration-150 hover:text-ink ${
+                pathname === n.href ? "bg-raised text-ink shadow-[var(--shadow-soft)]" : "text-muted"
               }`}
             >
               {n.label}
@@ -132,7 +132,7 @@ function WalletButton() {
   if (wrongChain) {
     return (
       <div className="flex items-center gap-2">
-        <Button size="sm" variant="secondary" className="!border-warn/30 !bg-warn-soft !text-warn" disabled={switching} onClick={toMonad}>
+        <Button size="sm" variant="secondary" className="!bg-warn-soft !text-warn" disabled={switching} onClick={toMonad}>
           <TriangleAlert className="size-4" strokeWidth={1.75} />
           {switching ? "Geçiliyor…" : "Monad Testnet'e geç"}
         </Button>
@@ -150,7 +150,7 @@ function WalletButton() {
     <div className="relative" ref={menuRef}>
       <button
         onClick={() => setOpen((o) => !o)}
-        className="flex h-10 items-center gap-2.5 rounded-full border border-line-strong bg-white/[0.06] pl-3.5 pr-3 text-sm backdrop-blur-md transition-colors duration-150 hover:bg-white/[0.1]"
+        className="flex h-10 items-center gap-2.5 rounded-full border border-white bg-raised pl-3.5 pr-3 text-sm shadow-[var(--shadow-soft)] transition-[box-shadow] duration-150 active:shadow-[var(--shadow-press)]"
       >
         <span className="relative flex size-2">
           <span className="absolute inset-0 animate-ping rounded-full bg-good/50" />
@@ -161,7 +161,7 @@ function WalletButton() {
         <ChevronDown className={`size-4 text-faint transition-transform duration-300 ${open ? "rotate-180" : ""}`} strokeWidth={1.75} />
       </button>
       {open && (
-        <div className="absolute right-0 mt-2 w-64 origin-top-right animate-toast-in rounded-2xl border border-line-strong bg-raised/95 p-1.5 shadow-[var(--shadow-lift)] backdrop-blur-xl">
+        <div className="absolute right-0 mt-2 w-64 origin-top-right animate-toast-in rounded-[20px] border border-white bg-raised p-1.5 shadow-[var(--shadow-lift)]">
           <p className="px-3 pb-1 pt-2 text-xs text-faint">{monadTestnet.name}</p>
           <MenuItem
             icon={
@@ -198,7 +198,7 @@ function WalletButton() {
 }
 
 const itemCls =
-  "flex h-11 w-full items-center gap-3 rounded-xl px-3 text-left text-sm text-ink-2 transition-colors duration-150 hover:bg-white/[0.07] hover:text-ink";
+  "flex h-11 w-full items-center gap-3 rounded-xl px-3 text-left text-sm text-ink-2 transition-colors duration-150 hover:bg-accent-soft hover:text-ink";
 
 function MenuItem({ icon, children, onClick }: { icon: React.ReactNode; children: React.ReactNode; onClick: () => void }) {
   return (

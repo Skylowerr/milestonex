@@ -1,7 +1,7 @@
 "use client";
 import Link from "next/link";
 import { use } from "react";
-import { isAddress, type Address } from "viem";
+import { formatUnits, isAddress, type Address } from "viem";
 import { ArrowLeft, ArrowUpRight, Users } from "lucide-react";
 import { addrUrl } from "@/lib/chain";
 import { fmtAmount, MODE_TR, pct, STATE_TR, UNIT } from "@/lib/labels";
@@ -12,6 +12,11 @@ import { RightsPanel } from "@/components/project/RightsPanel";
 import { RiskBox } from "@/components/project/RiskBox";
 import { Reveal } from "@/components/Reveal";
 import { Badge } from "@/components/ui";
+import { CountUp, Meter, Ring } from "@/components/charts";
+import { MonadMarks } from "@/components/MonadMarks";
+import { USD_DECIMALS } from "@/lib/contracts";
+
+const toN = (v?: bigint) => (v === undefined ? undefined : Number(formatUnits(v, USD_DECIMALS)));
 
 export default function ProjectPage({ params }: { params: Promise<{ escrow: string }> }) {
   const raw = use(params).escrow;
@@ -35,7 +40,7 @@ function Project({ escrow }: { escrow: Address }) {
   const progress = pct(p.funded, p.target);
 
   return (
-    <div className="pb-10 pt-10 md:pt-14">
+    <div className="pb-10 pt-10 md:pt-12">
       <Link
         href="/#projeler"
         className="hit group inline-flex items-center gap-1.5 text-sm text-muted transition-colors hover:text-ink"
@@ -52,7 +57,7 @@ function Project({ escrow }: { escrow: Address }) {
             <Users className="size-3.5" strokeWidth={2} /> {p.backers?.toString() ?? "…"} destekçi
           </Badge>
         </div>
-        <h1 className="mt-5 font-poster text-[clamp(48px,7vw,96px)] uppercase leading-[0.92] tracking-[0.005em]">
+        <h1 className="mt-5 font-display text-[clamp(40px,5.6vw,68px)] font-extrabold leading-[1.02] tracking-[-0.045em]">
           {p.name ?? <span className="text-faint">Yükleniyor…</span>}
         </h1>
         <div className="mt-3 flex flex-wrap gap-x-5 gap-y-1 text-[13px] text-muted">
@@ -62,32 +67,31 @@ function Project({ escrow }: { escrow: Address }) {
         </div>
       </header>
 
-      {/* Ledger strip: one row of figures, ruled, no cards */}
-      <Reveal className="mt-12 border-y border-line-strong">
-        <dl className="grid divide-line md:grid-cols-[1.6fr_1fr_1fr] md:divide-x">
-          <div className="py-7 md:pr-10">
-            <dt className="text-[12px] font-semibold uppercase tracking-[0.18em] text-muted">Toplanan</dt>
-            <dd className="mt-3 font-display text-5xl font-semibold tabular-nums tracking-[-0.04em]">
-              {fmtAmount(p.funded)}
-              <span className="text-xl font-normal text-muted"> / {fmtAmount(p.target)} {UNIT}</span>
-            </dd>
+      {/* Summary: funding ring + figures that count up from zero */}
+      <Reveal className="neu relative isolate mt-10 overflow-hidden p-6 md:p-10">
+        <MonadMarks spots={[{ top: "-30%", right: "-6%", size: 220, filled: true }]} />
+        <div className="grid items-center gap-8 md:grid-cols-[auto_1fr] md:gap-12">
+          <Ring value={progress} size={180} sub="fonlandı" />
+          <div>
+            <dl className="grid gap-6 sm:grid-cols-3 sm:gap-8">
+              <Figure label="Toplanan" value={toN(p.funded)} sub={`/ ${fmtAmount(p.target)} ${UNIT}`} />
+              <Figure label="Kurucuya ödenen" value={toN(p.released)} tone="good" sub={UNIT} />
+              <Figure label="Kasada kilitli" value={toN(inEscrow)} sub={UNIT} />
+            </dl>
+            <Meter value={progress} className="mt-8" />
+            <div className="mt-2 flex justify-between text-xs text-muted tabular">
+              <span>%0</span>
+              <span>Hedef {fmtAmount(p.target)} {UNIT}</span>
+            </div>
           </div>
-          <Figure label="Kurucuya ödenen" value={fmtAmount(p.released)} tone="good" />
-          <Figure label="Kasada kilitli" value={fmtAmount(inEscrow)} />
-        </dl>
-        <div className="relative h-1 bg-white/[0.06]">
-          <div
-            className="absolute inset-y-0 left-0 bg-accent transition-[width] duration-1000 ease-[var(--ease-soft)]"
-            style={{ width: `${progress}%` }}
-          />
         </div>
       </Reveal>
 
-      <div className="mt-10 grid items-start gap-5 md:mt-14 md:gap-8 lg:grid-cols-[1.6fr_1fr]">
+      <div className="mt-8 grid items-start gap-6 lg:grid-cols-[1.6fr_1fr]">
         <Reveal>
           <Milestones data={data} />
         </Reveal>
-        <div className="space-y-4 md:space-y-5 lg:sticky lg:top-20">
+        <div className="space-y-6 lg:sticky lg:top-24">
           <Reveal delay={80}>
             <ActionPanel data={data} />
           </Reveal>
@@ -103,13 +107,16 @@ function Project({ escrow }: { escrow: Address }) {
   );
 }
 
-function Figure({ label, value, tone }: { label: string; value: string; tone?: "good" }) {
+function Figure({ label, value, sub, tone }: { label: string; value?: number; sub: string; tone?: "good" }) {
   return (
-    <div className="border-t border-line py-7 md:border-t-0 md:px-10">
-      <dt className="text-[12px] font-semibold uppercase tracking-[0.18em] text-muted">{label}</dt>
-      <dd className="mt-3 font-display text-4xl font-semibold tabular-nums tracking-[-0.04em]">
-        <span className={tone === "good" ? "text-good" : ""}>{value}</span> <span className="text-base font-normal text-muted">{UNIT}</span>
+    <div>
+      <dt className="text-[13px] font-medium text-muted">{label}</dt>
+      <dd className="mt-2 font-display text-[32px] font-bold leading-none tracking-[-0.04em]">
+        <span className={tone === "good" ? "text-good" : ""}>
+          {value === undefined ? "…" : <CountUp value={value} decimals={value % 1 ? 2 : 0} />}
+        </span>
       </dd>
+      <p className="mt-2 text-[13px] text-muted">{sub}</p>
     </div>
   );
 }

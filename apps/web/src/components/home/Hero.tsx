@@ -1,51 +1,66 @@
 import { ArrowDown, ArrowRight } from "lucide-react";
-import { Scene } from "./Scene";
-import { Ticker } from "./Ticker";
+import { MonadMarks } from "../MonadMarks";
+import { VaultCard } from "./VaultCard";
 
 export function Hero() {
   return (
-    <section className="relative left-1/2 isolate -mt-16 w-screen -translate-x-1/2 overflow-hidden">
-      <Scene />
-      <div className="relative mx-auto flex min-h-[min(calc(100svh-60px),860px)] max-w-6xl flex-col justify-end px-5 pb-16 pt-32">
-        <p className="flex animate-fade-up items-center gap-3 text-[12px] font-semibold uppercase tracking-[0.2em] text-ink/70">
-          <span className="h-px w-10 bg-ink/50" />
-          Monad testnet · Kademe onaylı fonlama
-        </p>
-        <h1
-          lang="en"
-          className="mt-6 animate-fade-up font-poster text-[clamp(84px,17.5vw,252px)] uppercase leading-[0.8] tracking-[-0.005em] text-ink [text-shadow:0_2px_0_rgb(0_0_0/0.15)]"
-          style={{ animationDelay: "80ms" }}
-        >
-          Milestone<span className="text-accent">X</span>
-        </h1>
-        <div className="mt-10 grid animate-fade-up gap-8 border-t border-white/20 pt-8 md:grid-cols-[1.1fr_1fr] md:gap-16" style={{ animationDelay: "200ms" }}>
-          <p className="font-script text-[clamp(34px,4vw,52px)] leading-[1.05] text-ink">Sözlere değil, ilerlemeye fonla.</p>
-          <div>
-            <p className="text-[17px] leading-[1.7] text-ink/80">
-              Para, proje başına ayrı bir kasada kilitli durur. Her kademe onaylandığında ödeme ve proje hakları aynı
-              işlemde serbest kalır. Proje durursa harcanmamış kısım destekçiye döner.
-            </p>
-            <div className="mt-7 flex flex-wrap items-center gap-x-6 gap-y-3">
-              <a
-                href="#projeler"
-                className="group inline-flex h-12 items-center gap-2 rounded-full bg-ink px-6 text-[15px] font-semibold text-[#14071f] transition-[transform,background-color] duration-150 ease-[var(--ease-snap)] hover:bg-white active:scale-[0.97]"
-              >
-                Projeleri keşfet
-                <ArrowRight className="size-[18px] transition-transform duration-200 ease-[var(--ease-spring)] group-hover:translate-x-1" strokeWidth={2.25} />
-              </a>
-              <a
-                href="#hizmetler"
-                className="hit group inline-flex items-center gap-1.5 text-[15px] font-semibold text-ink underline decoration-white/30 underline-offset-[6px] transition-colors hover:decoration-white"
-              >
-                Nasıl koruyoruz
-                <ArrowDown className="size-4 transition-transform duration-200 ease-[var(--ease-spring)] group-hover:translate-y-0.5" strokeWidth={2.25} />
-              </a>
-            </div>
+    <section className="relative isolate flex min-h-[min(calc(100svh-72px),820px)] items-center pb-16 pt-12 md:pb-20">
+      <MonadMarks
+        spots={[
+          { top: "70%", left: "-7%", size: 160, rotate: 8 },
+          { top: "62%", left: "38%", size: 72, filled: true, delay: 3 },
+          { top: "-2%", right: "-4%", size: 260, filled: true, delay: 1.5, rotate: -6 },
+          { top: "78%", right: "6%", size: 110, delay: 5 },
+        ]}
+      />
+      <div className="grid w-full items-center gap-16 lg:grid-cols-[1.1fr_1fr] lg:gap-20">
+        <div>
+          <p className="inline-flex animate-fade-up items-center gap-2 rounded-full bg-raised px-3.5 py-1.5 text-[13px] font-semibold text-ink-2 shadow-[var(--shadow-soft)]">
+            <span className="relative flex size-2">
+              <span className="absolute inset-0 animate-ping rounded-full bg-accent/40" />
+              <span className="relative size-2 rounded-full bg-accent" />
+            </span>
+            Monad testnet üzerinde canlı
+          </p>
+          <h1
+            lang="en"
+            className="mt-8 animate-fade-up font-display text-[clamp(56px,8.4vw,104px)] font-extrabold leading-[0.95] tracking-[-0.055em] text-ink"
+            style={{ animationDelay: "80ms" }}
+          >
+            Milestone<span className="text-grad">X</span>
+          </h1>
+          <p
+            className="mt-6 animate-fade-up font-display text-[clamp(22px,2.4vw,30px)] font-semibold leading-[1.25] tracking-[-0.025em] text-ink-2"
+            style={{ animationDelay: "160ms" }}
+          >
+            Sözlere değil, <span className="text-grad">ilerlemeye</span> fonla.
+          </p>
+          <p className="mt-6 max-w-xl animate-fade-up text-[17px] leading-[1.7] text-muted" style={{ animationDelay: "220ms" }}>
+            Para, proje başına ayrı bir kasada kilitli durur. Her aşama onaylandığında ödeme ve proje hakları aynı
+            işlemde serbest kalır. Proje durursa harcanmamış kısım destekçiye döner.
+          </p>
+          <div className="mt-10 flex animate-fade-up flex-wrap items-center gap-x-8 gap-y-4" style={{ animationDelay: "300ms" }}>
+            <a
+              href="#projeler"
+              className="group inline-flex h-14 items-center gap-2.5 rounded-full bg-[linear-gradient(135deg,var(--color-indigo),var(--color-accent)_70%)] pl-7 pr-2 text-[15px] font-semibold text-white shadow-[var(--shadow-btn)] transition-[transform,filter] duration-150 ease-[var(--ease-snap)] hover:brightness-[1.06] active:scale-[0.97]"
+            >
+              Projeleri keşfet
+              <span className="grid size-10 place-items-center rounded-full bg-white/20 transition-transform duration-200 ease-[var(--ease-spring)] group-hover:translate-x-0.5">
+                <ArrowRight className="size-[18px]" strokeWidth={2.25} />
+              </span>
+            </a>
+            <a
+              href="#nasil"
+              className="hit group inline-flex items-center gap-1.5 text-[15px] font-semibold text-ink-2 transition-colors hover:text-accent-strong"
+            >
+              Nasıl çalışır
+              <ArrowDown className="size-4 transition-transform duration-200 ease-[var(--ease-spring)] group-hover:translate-y-0.5" strokeWidth={2.25} />
+            </a>
           </div>
         </div>
-      </div>
-      <div className="relative animate-fade-up" style={{ animationDelay: "360ms" }}>
-        <Ticker />
+        <div className="animate-fade-up" style={{ animationDelay: "260ms" }}>
+          <VaultCard />
+        </div>
       </div>
     </section>
   );
