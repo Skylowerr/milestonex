@@ -6,14 +6,12 @@ protocol). Record answers here: status `DECIDED`, date/time, who decided, one-li
 
 | ID | Question | Options | Current draft | Status |
 |---|---|---|---|---|
-| D1 | Product name & tagline | MilestoneX / Kademe / other | MilestoneX, "Fund progress, not promises" | OPEN |
 | D4 | Rights split | investor pool vs founder pool (e.g. 20/80, 30/70) | 2,000 / 8,000 units (20/80) | OPEN |
 | D5 | Review window & deadlines for the live demo | 60 s / 90 s / 120 s; deadline spacing | 60 s, submit deadlines +3/+5/+7 h | OPEN |
 | D8 | Create-project UI in MVP? | pre-deployed campaigns only (MVP) / build form | pre-deployed (Deploy.s.sol); form issue closed as MVP-out | OPEN |
 | D9 | Oversubscription behavior | accept only remaining (current) / revert if exceeds | accept remaining | OPEN |
 | D10 | Evidence format for milestones | free URL + keccak hash / GitHub commit URL required / IPFS | URL + keccak256(URL) | OPEN |
 | D11 | Dispute / arbiter in MVP? | none (P2) / simple arbiter address | none | OPEN |
-| D12 | Visual direction / brand colors | team picks | Tailwind default + violet | OPEN |
 | D13 | Video narration language & legal framing line | TR / EN / TR + EN subtitles; "testnet project-right units, not equity" wording | EN narration | OPEN |
 | D14 | Parallel-pools / gas measurement in the video? | short segment with real numbers / one slide / skip | none | OPEN |
 | D15 | Video production | screen recording + voice-over / recording + subtitles only; tool (OBS, ScreenStudio, CapCut…); who narrates | none | OPEN |
@@ -23,12 +21,18 @@ protocol). Record answers here: status `DECIDED`, date/time, who decided, one-li
 - D6, D7 (audience QR onboarding & gas drip) — QR / live audience plan dropped; presentation is a 3-min video.
 
 ## Decided
-- D25 · The team shares 200 native Monad testnet MON across all wallets, including gas. Keep investments and transaction amounts small, minimize paid transactions and reserve funds for the final demo. See [AGENTS.md](../AGENTS.md#monad-rules--non-negotiable) for operating guidance. · GoktugFerdi · 2026-12-19 · Limited testnet funds must cover development through recording.
+- D1 · Name **MilestoneX**; web hero tagline in Turkish "Sözlere değil, ilerlemeye fonla." (EN pitch line stays "Fund progress, not promises") · Emirhan · 2026-12-19 · Web owner asked for the name first, then its description, on the landing page.
+- D12 · Light mode, Mercury-inspired: warm off-white canvas, white bento cards, deep ink text, single indigo accent (#5266EB), Inter Tight (display) + Inter (text), lucide line icons (SF Symbols feel), soft fade/lift transitions · Emirhan · 2026-12-19 · Web owner's preference; bento-grid layout.
+- D28 · Web UI language: **Turkish** · Emirhan · 2026-12-19 · Web owner's request. (Video narration language is still D13.)
+- D25 · Milestone minimum budget: individually approved funds remain locked until threshold is met; if not met by deadline, investors may reclaim funds · Osman · 2026-12-19 · Supersedes immediate-release portion of D20. Exact threshold and deadline handling require specification.
+- D26 · Milestone evidence includes a GitHub commit or demo link, visible before investor approval; integrate an AI review mechanism · Osman · 2026-12-19 · AI authority, evidence, integration and failure policy remain OPEN.
+- D27 · Each investment starts with investor offer and founder acceptance of agreed funding and project-right terms; as milestones are completed and investor-approved payments are released, corresponding rights vest automatically · Osman · 2026-12-19 · Negotiation and precision mechanics require specification; testnet units are not legal equity.
+- D29 · The team shares 200 native Monad testnet MON across all wallets, including gas. Keep investments and transaction amounts small, minimize paid transactions and reserve funds for the final demo. See [AGENTS.md](../AGENTS.md#monad-rules--non-negotiable) for operating guidance. · GoktugFerdi · 2026-12-19 · Limited testnet funds must cover development through recording.
 - D22 · Founder specifies a minimum budget for each milestone, visible to backers before funding · Osman · 2026-12-19 · Funding threshold behavior and interaction with immediate individual release need design before implementation.
 - D23 · Investor history: use clearly labeled mock investors and simulated project/milestone history in the hackathon demo; real on-chain history is post-MVP · Osman · 2026-12-19 · Illustrate future portfolio without presenting fixtures as real data.
 - D24 · Investors can choose a reason when rejecting a milestone (e.g. incomplete delivery or changed goals) · Osman · 2026-12-19 · Give founders actionable feedback; storage and privacy design pending.
 - D19 · No investor response: their funds remain locked during the review; after the deadline the investor may reclaim their own unreleased funds · Osman · 2026-12-19 · Prevent silent approval.
-- D20 · An investor's approval releases that investor's milestone portion immediately, without waiting for others · Osman · 2026-12-19 · Individual control. Rights accounting and milestone progression require implementation and tests.
+- D20 · An investor's approval authorizes only that investor's milestone portion; release awaits the minimum milestone budget threshold (superseded by D25) · Osman · 2026-12-19 · Individual control. Rights accounting and milestone progression require implementation and tests.
 - D21 · If investors withdraw, the founder may stop the project; remaining unreleased funds become refundable to the respective investors · Osman · 2026-12-19 · Avoid forcing the founder to continue with insufficient funding.
 - D18 · A project may continue with remaining investors after an investor rejects and withdraws their unreleased funds · Osman · 2026-12-19 (Europe/Istanbul; exact time not recorded) · Investor withdrawal does not cancel everyone else's participation. Implementation pending; funding shortfall and milestone settlement mechanics remain OPEN.
 - D17 · An investor who rejects a milestone can reclaim their own remaining unreleased funds; earlier payments remain released · Osman · 2026-12-19 (Europe/Istanbul; exact time not recorded) · Investor controls their own funds. Implementation pending. Precise settlement mechanics remain OPEN.
