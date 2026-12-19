@@ -39,10 +39,11 @@ const SERVICES = [
 
 export function Services() {
   return (
-    <section id="hizmetler" className="scroll-mt-24 py-16 md:py-20">
+    <section id="hizmetler" className="pb-8 pt-10 md:pt-16">
       <div className="grid gap-16 lg:grid-cols-[1fr_1.05fr] lg:gap-20">
         <div className="lg:sticky lg:top-28 lg:self-start">
           <SectionHead
+          level={1}
             eyebrow="Neden MilestoneX"
             lines={["Güven kodda,", <span key="2" className="text-grad">söze gerek yok.</span>]}
             lede="Küçük ekipler ile onları destekleyenler arasındaki anlaşmayı akıllı kontratlara taşıyoruz."

@@ -25,8 +25,9 @@ export function ProjectList() {
   }, [hasMore, visible]);
 
   return (
-    <section id="projeler" className="scroll-mt-24 py-16 md:py-20">
+    <section id="projeler" className="pb-8 pt-10 md:pt-16">
       <SectionHead
+          level={1}
         eyebrow="Projeler"
         lines={["Zincirdeki", <span key="2" className="text-grad">kampanyalar.</span>]}
         lede="Liste doğrudan zincirden okunur: durum, aşama, toplanan tutar. Bir projeye tıkla, kasasını aç."

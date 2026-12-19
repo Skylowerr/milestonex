@@ -14,8 +14,9 @@ const STEPS = [
 export function HowItWorks() {
   const [ref, inView] = useInView<HTMLDivElement>("0px 0px -20% 0px");
   return (
-    <section id="nasil" className="scroll-mt-24 py-16 md:py-20">
+    <section id="nasil" className="pb-8 pt-10 md:pt-16">
       <SectionHead
+          level={1}
         center
         eyebrow="Nasıl çalışır"
         lines={["Dört adım,", <span key="2" className="text-grad">hepsi zincirde.</span>]}
