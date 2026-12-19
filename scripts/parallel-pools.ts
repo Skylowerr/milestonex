@@ -157,8 +157,10 @@ async function main() {
   const founderAccount =
     founderKeyRaw && !/^0x0+$/.test(founderKeyRaw) ? privateKeyToAccount(founderKeyRaw as Hex) : undefined;
 
+  // Use the RPC's real chain id (10143 on Monad testnet; anvil only with ALLOW_LOCAL=1, checked below).
+  const detectedChainId = await createPublicClient({ transport: http(rpcUrl) }).getChainId();
   const monadTestnet: Chain = {
-    id: MONAD_TESTNET_CHAIN_ID,
+    id: detectedChainId,
     name: "Monad Testnet",
     nativeCurrency: { name: "MON", symbol: "MON", decimals: 18 },
     rpcUrls: { default: { http: [rpcUrl] } },
