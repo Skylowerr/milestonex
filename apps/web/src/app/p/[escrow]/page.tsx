@@ -1,184 +1,129 @@
 "use client";
-import { use, useState } from "react";
-import { formatUnits, keccak256, parseUnits, toHex, type Abi, type Address } from "viem";
-import { useAccount, useReadContract, useReadContracts } from "wagmi";
-import { ADDR, MilestoneEscrowAbi, MockUSDAbi, ProjectRightsAbi, MODE, MSTATUS, STATE, USD_DECIMALS } from "@/lib/contracts";
-import { addrUrl, txUrl } from "@/lib/chain";
-import { useTx } from "@/lib/tx";
-
-const fmt = (v?: bigint) => (v === undefined ? "…" : formatUnits(v, USD_DECIMALS));
+import Link from "next/link";
+import { use } from "react";
+import { isAddress, type Address } from "viem";
+import { ArrowLeft, ArrowUpRight, Users } from "lucide-react";
+import { addrUrl } from "@/lib/chain";
+import { fmtAmount, MODE_TR, pct, STATE_TR, UNIT } from "@/lib/labels";
+import { useProject } from "@/components/project/useProject";
+import { Milestones } from "@/components/project/Milestones";
+import { ActionPanel } from "@/components/project/ActionPanel";
+import { RightsPanel } from "@/components/project/RightsPanel";
+import { RiskBox } from "@/components/project/RiskBox";
+import { Reveal } from "@/components/Reveal";
+import { Badge } from "@/components/ui";
 
 export default function ProjectPage({ params }: { params: Promise<{ escrow: string }> }) {
-  const escrow = use(params).escrow as Address;
-  const { address } = useAccount();
-  const tx = useTx();
-  const [amount, setAmount] = useState("10");
-  const [proof, setProof] = useState("https://github.com/osmnmlh/milestoneX/commit/…");
+  const raw = use(params).escrow;
+  if (!isAddress(raw)) {
+    return <p className="py-24 text-center text-muted">Geçersiz proje adresi.</p>;
+  }
+  return <Project escrow={raw} />;
+}
 
-  const e = { address: escrow, abi: MilestoneEscrowAbi } as const;
-  const live = { refetchInterval: 1500 };
-  const { data: s, refetch } = useReadContracts({
-    contracts: [
-      { ...e, functionName: "name" },
-      { ...e, functionName: "state" },
-      { ...e, functionName: "mode" },
-      { ...e, functionName: "founder" },
-      { ...e, functionName: "target" },
-      { ...e, functionName: "totalFunded" },
-      { ...e, functionName: "totalReleased" },
-      { ...e, functionName: "currentMilestone" },
-      { ...e, functionName: "rights" },
-      { ...e, functionName: "backerCount" },
-    ],
-    query: live,
-  });
-  const [name, state, mode, founder, target, funded, released, current, rights, backers] = (s ?? []).map(
-    (x) => x.result,
-  ) as [string, number, number, Address, bigint, bigint, bigint, bigint, Address, bigint];
+function Project({ escrow }: { escrow: Address }) {
+  const data = useProject(escrow);
+  const { p } = data;
 
-  const { data: milestones, refetch: refetchM } = useReadContract({ ...e, functionName: "getMilestones", query: live });
-
-  const me = address ?? "0x0000000000000000000000000000000000000000";
-  const { data: u, refetch: refetchU } = useReadContracts({
-    contracts: [
-      { ...e, functionName: "contributionOf", args: [me] },
-      { ...e, functionName: "refundableOf", args: [me] },
-      { ...e, functionName: "hasVoted", args: [current ?? 0n, me] },
-      { address: rights, abi: ProjectRightsAbi, functionName: "balanceOf", args: [me] },
-      { address: ADDR.usd, abi: MockUSDAbi, functionName: "balanceOf", args: [me] },
-      { address: ADDR.usd, abi: MockUSDAbi, functionName: "allowance", args: [me, escrow] },
-    ],
-    query: { ...live, enabled: !!address && !!rights },
-  });
-  const [contrib, refundable, voted, myRights, usdBal, allowance] = (u ?? []).map((x) => x.result) as [
-    bigint, bigint, boolean, bigint, bigint, bigint,
-  ];
-
-  const isFounder = !!address && founder?.toLowerCase() === address.toLowerCase();
-  const stateName = STATE[state ?? 0];
-
-  async function run(address_: Address, abi: Abi, functionName: string, args?: readonly unknown[]) {
-    if (!address) return;
-    await tx.send({ address: address_, abi, functionName, args, account: address });
-    await Promise.all([refetch(), refetchM(), refetchU()]);
+  if (data.notFound) {
+    return <p className="py-24 text-center text-muted">Bu adreste bir MilestoneX projesi bulunamadı (Monad Testnet).</p>;
   }
 
-  async function fund() {
-    const amt = parseUnits(amount, USD_DECIMALS);
-    // Two txs from one wallet: run() awaits the receipt in between (Monad reserve-balance rule).
-    // Upgrade path: fundWithPermit (one tx) via signTypedData.
-    if ((allowance ?? 0n) < amt) await run(ADDR.usd!, MockUSDAbi as Abi, "approve", [escrow, amt]);
-    await run(escrow, MilestoneEscrowAbi as Abi, "fund", [amt]);
-  }
+  const st = p.state !== undefined ? STATE_TR[p.state] : undefined;
+  const inEscrow =
+    p.funded !== undefined && p.released !== undefined ? p.funded - p.released - (p.refunded ?? 0n) : undefined;
+  const progress = pct(p.funded, p.target);
 
   return (
-    <div className="space-y-8">
-      <section>
-        <h1 className="text-3xl font-bold">{name ?? "…"}</h1>
-        <p className="text-sm text-zinc-500">
-          {stateName} · {MODE[mode ?? 0]} mod · {backers?.toString() ?? "…"} destekçi ·{" "}
-          <a className="underline" href={addrUrl(escrow)} target="_blank">escrow</a>
-        </p>
-        <div className="mt-4 grid grid-cols-3 gap-3 text-center">
-          <Stat label="Toplanan" value={`${fmt(funded)} / ${fmt(target)}`} />
-          <Stat label="Kurucuya giden" value={fmt(released)} />
-          <Stat label="Escrow'da" value={funded !== undefined && released !== undefined ? fmt(funded - released) : "…"} />
+    <div className="pb-10 pt-8">
+      <Link
+        href="/#projeler"
+        className="group inline-flex items-center gap-1.5 text-sm text-muted transition-colors hover:text-ink"
+      >
+        <ArrowLeft className="size-4 transition-transform duration-300 group-hover:-translate-x-0.5" strokeWidth={1.75} />
+        Projeler
+      </Link>
+
+      <header className="mt-6 animate-fade-up">
+        <div className="flex flex-wrap items-center gap-2">
+          {st && <Badge tone={st.tone}>{st.label}</Badge>}
+          {p.mode !== undefined && <Badge>{MODE_TR[p.mode]} modu</Badge>}
+          <Badge>
+            <Users className="size-3.5" strokeWidth={2} /> {p.backers?.toString() ?? "…"} destekçi
+          </Badge>
         </div>
-      </section>
+        <h1 className="mt-4 font-display text-[clamp(36px,5vw,60px)] font-medium leading-[1.02] tracking-[-0.045em]">
+          {p.name ?? <span className="text-faint">Yükleniyor…</span>}
+        </h1>
+        <div className="mt-3 flex flex-wrap gap-x-5 gap-y-1 text-[13px] text-muted">
+          <ExtLink href={addrUrl(escrow)}>Escrow kontratı</ExtLink>
+          {p.rights && <ExtLink href={addrUrl(p.rights)}>Hak kontratı</ExtLink>}
+          {p.founder && <ExtLink href={addrUrl(p.founder)}>Kurucu {p.founder.slice(0, 6)}…{p.founder.slice(-4)}</ExtLink>}
+        </div>
+      </header>
 
-      <section>
-        <h2 className="mb-2 text-xl font-semibold">Milestone&apos;lar</h2>
-        <ol className="space-y-2">
-          {(milestones ?? []).map((m, i) => {
-            const yesPct = funded ? Number((m.yesWeight * 100n) / funded) : 0;
-            const noPct = funded ? Number((m.noWeight * 100n) / funded) : 0;
-            return (
-              <li key={i} className={`rounded-lg border p-3 ${BigInt(i) === current ? "border-violet-600" : ""}`}>
-                <div className="flex justify-between">
-                  <b>#{i + 1} · {fmt(m.amount)} mUSD</b>
-                  <span className="text-sm">{MSTATUS[m.status]}</span>
-                </div>
-                {m.status >= 1 && (
-                  <div className="mt-2 text-sm">
-                    <a className="underline" href={m.evidenceURI} target="_blank">kanıt</a>{" "}
-                    <code className="text-xs text-zinc-500">{m.evidenceHash.slice(0, 10)}…</code>
-                    <div className="mt-1 flex h-2 overflow-hidden rounded bg-zinc-100">
-                      <div className="bg-emerald-500" style={{ width: `${yesPct}%` }} />
-                      <div className="bg-rose-500" style={{ width: `${noPct}%` }} />
-                    </div>
-                    <div className="text-xs text-zinc-500">evet %{yesPct} · hayır %{noPct} (toplam fon ağırlığına göre, eşik &gt;%50)</div>
-                  </div>
-                )}
-              </li>
-            );
-          })}
-        </ol>
-      </section>
-
-      <section className="rounded-xl border p-4">
-        <h2 className="mb-3 text-xl font-semibold">İşlemler</h2>
-        {!address ? (
-          <p>Cüzdan bağlayın.</p>
-        ) : (
-          <div className="space-y-3">
-            <p className="text-sm">
-              mUSD: {fmt(usdBal)} · katkın: {fmt(contrib)} · hakların: {myRights !== undefined ? formatUnits(myRights, 18) : "…"} MXR
-              {refundable ? ` · iade edilebilir: ${fmt(refundable)}` : ""}
+      {/* Stats bento */}
+      <div className="mt-8 grid gap-4 md:grid-cols-4">
+        <Reveal className="md:col-span-2">
+          <div className="bento h-full p-6">
+            <p className="text-[13px] text-muted">Toplanan</p>
+            <p className="mt-2 font-display text-4xl font-medium tabular-nums tracking-[-0.04em]">
+              {fmtAmount(p.funded)}
+              <span className="text-xl text-muted"> / {fmtAmount(p.target)} {UNIT}</span>
             </p>
-            <div className="flex flex-wrap gap-2">
-              <Btn onClick={() => run(ADDR.usd!, MockUSDAbi as Abi, "faucet")}>Test mUSD al</Btn>
-              {stateName === "Funding" && !isFounder && (
-                <>
-                  <input className="w-24 rounded border px-2" value={amount} onChange={(x) => setAmount(x.target.value)} />
-                  <Btn onClick={fund}>Fonla</Btn>
-                </>
-              )}
-              {stateName === "Active" && isFounder && (
-                <>
-                  <input className="min-w-64 flex-1 rounded border px-2" value={proof} onChange={(x) => setProof(x.target.value)} />
-                  <Btn onClick={() => run(escrow, MilestoneEscrowAbi as Abi, "submitMilestone", [keccak256(toHex(proof)), proof])}>
-                    Milestone gönder
-                  </Btn>
-                </>
-              )}
-              {stateName === "Review" && !!contrib && !voted && (
-                <>
-                  <Btn onClick={() => run(escrow, MilestoneEscrowAbi as Abi, "vote", [true])}>Onayla</Btn>
-                  <Btn onClick={() => run(escrow, MilestoneEscrowAbi as Abi, "vote", [false])}>Reddet</Btn>
-                </>
-              )}
-              {stateName === "Review" && <Btn onClick={() => run(escrow, MilestoneEscrowAbi as Abi, "finalizeMilestone")}>Sonuçlandır</Btn>}
-              {(stateName === "Funding" || stateName === "Active") && (
-                <Btn onClick={() => run(escrow, MilestoneEscrowAbi as Abi, "cancelExpired")}>Süresi dolanı iptal et</Btn>
-              )}
-              {stateName === "Cancelled" && !!refundable && (
-                <Btn onClick={() => run(escrow, MilestoneEscrowAbi as Abi, "claimRefund")}>İademi al</Btn>
-              )}
+            <div className="mt-5 h-2 overflow-hidden rounded-full bg-sunken">
+              <div
+                className="h-full rounded-full bg-accent transition-[width] duration-1000 ease-[var(--ease-soft)]"
+                style={{ width: `${progress}%` }}
+              />
             </div>
-            {tx.pending && <p className="text-sm">İşlem bekleniyor…</p>}
-            {tx.hash && (
-              <p className="text-sm">
-                <a className="underline" href={txUrl(tx.hash)} target="_blank">{tx.hash.slice(0, 12)}…</a>
-                {tx.ms !== undefined && ` · gönderimden makbuza ${tx.ms} ms (yerel ölçüm)`}
-              </p>
-            )}
-            {tx.error && <p className="text-sm text-red-600">{tx.error}</p>}
+            <p className="mt-2 text-xs tabular-nums text-muted">%{progress.toFixed(0)} fonlandı</p>
           </div>
-        )}
-      </section>
+        </Reveal>
+        <Reveal delay={80}>
+          <Stat label="Kurucuya ödenen" value={fmtAmount(p.released)} tone="good" />
+        </Reveal>
+        <Reveal delay={160}>
+          <Stat label="Escrow'da kilitli" value={fmtAmount(inEscrow)} />
+        </Reveal>
+      </div>
+
+      <div className="mt-4 grid items-start gap-4 lg:grid-cols-3">
+        <Reveal className="lg:col-span-2">
+          <Milestones data={data} />
+        </Reveal>
+        <div className="space-y-4 lg:sticky lg:top-20">
+          <Reveal delay={80}>
+            <ActionPanel data={data} />
+          </Reveal>
+          <Reveal delay={140}>
+            <RightsPanel data={data} />
+          </Reveal>
+          <Reveal delay={200}>
+            <RiskBox mode={p.mode} />
+          </Reveal>
+        </div>
+      </div>
     </div>
   );
 }
 
-function Stat({ label, value }: { label: string; value: string }) {
+function Stat({ label, value, tone }: { label: string; value: string; tone?: "good" }) {
   return (
-    <div className="rounded-lg bg-zinc-50 p-3">
-      <div className="text-xs text-zinc-500">{label}</div>
-      <div className="text-lg font-semibold">{value}</div>
+    <div className="bento flex h-full flex-col justify-between p-6">
+      <p className="text-[13px] text-muted">{label}</p>
+      <p className={`mt-6 font-display text-3xl font-medium tabular-nums tracking-[-0.04em] ${tone === "good" ? "text-good" : ""}`}>
+        {value} <span className="text-base text-muted">{UNIT}</span>
+      </p>
     </div>
   );
 }
 
-function Btn(props: React.ButtonHTMLAttributes<HTMLButtonElement>) {
-  return <button {...props} className="rounded bg-violet-600 px-3 py-2 text-sm text-white disabled:opacity-50" />;
+function ExtLink({ href, children }: { href: string; children: React.ReactNode }) {
+  return (
+    <a href={href} target="_blank" rel="noreferrer" className="group inline-flex items-center gap-1 transition-colors hover:text-accent">
+      {children}
+      <ArrowUpRight className="size-3.5 transition-transform duration-300 group-hover:-translate-y-px group-hover:translate-x-px" strokeWidth={2} />
+    </a>
+  );
 }
