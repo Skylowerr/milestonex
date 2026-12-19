@@ -1,5 +1,8 @@
 # Contract specification
 
+> **2026-12-19 karar güncellemesi:** Hedef finansman varlığı native testnet MON. Her yatırımcı kendi payına onay verir; minimum aşama bütçesi dolana kadar fon kilitli kalır ve süre sonunda eşik sağlanmazsa yatırımcı iade alabilir. Ödeme gerçekleştiğinde önceden karşılıklı kabul edilen anlaşmaya göre yatırımcı hakları otomatik güncellenir. Aşama kanıtı ve AI incelemesi planlanır; AI yetkisi henüz kararlaştırılmadı. Aşağıdaki MockUSD, çoğunluk oylaması ve eski dağıtım akışları mevcut eski uygulamayı anlatır; yeni kararlarla uyumlu değildir. Kod, test, ABI ve demo henüz uyarlanmadı.
+
+
 **Status:** draft v0 implemented in `contracts/src`, 22 Foundry tests (incl. 512-run fuzz) green.
 Not audited. Open choices are in `docs/DECISIONS.md` (D2, D3, D4, D9, D10, D11) — changing them
 is issue #C1/#C2.
