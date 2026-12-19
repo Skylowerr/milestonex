@@ -2,19 +2,21 @@ import type { Metadata } from "next";
 import "./globals.css";
 import { Providers } from "./providers";
 import { ConnectBar } from "@/components/ConnectBar";
+import { Footer } from "@/components/Footer";
 
 export const metadata: Metadata = {
-  title: "MilestoneX — fund progress, not promises",
-  description: "Milestone-gated funding with on-chain project rights on Monad testnet.",
+  title: "MilestoneX — Sözlere değil, ilerlemeye fonla",
+  description: "Kademe onaylı fonlama ve zincir üstü proje hakları. Monad testnet.",
 };
 
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
   return (
     <html lang="tr">
-      <body className="antialiased bg-white text-zinc-900">
+      <body className="min-h-dvh">
         <Providers>
           <ConnectBar />
-          <main className="mx-auto max-w-5xl px-4 py-8">{children}</main>
+          <main className="mx-auto max-w-6xl px-5">{children}</main>
+          <Footer />
         </Providers>
       </body>
     </html>
