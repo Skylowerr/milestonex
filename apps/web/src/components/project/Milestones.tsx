@@ -1,14 +1,14 @@
 "use client";
 import { useState } from "react";
 import { Check, ChevronDown, Clock, ExternalLink, Fingerprint, Lock, X } from "lucide-react";
-import { fmtAmount, MSTATUS_TR, UNIT } from "@/lib/labels";
+import { fmtAmount, MSTATUS_TR, pct, UNIT } from "@/lib/labels";
 import { fmtCountdown, fmtDate, useNow } from "@/lib/useNow";
 import { Badge } from "../ui";
-import { VoteBar } from "./VoteBar";
+import { Meter } from "../charts";
 import type { ProjectData } from "./useProject";
 
 export function Milestones({ data }: { data: ProjectData }) {
-  const { milestones, p, optimisticVote } = data;
+  const { milestones, p } = data;
   const now = useNow();
   // Expand the same element: a milestone row grows in place to show its details.
   const [open, setOpen] = useState<Record<number, boolean>>({});
@@ -27,7 +27,6 @@ export function Milestones({ data }: { data: ProjectData }) {
           const last = i === (milestones?.length ?? 0) - 1;
           const inReview = m.status === 1;
           const left = Number(m.reviewEnd) - now;
-          const opt = optimisticVote?.index === i ? optimisticVote : null;
           const expanded = isOpen(i, isCurrent);
           return (
             <li key={i} className="relative flex gap-4 pb-4 last:pb-0">
@@ -58,7 +57,7 @@ export function Milestones({ data }: { data: ProjectData }) {
                       </span>
                     </span>
                     {inReview && left > 0 && (
-                      <span className="mt-0.5 block text-[13px] text-warn">Oylama {fmtCountdown(left)} sonra kapanıyor</span>
+                      <span className="mt-0.5 block text-[13px] text-warn">İnceleme {fmtCountdown(left)} sonra kapanıyor</span>
                     )}
                   </span>
                   <Badge tone={st.tone}>{st.label}</Badge>
@@ -99,16 +98,21 @@ export function Milestones({ data }: { data: ProjectData }) {
                         </div>
                       )}
                       {m.status >= 1 && (
-                        <VoteBar
-                          yes={m.yesWeight}
-                          no={m.noWeight}
-                          total={p.funded}
-                          pendingYes={opt?.support ? opt.weight : 0n}
-                          pendingNo={opt && !opt.support ? opt.weight : 0n}
-                        />
+                        <div>
+                          <div className="flex justify-between text-[13px] text-muted">
+                            <span>
+                              Onaylanan <b className="tabular-nums text-ink">{fmtAmount(m.approved)} {UNIT}</b>
+                            </span>
+                            <span className="tabular-nums">Eşik {fmtAmount(m.minimum)} {UNIT}</span>
+                          </div>
+                          <Meter value={pct(m.approved, m.minimum)} height={8} className="mt-2" />
+                          <p className="mt-2 text-xs text-faint">
+                            Her yatırımcı yalnızca kendi payını onaylar. Eşik aşılınca onaylanan paylar kurucuya ödenebilir.
+                          </p>
+                        </div>
                       )}
                       {m.status === 0 && !isCurrent && (
-                        <p className="text-[13px] text-muted">Önceki aşamalar bitince açılır. Para bu süre boyunca kasada kilitli.</p>
+                        <p className="text-[13px] text-muted">Önceki aşamalar bitince açılır. Hedef {fmtAmount(m.amount)} {UNIT}, eşik {fmtAmount(m.minimum)} {UNIT}. Para bu süre boyunca kasada kilitli.</p>
                       )}
                     </div>
                   </div>

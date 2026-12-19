@@ -1,11 +1,10 @@
 "use client";
 import { Layers } from "lucide-react";
-import { fmtAmount, pct } from "@/lib/labels";
+import { fmtUnits, pct } from "@/lib/labels";
 import type { ProjectData } from "./useProject";
 import { Meter } from "../charts";
 import { IconWell } from "../ui";
 
-const R = (v?: bigint) => fmtAmount(v, 18);
 
 export function RightsPanel({ data }: { data: ProjectData }) {
   const { rights, user, p } = data;
@@ -17,21 +16,21 @@ export function RightsPanel({ data }: { data: ProjectData }) {
         <p className="font-display text-lg font-bold tracking-[-0.02em]">Proje hakları</p>
       </div>
       <div className="mt-5 grid grid-cols-2 gap-3">
-        <Cell label="Senin birimlerin" value={user.address ? R(user.rights) : "—"} strong />
-        <Cell label="Kurucu birimleri" value={R(rights.founderRights)} />
-        <Cell label="Toplam oluşan" value={R(rights.totalSupply)} />
-        <Cell label="Havuz (destekçi / kurucu)" value={`${R(rights.investorPool)} / ${R(rights.founderPool)}`} />
+        <Cell label="Senin kazanılmış hakkın" value={user.address ? fmtUnits(user.rights) : "—"} strong />
+        <Cell label="Anlaşmadaki toplam hakkın" value={user.agreement ? fmtUnits(user.agreement.units) : "—"} />
+        <Cell label="Kurucuda kalan" value={fmtUnits(rights.founderRights)} />
+        <Cell label="Toplam birim" value="10.000 (%100)" />
       </div>
       <div className="mt-5">
         <div className="flex justify-between text-xs text-muted">
-          <span>Serbest kalan para = oluşan haklar</span>
+          <span>Ödenen para = kazanılan haklar</span>
           <span className="tabular-nums">%{vested.toFixed(0)}</span>
         </div>
         <Meter value={vested} height={8} className="mt-2" />
       </div>
       <p className="mt-4 text-[13px] leading-relaxed text-muted">
-        <b className="font-medium text-ink-2">Haklar paranın peşinden gider.</b> Birimler yalnızca bir aşama onaylanıp
-        ödeme yapıldığında, aynı işlemde oluşur. Harcanmamış para için kimse hak sahibi olmaz.
+        <b className="font-medium text-ink-2">Haklar paranın peşinden gider.</b> Anlaşmada kabul edilen hak, yatırımcının
+        onaylanan payı kurucuya ödendikçe aynı işlemde kazanılır. Haklar devredilemeyen test birimidir, hisse değildir.
       </p>
     </div>
   );

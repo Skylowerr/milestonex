@@ -6,7 +6,6 @@ import { ADDR, MilestoneEscrowAbi, ProjectFactoryAbi, ProjectRightsAbi } from ".
 const FIELDS = [
   "name",
   "state",
-  "mode",
   "totalFunded",
   "target",
   "totalReleased",
@@ -22,7 +21,6 @@ export type ProjectSummary = {
   address: Address;
   name?: string;
   state?: number;
-  mode?: number;
   funded?: bigint;
   target?: bigint;
   released?: bigint;
@@ -53,16 +51,15 @@ export function useDirectory() {
       address,
       name: r(0) as string | undefined,
       state: r(1) as number | undefined,
-      mode: r(2) as number | undefined,
-      funded: r(3) as bigint | undefined,
-      target: r(4) as bigint | undefined,
-      released: r(5) as bigint | undefined,
-      refunded: r(6) as bigint | undefined,
-      backers: r(7) as bigint | undefined,
-      current: r(8) as bigint | undefined,
-      count: r(9) as bigint | undefined,
-      founder: r(10) as Address | undefined,
-      rights: r(11) as Address | undefined,
+      funded: r(2) as bigint | undefined,
+      target: r(3) as bigint | undefined,
+      released: r(4) as bigint | undefined,
+      refunded: r(5) as bigint | undefined,
+      backers: r(6) as bigint | undefined,
+      current: r(7) as bigint | undefined,
+      count: r(8) as bigint | undefined,
+      founder: r(9) as Address | undefined,
+      rights: r(10) as Address | undefined,
     };
   });
   return { items, loading: list.isLoading || (projects.length > 0 && q.isLoading), configured: !!ADDR.factory, refetch: q.refetch };
@@ -73,13 +70,12 @@ export function usePositions(items: ProjectSummary[]) {
   const { address } = useAccount();
   const me = address ?? "0x0000000000000000000000000000000000000000";
   const ready = !!address && items.length > 0 && items.every((p) => !!p.rights);
-  const PER = 5;
+  const PER = 4;
   const q = useReadContracts({
     contracts: items.flatMap((p) => [
-      { address: p.address, abi: MilestoneEscrowAbi, functionName: "contributionOf", args: [me] },
+      { address: p.address, abi: MilestoneEscrowAbi, functionName: "agreements", args: [me] },
       { address: p.address, abi: MilestoneEscrowAbi, functionName: "refundableOf", args: [me] },
-      { address: p.address, abi: MilestoneEscrowAbi, functionName: "refunded", args: [me] },
-      { address: p.address, abi: MilestoneEscrowAbi, functionName: "hasVoted", args: [p.current ?? 0n, me] },
+      { address: p.address, abi: MilestoneEscrowAbi, functionName: "approved", args: [me, p.current ?? 0n] },
       { address: p.rights!, abi: ProjectRightsAbi, functionName: "balanceOf", args: [me] },
     ]),
     query: { enabled: ready, refetchInterval: 2000 },
@@ -91,8 +87,8 @@ export function usePositions(items: ProjectSummary[]) {
       contribution: r(0) as bigint | undefined,
       refundable: r(1) as bigint | undefined,
       hasRefunded: r(2) as boolean | undefined,
-      voted: r(3) as boolean | undefined,
-      rights: r(4) as bigint | undefined,
+      voted: r(2) as boolean | undefined,
+      rights: r(3) as bigint | undefined,
       isFounder: !!address && p.founder?.toLowerCase() === address.toLowerCase(),
     };
   });

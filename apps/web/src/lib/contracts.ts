@@ -1,17 +1,18 @@
 import type { Address } from "viem";
-export { ProjectFactoryAbi } from "@/abi/ProjectFactory";
-export { MilestoneEscrowAbi } from "@/abi/MilestoneEscrow";
-export { ProjectRightsAbi } from "@/abi/ProjectRights";
-export { MockUSDAbi } from "@/abi/MockUSD";
+// v1 contracts (native testnet MON). Regenerate with contracts/script/export-abi.sh.
+export { ProjectFactoryAbi } from "@/abi/v1/ProjectFactory";
+export { MilestoneEscrowAbi } from "@/abi/v1/MilestoneEscrow";
+export { ProjectRightsAbi } from "@/abi/v1/ProjectRights";
 
 // Filled from real deploy output (contracts/script/Deploy.s.sol). Never invent addresses.
 export const ADDR = {
-  usd: process.env.NEXT_PUBLIC_MOCKUSD as Address | undefined,
   factory: process.env.NEXT_PUBLIC_FACTORY as Address | undefined,
 };
 
 export const STATE = ["Funding", "Active", "Review", "Completed", "Cancelled"] as const;
-export const MSTATUS = ["Pending", "Review", "Released", "Rejected"] as const;
-export const MODE = ["Majority", "Optimistic"] as const;
+/** Derived per-phase status for the UI: 0 pending, 1 in review, 2 passed, 3 failed. */
+export const MSTATUS = ["Pending", "Review", "Passed", "Failed"] as const;
 
-export const USD_DECIMALS = 6;
+export const MON_DECIMALS = 18;
+/** Project rights are fixed units out of 10,000 (testnet units, not equity). */
+export const RIGHTS_TOTAL = 10_000n;

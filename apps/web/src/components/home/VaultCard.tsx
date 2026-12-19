@@ -1,13 +1,13 @@
 "use client";
 import { formatUnits } from "viem";
 import { Lock, Send, Users } from "lucide-react";
-import { USD_DECIMALS } from "@/lib/contracts";
+import { MON_DECIMALS } from "@/lib/contracts";
 import { pct, UNIT } from "@/lib/labels";
 import { useDirectory } from "@/lib/useDirectory";
 import { Bars, CountUp, Ring } from "../charts";
 import { IconWell } from "../ui";
 
-const n = (v: bigint) => Number(formatUnits(v, USD_DECIMALS));
+const n = (v: bigint) => Number(formatUnits(v, MON_DECIMALS));
 
 /** Above-the-fold summary of every campaign, read live from the factory. */
 export function VaultCard() {
