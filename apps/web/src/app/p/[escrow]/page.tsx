@@ -8,6 +8,7 @@ import { fmtAmount, pct, STATE_TR, UNIT } from "@/lib/labels";
 import { useProject } from "@/components/project/useProject";
 import { Milestones } from "@/components/project/Milestones";
 import { ActionPanel } from "@/components/project/ActionPanel";
+import { ExitSimulator } from "@/components/project/ExitSimulator";
 import { ReviewNotice } from "@/components/project/ReviewNotice";
 import { RightsPanel } from "@/components/project/RightsPanel";
 import { RiskBox } from "@/components/project/RiskBox";
@@ -56,9 +57,20 @@ function Project({ escrow }: { escrow: Address }) {
           <Badge>
             <Users className="size-3.5" strokeWidth={2} /> {p.backers?.toString() ?? "…"} destekçi
           </Badge>
+          {data.user.address && (
+            data.user.isFounder ? (
+              <Badge tone="good">Kurucu · Yazılımcı (Sen)</Badge>
+            ) : (
+              <Badge tone="accent">Yatırımcı görünümü</Badge>
+            )
+          )}
         </div>
         <h1 className="mt-5 font-display text-[clamp(40px,5.6vw,68px)] font-extrabold leading-[1.02] tracking-[-0.045em]">
-          {p.name ?? <span className="text-faint">Yükleniyor…</span>}
+          <span className="block overflow-hidden pb-[0.06em]">
+            <span className="mask-reveal is-visible block">
+              {p.name ?? <span className="text-faint">Yükleniyor…</span>}
+            </span>
+          </span>
         </h1>
         <div className="mt-3 flex flex-wrap gap-x-5 gap-y-1 text-[13px] text-muted">
           <ExtLink href={addrUrl(escrow)}>Escrow kontratı</ExtLink>
@@ -90,9 +102,14 @@ function Project({ escrow }: { escrow: Address }) {
 
       {p.current !== undefined && <div className="mt-8"><ReviewNotice escrow={escrow} phase={p.current} /></div>}
       <div className="mt-8 grid items-start gap-6 lg:grid-cols-[1.6fr_1fr]">
-        <Reveal>
-          <Milestones data={data} />
-        </Reveal>
+        <div className="space-y-6">
+          <Reveal>
+            <Milestones data={data} />
+          </Reveal>
+          <Reveal delay={120}>
+            <ExitSimulator />
+          </Reveal>
+        </div>
         <div className="space-y-6 lg:sticky lg:top-24">
           <Reveal delay={80}>
             <ActionPanel data={data} />
