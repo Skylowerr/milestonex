@@ -6,6 +6,7 @@ import {
   createPublicClient,
   createWalletClient,
   decodeEventLog,
+  fallback,
   formatEther,
   formatGwei,
   http,
@@ -25,6 +26,10 @@ import { ProjectFactoryAbi } from "../apps/web/src/abi/v1/ProjectFactory.ts";
 
 const MONAD_TESTNET_CHAIN_ID = 10143;
 const DEFAULT_RPC_URL = "https://testnet-rpc.monad.xyz";
+const FALLBACK_RPC_URLS = [
+  "https://monad-testnet.drpc.org",
+  "https://rpc-testnet.monadinfra.com",
+];
 const EXPLORER_TX_BASE = "https://testnet.monadvision.com/tx/";
 
 interface MeasurementRow {
@@ -142,16 +147,19 @@ async function main() {
     rpcUrls: { default: { http: [rpcUrl] } },
   };
 
-  const publicClient = createPublicClient({ chain: monadTestnet, transport: http(rpcUrl) });
+  const rpcUrls = [...new Set([rpcUrl, ...FALLBACK_RPC_URLS])];
+  const transport = fallback(rpcUrls.map((u) => http(u, { retryCount: 1 })));
+
+  const publicClient = createPublicClient({ chain: monadTestnet, transport });
   const chainId = await publicClient.getChainId();
   if (chainId !== MONAD_TESTNET_CHAIN_ID && process.env.ALLOW_LOCAL !== "1") {
     throw new Error(`Expected Monad testnet (${MONAD_TESTNET_CHAIN_ID}), got chain ID ${chainId}.`);
   }
 
   const clients = {
-    founder: createWalletClient({ account: founderAccount, chain: monadTestnet, transport: http(rpcUrl) }),
-    backer1: createWalletClient({ account: backer1Account, chain: monadTestnet, transport: http(rpcUrl) }),
-    backer2: createWalletClient({ account: backer2Account, chain: monadTestnet, transport: http(rpcUrl) }),
+    founder: createWalletClient({ account: founderAccount, chain: monadTestnet, transport }),
+    backer1: createWalletClient({ account: backer1Account, chain: monadTestnet, transport }),
+    backer2: createWalletClient({ account: backer2Account, chain: monadTestnet, transport }),
   };
 
   // Track last receipt timestamp per wallet to respect Monad's ~3-block reserve-balance rule.

@@ -1,9 +1,13 @@
 import "dotenv/config";
-import { createPublicClient, formatEther, formatGwei, http, type Address, type Hex } from "viem";
+import { createPublicClient, fallback, formatEther, formatGwei, http, type Address, type Hex } from "viem";
 import { privateKeyToAccount } from "viem/accounts";
 
 const MONAD_TESTNET_CHAIN_ID = 10143;
 const DEFAULT_RPC_URL = "https://testnet-rpc.monad.xyz";
+const FALLBACK_RPC_URLS = [
+  "https://monad-testnet.drpc.org",
+  "https://rpc-testnet.monadinfra.com",
+];
 
 function isSet(val?: string): val is string {
   const s = val?.trim();
@@ -12,7 +16,10 @@ function isSet(val?: string): val is string {
 
 async function main() {
   const rpcUrl = process.env.RPC_URL?.trim() || DEFAULT_RPC_URL;
-  const client = createPublicClient({ transport: http(rpcUrl) });
+  const rpcUrls = [...new Set([rpcUrl, ...FALLBACK_RPC_URLS])];
+  const client = createPublicClient({
+    transport: fallback(rpcUrls.map((u) => http(u, { retryCount: 1 }))),
+  });
 
   const t0 = performance.now();
   const [chainId, blockNumber, gasPrice] = await Promise.all([
