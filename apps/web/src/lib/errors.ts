@@ -2,22 +2,16 @@ import { BaseError, ContractFunctionRevertedError, UserRejectedRequestError } fr
 
 /** Custom contract errors → short Turkish explanations shown in toasts and forms. */
 const CONTRACT_ERRORS: Record<string, string> = {
-  AlreadyVoted: "Bu aşama için zaten oy verdin.",
-  VotingClosed: "Oylama penceresi kapandı.",
-  VotingOpen: "Oylama hâlâ açık; sonuçlandırmak için pencerenin bitmesini bekle.",
-  NotBacker: "Oy vermek için bu projeyi desteklemiş olman gerekiyor.",
-  FundingClosed: "Fonlama süresi doldu.",
-  TargetReached: "Proje hedefine ulaştı, yeni fon kabul edilmiyor.",
+  InvalidTerms: "Koşullar geçersiz ya da süresi dolmuş (tutar, hak birimi, son tarih veya teklif kimliği).",
+  InvalidDecision: "Bu aşamada karar verecek payın yok ya da inceleme süresi doldu.",
   WrongState: "Proje şu an bu işlem için uygun aşamada değil.",
-  NotFounder: "Bu işlemi yalnızca proje kurucusu yapabilir.",
-  FounderCannotFund: "Kurucu kendi projesini fonlayamaz.",
+  Unauthorized: "Bu işlem için yetkin yok (yalnızca kurucu ya da raporcu).",
+  NotPayable: "Ödenecek bir tutar yok: onay yok, eşik dolmadı ya da zaten ödendi.",
+  NoRefund: "İade edilecek bir tutar yok (ya da zaten iade aldın).",
+  TransferFailed: "MON transferi alıcı cüzdan tarafından reddedildi.",
   FounderMustBeSender: "Kurucu adresi işlemi gönderen adres olmalı.",
-  DeadlinePassed: "Bu aşamanın teslim süresi geçti.",
-  NotExpired: "Süre henüz dolmadı; iptal edilemez.",
-  NothingToRefund: "İade edilecek bir tutar yok (ya da zaten iade aldın).",
-  ZeroAmount: "Tutar sıfırdan büyük olmalı.",
-  InvalidConfig: "Proje ayarları geçersiz.",
   NonTransferable: "Proje hakları devredilemez (testnet birimi).",
+  InsufficientRights: "Toplam hak %100'ü aşamaz; bu teklif kabul edilemez.",
   ReentrancyGuardReentrantCall: "İşlem güvenlik kontrolüne takıldı.",
 };
 
