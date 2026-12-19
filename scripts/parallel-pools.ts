@@ -5,6 +5,7 @@ import { resolve } from "node:path";
 import {
   createPublicClient,
   createWalletClient,
+  fallback,
   formatEther,
   http,
   parseEther,
@@ -19,6 +20,10 @@ import { MilestoneEscrowAbi } from "../apps/web/src/abi/v1/MilestoneEscrow.ts";
 
 const MONAD_TESTNET_CHAIN_ID = 10143;
 const DEFAULT_RPC_URL = "https://testnet-rpc.monad.xyz";
+const FALLBACK_RPC_URLS = [
+  "https://monad-testnet.drpc.org",
+  "https://rpc-testnet.monadinfra.com",
+];
 const EXPLORER_TX_BASE = "https://testnet.monadvision.com/tx/";
 
 interface ParallelRow {
@@ -164,7 +169,10 @@ async function main() {
     rpcUrls: { default: { http: [rpcUrl] } },
   };
 
-  const publicClient = createPublicClient({ chain: monadTestnet, transport: http(rpcUrl) });
+  const rpcUrls = [...new Set([rpcUrl, ...FALLBACK_RPC_URLS])];
+  const transport = fallback(rpcUrls.map((u) => http(u, { retryCount: 1 })));
+
+  const publicClient = createPublicClient({ chain: monadTestnet, transport });
   const chainId = await publicClient.getChainId();
   if (chainId !== MONAD_TESTNET_CHAIN_ID && process.env.ALLOW_LOCAL !== "1") {
     throw new Error(`Expected Monad testnet (${MONAD_TESTNET_CHAIN_ID}), got chain ID ${chainId}.`);
@@ -201,10 +209,10 @@ async function main() {
   console.log(`Wallets: ${accounts.length} distinct accounts (1 concurrent tx per wallet) | MAX_TOTAL_MON=${maxTotalMonStr}\n`);
 
   const walletClients = accounts.map((account) =>
-    createWalletClient({ account, chain: monadTestnet, transport: http(rpcUrl) }),
+    createWalletClient({ account, chain: monadTestnet, transport }),
   );
   const founderClient = founderAccount
-    ? createWalletClient({ account: founderAccount, chain: monadTestnet, transport: http(rpcUrl) })
+    ? createWalletClient({ account: founderAccount, chain: monadTestnet, transport })
     : undefined;
 
   // Optional prep for Funding mode: ensure each wallet has an accepted, unfunded agreement before concurrent fund() burst.
