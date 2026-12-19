@@ -15,16 +15,9 @@ export function Hero() {
       />
       <div className="grid w-full items-center gap-16 lg:grid-cols-[1.1fr_1fr] lg:gap-20">
         <div>
-          <p className="inline-flex animate-fade-up items-center gap-2 rounded-full bg-raised px-3.5 py-1.5 text-[13px] font-semibold text-ink-2 shadow-[var(--shadow-soft)]">
-            <span className="relative flex size-2">
-              <span className="absolute inset-0 animate-ping rounded-full bg-accent/40" />
-              <span className="relative size-2 rounded-full bg-accent" />
-            </span>
-            Monad testnet üzerinde canlı
-          </p>
           <h1
             lang="en"
-            className="mt-8 animate-fade-up font-display text-[clamp(56px,8.4vw,104px)] font-extrabold leading-[0.95] tracking-[-0.055em] text-ink"
+            className="animate-fade-up font-display text-[clamp(56px,8.4vw,104px)] font-extrabold leading-[0.95] tracking-[-0.055em] text-ink"
             style={{ animationDelay: "80ms" }}
           >
             Milestone<span className="text-grad">X</span>
