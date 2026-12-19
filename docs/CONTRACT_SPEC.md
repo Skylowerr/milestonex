@@ -1,6 +1,6 @@
 # Native MON contracts · v1
 
-**Status** · Local implementation and generated interfaces in PR #34. No independent audit or testnet deployment yet. The legacy web transaction panel still requires #29. Use the three ABIs in `apps/web/src/abi/v1/` together.
+**Status** · Implemented in `contracts/src` (#34) and used by the main web pages (#44). Automated review done (see end of file); no human audit or testnet deployment yet. Use the three ABIs in `apps/web/src/abi/v1/` together.
 
 ## Integration sequence for #29
 
