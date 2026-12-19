@@ -133,8 +133,10 @@ async function main() {
     throw new Error("FOUNDER, BACKER1, and BACKER2 must be 3 distinct wallets.");
   }
 
+  // Use the RPC's real chain id (10143 on Monad testnet; anvil only with ALLOW_LOCAL=1, checked below).
+  const detectedChainId = await createPublicClient({ transport: http(rpcUrl) }).getChainId();
   const monadTestnet: Chain = {
-    id: MONAD_TESTNET_CHAIN_ID,
+    id: detectedChainId,
     name: "Monad Testnet",
     nativeCurrency: { name: "MON", symbol: "MON", decimals: 18 },
     rpcUrls: { default: { http: [rpcUrl] } },
@@ -271,6 +273,8 @@ async function main() {
       const waitSec = Number(targetTs - blk.timestamp);
       console.log(`  waiting ${waitSec}s for reviewEnd (chain ts=${blk.timestamp} -> ${targetTs})...`);
       await sleep(Math.min(Math.max(waitSec * 1000, 1000), 5000));
+      // anvil only mines on new txs; Monad produces blocks continuously
+      if (process.env.ALLOW_LOCAL === "1") await publicClient.request({ method: "evm_mine" } as never);
     }
   }
 
