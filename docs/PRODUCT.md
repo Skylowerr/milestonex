@@ -14,18 +14,19 @@ stops, backers pull back the unspent part. Released money and earned rights are 
 1. **Rights follow money** — rights vest only as capital is released; nobody owns a stake in unspent cash.
 2. **Two-sided protection** — pro-rata refund of unspent funds for backers; finality of released
    tranches (+ optional optimistic mode against voter apathy) for founders.
-3. **Micro-backer scale** — sub-cent fees and sub-second finality make 10-dollar backers and live
-   room votes practical (see docs/MONAD.md).
+3. **Micro-backer scale** — sub-cent fees and sub-second finality make 10-dollar backers and
+   frequent votes practical (see docs/MONAD.md).
 
 ## Priorities
-**P0 (demo must have):** 3-milestone campaign (pre-deployed OK) · fund with test stablecoin ·
+**P0 (MVP — must have):** 3-milestone campaign (pre-deployed) · fund with test stablecoin ·
 exact target / frozen weights · submit evidence URL+hash · capital-weighted vote · atomic payout +
-rights checkpoint · cancel + pull refund · explorer links · audience QR join + live big screen.
+rights checkpoint · cancel + pull refund · explorer links · clean web UI that records well ·
+3-minute demo video.
 
-**P1:** project directory, portfolio (my contributions/rights/refunds), two independent pools with
-honest timing log, create-project form, one-tx `fundWithPermit` in UI.
+**P1:** project directory, portfolio, gas-cost-per-action + parallel-pools measurement (real
+numbers for the video), one-tx `fundWithPermit` in UI.
 
-**P2 (roadmap slide only):** arbiter/disputes, real stablecoins (USDC), attestations, identity/KYC
+**P2 (roadmap only, not built today):** create-project form, audience/QR flows, arbiter/disputes, real stablecoins (USDC), attestations, identity/KYC
 via licensed platforms, quadratic weighting, indexer, secondary-transfer rules.
 
 ## Non-goals / disclaimers

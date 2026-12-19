@@ -1,22 +1,22 @@
-# Team & ownership (4 people, web only)
+# Team & ownership (4 people, web only, MVP)
 
-| Kişi | Rol | Sahip olduğu yerler | Issue'lar |
+| Kişi (GitHub) | Rol | Sahip olduğu yerler | Issue'lar |
 |---|---|---|---|
-| **P1 — Görev adamı A** | Contracts & deploy | `contracts/` | #1 C1 · #2 C2 · #3 C3 · #4 C4 |
-| **P2 — Frontend** | Ana web deneyimi | `apps/web/src/app/`, `components/` (proje sayfası, liste, portföy) | #5 F1 · #6 F2 · #7 F3 · #8 F4 |
-| **P3 — (iOS geliştirici, bugün web)** | Salon & canlı ekran | `apps/web/src/app/join/`, `apps/web/src/app/live/` | #9 L1 · #10 L2 · #11 L3 |
-| **P4 — Görev adamı B** | Altyapı, demo, pitch | `apps/web/src/app/api/`, `scripts/`, `docs/`, sunum | #12 B1 · #13 B2 · #14 B3 · #15 B4 |
+| **Osman — @osmnmlh** | Kararlar, spec dondurma, demo videosu | `docs/DECISIONS.md`, video | #1 C1 · #14 Video · #16 Karar panosu |
+| **Emirhan — @Skylowerr** | Arayüz tasarımı & tüm frontend | `apps/web/` | #5 F1 · #6 F2 · #7 F3 |
+| **Sudenur — @sudeeOz** | Kontratlar, deploy, demo verisi, README | `contracts/`, `README.md` | #2 C2 · #3 C3 · #4 C4 · #15 B4 |
+| **Göktuğ Ferdi Uylaş** (GitHub kullanıcı adı eklenecek) | Gas maliyeti & paralel havuz ölçümü | `scripts/`, `docs/measurements/` | #12 B1 · #13 B2 |
 
 ## Zaman çizelgesi (8 saat)
 | Saat | Hedef |
 |---|---|
-| 0–1 | Kararlar D1–D9 alınır (#1), testnet deploy (#3), web iskeleti çalışır (#5) |
-| 1–4 | Paralel geliştirme: proje sayfası, QR katılım, canlı ekran, gas drip |
-| 4–6 | Uçtan uca entegrasyon + gerçek testnet akışı (fon → oy → ödeme → hak, red → iade) |
-| 6–7 | Hata durumları, prova, gerçek tx hash'leri toplanır |
-| 7–8 | Kod dondurma, sunum, 3 tam prova |
+| 0–1 | Kararlar (#1, #16), ilk testnet deploy (#3), web iskeleti çalışır (#5) |
+| 1–4 | Proje sayfası (#6), sertleştirme (#2), ölçüm script'leri (#12/#13) |
+| 4–5:30 | Uçtan uca testnet akışı UI'dan çalışır; demo kampanyaları hazır (#4) |
+| 5:30–7 | Video çekimi + kurgu (#14) |
+| 7–8 | README & teslim (#15), son kontrol |
 
 ## Kurallar
 - Kendi klasörün dışındaki dosyalara dokunacaksan önce sahibine yaz.
-- ABI değişikliği yalnızca P1'den çıkar; `export-abi.sh` sonrası P2/P3'e haber.
+- ABI değişikliği yalnızca kontrat sahibinden çıkar; `export-abi.sh` sonrası frontend'e haber.
 - Kararları (docs/DECISIONS.md) agent değil ekip verir — agent sorar, siz cevaplarsınız.

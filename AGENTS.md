@@ -4,7 +4,7 @@ Read this whole file before any change. Applies to Claude Code, Codex, Cursor an
 
 ## Mission
 Ship a genuine end-to-end **Monad testnet** MVP of MilestoneX today (Monad Blitz Kayseri v2) and a
-3-minute demo. Optimize for: execution (24%), on-chain necessity / Monad fit (20%), community
+**3-minute demo video** (pre-recorded, no live audience interaction). Scope: **MVP only**. Optimize for: execution (24%), on-chain necessity / Monad fit (20%), community
 vote (20%), problem & promise (20%), originality (12%), presentation (8%). Web only — no mobile/watch.
 
 **One-liner:** Fund progress, not promises. Capital is locked in a project-specific escrow; each
@@ -21,7 +21,7 @@ Some choices belong to the team, not to agents. They are listed in `docs/DECISIO
    one line of trade-off each. Do not pick silently, do not "temporarily" assume.
 3. Record the answer in `docs/DECISIONS.md` (status `DECIDED`, who, short rationale) in the same
    commit as the work that depends on it.
-4. If you discover a new decision that changes scope, money flows, UX for the audience, or the
+4. If you discover a new decision that changes scope, money flows, user-facing UX, or the
    pitch — add it to `docs/DECISIONS.md` as `OPEN` and ask. Small implementation details
    (variable names, file layout, styling within the agreed direction) you decide yourself.
 
@@ -30,7 +30,7 @@ Some choices belong to the team, not to agents. They are listed in `docs/DECISIO
 - `docs/CONTRACT_SPEC.md` — state machine, accounting, interface (matches `contracts/src`)
 - `docs/DECISIONS.md` — open/decided team decisions
 - `docs/MONAD.md` — Monad facts & why-Monad arguments (cite only real, current facts)
-- `docs/DEMO.md` — demo script & acceptance checklist
+- `docs/DEMO.md` — 3-min video script & acceptance checklist
 - `docs/TEAM.md` — who owns what
 - Latest network facts: https://docs.monad.xyz/ai/current-facts
 

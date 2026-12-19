@@ -2,7 +2,7 @@
 
 ## Claude Code specifics
 - Skills live in `.agents/skills/` (symlinked as `.claude/skills/`): `contract-development`,
-  `contract-security`, `monad-deploy-demo`, `web3-integration`, `live-demo-ux`, `pitch`.
+  `contract-security`, `monad-deploy-demo`, `web3-integration`, `pitch`.
   Load the matching skill before starting an issue.
 - **Decision protocol:** when an issue or task hits a 🟡 KARAR / `OPEN` item in
   `docs/DECISIONS.md`, call **AskUserQuestion** with 2–4 options (recommended first) and wait.

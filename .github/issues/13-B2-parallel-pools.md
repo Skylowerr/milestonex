@@ -1,17 +1,17 @@
 ---
 title: "[B2] Parallel pools evidence (honest measurement)"
-labels: area:demo, P1, needs-decision
-owner: P4
+labels: area:demo, P1, needs-decision, owner:goktug
+owner: Göktuğ
 ---
-**Owner:** P4 · **Priority:** P1 · **Depends on:** #C3
+**Owner:** Göktuğ Ferdi Uylaş · **Priority:** P1 · **Depends on:** #3
 
 ### Tasks
-- [ ] Script (viem, `scripts/`) sending independent fund/vote txs from several wallets to campaigns A and B concurrently
-- [ ] Log tx hash, block number, local submit→receipt ms; output a small table/CSV
-- [ ] One slide/screen: "independent pools land in the same blocks" — only if the data shows it
+- [ ] Script (`scripts/parallel-pools.ts`, viem) sending independent fund/vote txs from several wallets to campaigns A and B concurrently (one in-flight tx per wallet — Monad reserve-balance rule)
+- [ ] Log tx hash, block number, local submit→receipt ms; output `docs/measurements/parallel.md` + CSV
+- [ ] One chart/screen: "independent campaigns land in the same blocks" — only if the data shows it
 
 ### 🟡 KARAR
-- **D14** Show live on stage, show recorded result, or skip?
+- **D14** Include in the video or not
 
 ### Acceptance
-- [ ] Reproducible script + raw log in repo; no TPS/finality claims beyond docs
+- [ ] Reproducible script + raw log; no TPS/finality claims beyond Monad docs

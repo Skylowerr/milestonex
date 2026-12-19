@@ -10,7 +10,7 @@
 ## How MilestoneX uses it (the pitch)
 | Monad property | Product consequence |
 |---|---|
-| 600 ms finality | A room of backers votes and sees the tranche released live, in one demo moment |
+| 600 ms finality | A vote reaches majority and the tranche + rights land almost immediately — shown in the video with real tx hashes |
 | Sub-cent fees | A 10 mUSD student/supporter contribution and a vote cost less than a cent → micro-backers are viable |
 | Parallel execution | One escrow + rights contract per project: different campaigns touch disjoint state and can execute in parallel; no global hot storage in fund/vote/payout paths |
 | EVM bytecode compatible | Shipped in a day with OpenZeppelin + Foundry; portable audits/tooling |

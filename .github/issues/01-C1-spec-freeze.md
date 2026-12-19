@@ -1,9 +1,9 @@
 ---
 title: "[C1] Spec freeze: take contract decisions & align draft v0"
 labels: area:contracts, P0, needs-decision
-owner: P1
+owner: osmnmlh
 ---
-**Owner:** P1 (Görev adamı A) · **Priority:** P0 · **Do first (0–30 min)**
+**Owner:** @osmnmlh (decisions) with @sudeeOz (code changes) · **Priority:** P0 · **Do first (0–30 min) · decision owner: @osmnmlh**
 **Depends on:** —
 
 ### Context

@@ -1,17 +1,17 @@
 ---
 title: "[C4] Demo campaigns & rehearsal data on testnet"
 labels: area:contracts, P1, needs-decision
-owner: P1
+owner: sudeeOz
 ---
-**Owner:** P1 · **Priority:** P1 · **Depends on:** #C3
+**Owner:** @sudeeOz (Sudenur) · **Priority:** P1 · **Depends on:** #3
 
 ### Tasks
-- [ ] Script/cast commands to pre-fund campaign B from 2 team wallets and drive it to "milestone 2 rejected → refunds" for the reject-path demo
-- [ ] Keep campaign A fresh for the live room flow
+- [ ] Script/cast commands to pre-fund campaign B from 2 team wallets and drive it to "milestone 2 rejected → refunds" for the reject-path scene of the video
+- [ ] Keep campaign A fresh for recording the happy path in the video
 - [ ] Document the exact commands in docs/DEMO.md
 
 ### 🟡 KARAR
-- **D8** Create-project form in demo or only pre-deployed campaigns?
+- **D16** Which flows are recorded (happy path + reject?)
 - Campaign names/descriptions shown on stage (D1 related)
 
 ### Acceptance

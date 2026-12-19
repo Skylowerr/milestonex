@@ -1,9 +1,9 @@
 ---
 title: "[F3] Project directory & my portfolio"
 labels: area:web, P1
-owner: P2
+owner: Skylowerr
 ---
-**Owner:** P2 · **Priority:** P1 · **Depends on:** #F2
+**Owner:** @Skylowerr (Emirhan) · **Priority:** P1 · **Depends on:** #6
 
 ### Tasks
 - [ ] Home: cards for all factory projects (name, state, progress, mode)

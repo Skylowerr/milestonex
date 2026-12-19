@@ -5,7 +5,7 @@ set -euo pipefail
 REPO="${REPO:-osmnmlh/milestoneX}"
 cd "$(dirname "$0")/.."
 for l in "area:contracts:5319e7" "area:web:1d76db" "area:live:0e8a16" "area:demo:fbca04" \
-         "P0:b60205" "P1:d93f0b" "P2:c5def5" "needs-decision:ffd84a"; do
+         "P0:b60205" "P1:d93f0b" "P2:c5def5" "needs-decision:ffd84a" "owner:goktug:bfdadc"; do
   name="${l%:*}"; color="${l##*:}"
   gh label create "$name" --repo "$REPO" --color "$color" --force >/dev/null
 done

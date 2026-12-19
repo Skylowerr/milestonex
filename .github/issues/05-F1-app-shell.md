@@ -1,9 +1,9 @@
 ---
 title: "[F1] Web app shell, wallet & design direction"
 labels: area:web, P0, needs-decision
-owner: P2
+owner: Skylowerr
 ---
-**Owner:** P2 (Frontend) · **Priority:** P0 · **Depends on:** —
+**Owner:** @Skylowerr (Emirhan) · **Priority:** P0 · **Depends on:** —
 
 ### Context
 `apps/web` skeleton builds (Next 15, wagmi v2, viem). Has ConnectBar, project list, project page draft, `useTx` helper (Monad gas rules).
@@ -20,4 +20,4 @@ owner: P2
 - **D13** UI language (TR / EN)
 
 ### Acceptance
-- [ ] `npm run lint && npm run build` green; looks presentable on projector and phone
+- [ ] `npm run lint && npm run build` green; looks great in a 1080p screen recording (this UI is what the video shows)
