@@ -2,6 +2,8 @@
 
 ## Kurulum
 
+**Mevcut projeleri tekrar oluşturmayın.** [Dağıtım kayıtları](../README.md#monad-testnet--chain-10143) ile adresleri karşılaştırın. Yerel sunucuda [MileStoneX A](http://127.0.0.1:3074/demo/0xD4B042cf38dcE11cc6Ed9a621C2BA76d5Ae9b693) veya [MileStoneX B](http://127.0.0.1:3074/demo/0xB7fB964D01Bf815975C9932C87705060a9929783) sayfasını doğrudan açabilirsiniz. 19 Aralık 2026 tarihinde Türkiye saatiyle A için 15:33:02, B için 15:50:29 son fonlama zamanıdır. Kurucu çalışmayı başlatırsa fonlama daha erken kapanır. Bu iki projede zincire rapor yazma devre dışıdır. Aşağıdaki oluşturma adımları sadece yeni kurulumlar içindir.
+
 1. Kökte `git submodule update --init` çalıştırın. `contracts` altında `forge build`, `forge test -vv` ve `node script/preflight.mjs` ile derlemeyi, testleri ve ağ kimliğini doğrulayın. Genel RPC kota sınırına takılırsa `MONAD_TESTNET_RPC` ile alternatif bir testnet RPC seçin.
 2. `apps/web` altında `npm ci` çalıştırın. Web derlemesinden önce gerekirse `NEXT_PUBLIC_RPC_URL` ve `NEXT_PUBLIC_AI_REVIEW_URL` ayarlayın. Yerel MetaMask sayfası için PowerShell'de aşağıdaki komutları kullanın.
 
