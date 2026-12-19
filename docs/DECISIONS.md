@@ -21,6 +21,9 @@ protocol). Record answers here: status `DECIDED`, date/time, who decided, one-li
 - D6, D7 (audience QR onboarding & gas drip) — QR / live audience plan dropped; presentation is a 3-min video.
 
 ## Decided
+- D33 · Refunds are withdrawable only to the wallet that funded the investment · Osman · 2026-12-19 · Investor-controlled return destination.
+- D34 · AI report must present positive and negative findings with evidence links and state when evidence is insufficient; AI remains advisory · Osman · 2026-12-19 · Reduce investor manipulation risk; this does not guarantee factual accuracy.
+- D35 · Record a commitment/hash of the AI report on Monad for later integrity checks; show in demo if implementation is ready · Osman · 2026-12-19 · A matching hash proves integrity of the committed bytes, not correctness or independent review.
 - D30 · AI reviews milestone evidence and produces an investor-friendly advisory report; each investor retains the final release decision · Osman · 2026-12-19 · AI cannot independently authorize payment; anti-manipulation design pending.
 - D31 · When the milestone minimum budget is reached, individually approved portions become payable; subsequent individual approvals also become payable separately · Osman · 2026-12-19 · Per-investor settlement implementation and edge cases pending.
 - D32 · Investor proposes contribution amount and project-right allocation; founder accepts agreed terms before funding · Osman · 2026-12-19 · Agreement and funding implementation pending; project rights are testnet units, not legal equity.
