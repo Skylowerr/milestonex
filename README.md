@@ -1,0 +1,31 @@
+# MilestoneX — fund progress, not promises
+
+Monad Blitz Kayseri v2 · testnet prototype · **no real securities, testnet funds only**
+
+Backers fund a project-specific escrow. Each milestone is released by a capital-weighted backer
+vote; payment and **project rights vest in the same transaction** ("rights follow money"). If the
+project stops, backers pull back the unspent part pro-rata. Released money and earned rights are
+final for the founder.
+
+## Status
+- `contracts/` — draft v0: ProjectFactory, MilestoneEscrow (payment), ProjectRights (share,
+  non-transferable), MockUSD. **22 Foundry tests incl. fuzz pass.** Not audited, not yet deployed.
+- `apps/web/` — Next.js + wagmi/viem skeleton (builds): wallet bar, project list, project page draft.
+- Work is split into issues (`.github/issues/`, created on GitHub via `scripts/create-issues.sh`).
+- Open team decisions: `docs/DECISIONS.md` — agents must ask before deciding these.
+
+## Start here
+1. Read `AGENTS.md`, then `docs/TEAM.md` → find your issues.
+2. `cd contracts && ./setup.sh` (installs libs, runs tests)
+3. `cd apps/web && cp .env.example .env.local && npm i && npm run dev`
+
+## Deployed (Monad testnet, chain 10143)
+| Contract | Address |
+|---|---|
+| MockUSD | _tbd (#C3)_ |
+| ProjectFactory | _tbd_ |
+| Demo campaign A | _tbd_ |
+| Demo campaign B | _tbd_ |
+
+## Docs
+PRODUCT · CONTRACT_SPEC · DECISIONS · MONAD · DEMO · TEAM (all in `docs/`)
