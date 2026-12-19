@@ -62,9 +62,9 @@ export function ReviewNotice({ escrow, phase }: { escrow: Address; phase: bigint
     : report.isError ? "AI hizmetine ulaşılamıyor."
     : report.isPending ? "Rapor kontrol ediliyor." : "Rapor henüz yayımlanmadı.";
   return (
-    <section className="bento mt-6 space-y-3 p-6" aria-label="AI incelemesi">
-      <h2 className="font-poster text-2xl uppercase">Kademe {Number(phase) + 1} · AI incelemesi</h2>
-      <p className="text-sm">Rapor yalnızca bilgi verir. Ödeme için kendi kararın gerekir.</p>
+    <section className="neu space-y-3 p-6 md:p-8" aria-label="AI incelemesi">
+      <h2 className="font-display text-lg font-bold tracking-[-0.02em]">Faz {Number(phase) + 1} · AI incelemesi</h2>
+      <p className="text-[13px] text-muted">Rapor yalnızca bilgi verir. Ödeme için kendi kararın gerekir.</p>
       {!result ? <p role="status" className="text-sm text-muted">{message} Kanıtları kendin inceleyebilirsin.</p> :
         <details>
           <summary className="cursor-pointer font-semibold">Bulguları incele ({result.review.findings.length})</summary>
@@ -73,14 +73,14 @@ export function ReviewNotice({ escrow, phase }: { escrow: Address; phase: bigint
               <h3 className="font-semibold">{status[finding.status]} · {finding.criterion}</h3>
               <p>{finding.explanation}</p>
               {finding.sources.map((s, j) => (
-                <a key={j} className="block break-all underline" href={s.url} target="_blank" rel="noreferrer">{s.path}</a>
+                <a key={j} className="block break-all text-accent-strong hover:text-accent" href={s.url} target="_blank" rel="noreferrer">{s.path}</a>
               ))}
             </article>
           ))}
           <p className="mt-3 text-sm text-muted">{result.review.limitation}</p>
           <p className="mt-2 break-all text-xs">{result.anchored ? "Rapor özeti zincirle eşleşti" : "Rapor özeti zincirde kayıtlı değil"} · SHA-256 {result.hash}</p>
         </details>}
-      {proof && <a className="inline-block text-sm underline" href={proof} target="_blank" rel="noreferrer">GitHub değişikliklerini aç</a>}
+      {proof && <a className="hit inline-flex text-[13px] font-semibold text-accent-strong hover:text-accent" href={proof} target="_blank" rel="noreferrer">GitHub değişikliklerini aç</a>}
     </section>
   );
 }

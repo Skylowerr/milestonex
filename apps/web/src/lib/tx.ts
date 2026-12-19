@@ -32,8 +32,10 @@ export function useTx() {
     account: Address;
     /** Short Turkish label for the toast, e.g. "Fonlama". */
     label?: string;
+    /** Called once the wallet has signed and the tx hash is known (before the receipt). */
+    onHash?: (hash: Hash) => void;
   }) {
-    const { label = "İşlem", ...call } = args;
+    const { label = "İşlem", onHash, ...call } = args;
     setPending(true);
     setError(undefined);
     setHash(undefined);
@@ -47,6 +49,7 @@ export function useTx() {
       const t0 = performance.now();
       const h = await writeContract(config, { ...request, gas: (est * 115n) / 100n });
       setHash(h);
+      onHash?.(h);
       toast.update(id, { title: `${label} gönderildi`, body: "Blok onayı bekleniyor…", href: txUrl(h) });
       const receipt = await waitForTransactionReceipt(config, { hash: h });
       const elapsed = Math.round(performance.now() - t0);
