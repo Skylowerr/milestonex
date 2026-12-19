@@ -4,11 +4,11 @@
 
 | Tema | Proje | Kategori | Monad bağlantısı |
 |---|---|---|---|
-| Better Code Claude | CodeProof | Geliştirici araçları | Commit kanıtı ve testnet receipt kontrolü |
-| Co-Signers | CoSig Vault | Takım finansmanı | Ayrı kasalar, çoklu yetkilendirme prototipi |
-| DealHunt Collective | DealHunt Pool | Topluluk ticareti | Native MON/wei, esnek hedef ve bireysel iade modeli |
-| Gradus Primus | Gradus Passport | Eğitim ve kimlik | Zincir kimliğine bağlı belge özeti, iptal modeli |
-| Tri-Nad | TriLane | Monad altyapı | Bağımsız işlem adayları, ayrı gönderici/target, gas planı |
+| Better Code Crew | CodeProof | Geliştirici araçları | Commit kanıtı ve testnet receipt kontrolü |
+| Co-Signer Crew | CoSig Vault | Takım finansmanı | Ayrı kasalar, çoklu yetkilendirme prototipi |
+| DealHunter Collective | DealHunt Pool | Topluluk ticareti | Native MON/wei, esnek hedef ve bireysel iade modeli |
+| Gradus Prime | Gradus Passport | Eğitim ve kimlik | Zincir kimliğine bağlı belge özeti, iptal modeli |
+| TriNadia | TriLane | Monad altyapı | Bağımsız işlem adayları, ayrı gönderici/target, gas planı |
 
 ## Finansman ve demo akışı
 
