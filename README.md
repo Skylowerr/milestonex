@@ -10,7 +10,45 @@
 
 ## Why Monad
 
-Every project deploys its own escrow and rights ledger. Only creation touches the factory registry. Two campaigns can process independent payments without updating a common treasury. This layout targets [Monad's parallel execution model](https://docs.monad.xyz/). The app estimates gas, adds 15% and waits for each receipt. No throughput or live fee claim is made from local simulations.
+Every project deploys its own escrow and rights ledger. Only creation touches the factory registry. Two campaigns can process independent payments without updating a common treasury. This layout targets [Monad's parallel execution model](https://docs.monad.xyz/).
+
+| Monad property (per Monad docs) | How MilestoneX uses it |
+| --- | --- |
+| **300 ms blocks · 600 ms finality** | Individual approvals and atomic native MON payout + `ProjectRights` vesting settle promptly after confirmation. |
+| **Sub-cent fees** | Small native MON contributions (e.g. 0.01 test MON) and per-phase approvals stay practical. |
+| **Optimistic parallel execution** | One isolated `MilestoneEscrow` + `ProjectRights` pair per project — zero shared treasury hot storage in fund/approve/settle/refund paths. |
+| **EVM bytecode compatible** | Built with Solidity `^0.8.24`, OpenZeppelin v5.1.0, Foundry, and wagmi/viem; portable audits and tooling. |
+
+**Monad-specific engineering handled:**
+- **Gas limit is charged, not gas used** → frontend sets explicit `gas = estimate × 1.15` (`apps/web/src/lib/tx.ts`).
+- **Reserve balance rule** → one-tx native MON `fund()` (no ERC-20 approve step) and awaiting each receipt before sending the next tx from the same wallet.
+- **`block.timestamp` timing** → all funding, submission, and review windows use `block.timestamp` rather than `block.number` (300 ms blocks).
+- **No `transfer()` / `send()`** → native MON payouts use low-level `call` with reentrancy guard and checks-effects-interactions.
+
+See [docs/MONAD.md](docs/MONAD.md) for sourced facts and [docs/measurements/README.md](docs/measurements/README.md) for measurement methodology. Live Monad Testnet gas and parallel-pools measurements are tracked in `#12` and `#13`. No throughput or finality claim is made from local simulations.
+
+## Prior art & originality
+
+| Project | What it does | Gap MilestoneX fills |
+| --- | --- | --- |
+| Smart Invoice (Raid Guild) | Escrow + milestones + arbitration, 1 client ↔ 1 provider | Many backers, per-investor approval, vesting rights |
+| dannwaneri/milestone-escrow (Monad) | Single client ↔ freelancer USDC escrow, auto-release after timeout | Crowdfunding, rights vesting, protected refunds |
+| Milestone crowdfunding dApps (OpenPledge, Escrow Protocol…) | Backer-approved releases | Atomic rights vesting with payout + founder protection |
+| MolochDAO ragequit | Pro-rata exit from treasury | Inspiration for per-investor protected refund |
+| Juicebox / Allo | Programmable treasury / capital allocation | Milestone-gated rights vesting |
+
+See [docs/PRODUCT.md](docs/PRODUCT.md) for full scope and decision boundaries.
+
+## Security review & test summary
+
+- **Automated review (`#2`, closed):** Second automated review of the merged v1 contracts (`contracts/src`) found **0 critical / 0 high** findings.
+- **Invariant fuzzing:** ~15k random calls across 4 investors confirmed conservation (`balance == funded − released − refunded − feesClaimed`), no double claims, and clean draining to zero balance and zero reserved rights.
+- **Known limits (disclosed in [docs/CONTRACT_SPEC.md](docs/CONTRACT_SPEC.md)):** sock-puppet minimum risk, rejecting founder wallet, late finalize vs `cancelExpired`, unfunded accepted offers pinning rights until expiry, exit-fee avoidance via review `reject`, and un-decremented `backerCount`.
+- **Pinned testnet fork rehearsal (`#50`):** `DemoBTest` replays real MileStoneX B state at Monad Testnet block `89489247` (`DEMO_FORK_RPC=https://monad-testnet.drpc.org forge test --match-contract DemoBTest -vv`). No human audit has been completed yet.
+
+## Demo video
+
+- 3-minute demo video (`#14`): recording in progress — final link will be added before submission.
 
 ## What to verify
 
@@ -54,6 +92,18 @@ Verified on 2026-12-19 by reading the factory registry, deployment receipts and 
 | B · ProjectRights | [`0x2f3bA7953337C070664Ee71482f6b725a0b2F8B5`](https://testnet.monadvision.com/address/0x2f3bA7953337C070664Ee71482f6b725a0b2F8B5) | Created with B | Included |
 
 The three setup transactions cost **1.1185311 test MON** altogether. Funding deadlines on 2026-12-19 are 12:33:02 UTC for A and 12:50:29 UTC for B. Both deployments have a zero reporter address. Off-chain AI review is optional and neither campaign can anchor reports on-chain.
+
+### Five hackathon demo campaigns (verified on-chain under the same factory)
+
+Created with founder wallet [`0xa0A6cd96Cb045B535Fc8b4827A482006e5bc1814`](https://testnet.monadvision.com/address/0xa0A6cd96Cb045B535Fc8b4827A482006e5bc1814) and verified with `apps/web/scripts/prepare-demo-seed.mjs` (all 5 return `ALREADY_EXISTS`):
+
+| Project ID | Display name | Escrow (MonadVision) | ProjectRights (MonadVision) | Funding deadline (UTC / TRT) |
+| --- | --- | --- | --- | --- |
+| `codeproof` | CodeProof · Better Code Crew (Demo) | [`0x85121169eBa0a3a81177caFd1F502924b599EBF0`](https://testnet.monadvision.com/address/0x85121169eBa0a3a81177caFd1F502924b599EBF0) | [`0x8467153Ded67ae6B79056324BF09f4E860d17692`](https://testnet.monadvision.com/address/0x8467153Ded67ae6B79056324BF09f4E860d17692) | 2026-12-19 13:29:31 UTC / 16:29:31 TRT |
+| `cosigners` | CoSig Vault · Co-Signer Crew (Demo) | [`0xaf30c076bf9fE367124Be2c690953D83eD76e48B`](https://testnet.monadvision.com/address/0xaf30c076bf9fE367124Be2c690953D83eD76e48B) | [`0x0F31dcBeEe25e4d1589eee47B3fEE41bC67CD1E5`](https://testnet.monadvision.com/address/0x0F31dcBeEe25e4d1589eee47B3fEE41bC67CD1E5) | 2026-12-19 13:34:16 UTC / 16:34:16 TRT |
+| `dealhunt` | DealHunt Pool · DealHunter Collective (Demo) | [`0x40a6267Da75CBE3Db4f9d3e866C968A2fA378E0A`](https://testnet.monadvision.com/address/0x40a6267Da75CBE3Db4f9d3e866C968A2fA378E0A) | [`0x315Ae1c1e45AeAD9f006aB4B1964d8a477980468`](https://testnet.monadvision.com/address/0x315Ae1c1e45AeAD9f006aB4B1964d8a477980468) | 2026-12-19 13:31:14 UTC / 16:31:14 TRT |
+| `gradus` | Gradus Passport · Gradus Prime (Demo) | [`0xaaF3cd3E2cF4d8Ce4187c1FFe31f05f4BAe45984`](https://testnet.monadvision.com/address/0xaaF3cd3E2cF4d8Ce4187c1FFe31f05f4BAe45984) | [`0xC5A6AfCc2f9a2cf36C6720F55456aA06E41e1762`](https://testnet.monadvision.com/address/0xC5A6AfCc2f9a2cf36C6720F55456aA06E41e1762) | 2026-12-19 13:35:34 UTC / 16:35:34 TRT |
+| `tri-nad` | TriLane · TriNadia (Demo) | [`0xb92b2726d3fCEfE27F6Ad7fed4fDDd831BB86A4a`](https://testnet.monadvision.com/address/0xb92b2726d3fCEfE27F6Ad7fed4fDDd831BB86A4a) | [`0xd099B2115a606C6D7114199758f04272E063765d`](https://testnet.monadvision.com/address/0xd099B2115a606C6D7114199758f04272E063765d) | 2026-12-19 13:35:56 UTC / 16:35:56 TRT |
 
 Use these public values with the v1 interfaces in `apps/web/src/abi/v1/` (main pages migrated in #44).
 

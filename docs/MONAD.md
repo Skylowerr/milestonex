@@ -10,8 +10,8 @@
 ## How MilestoneX uses it (the pitch)
 | Monad property | Product consequence |
 |---|---|
-| 600 ms finality | A vote reaches majority and the tranche + rights land almost immediately — shown in the video with real tx hashes |
-| Sub-cent fees | A 10 mUSD student/supporter contribution and a vote cost less than a cent → micro-backers are viable |
+| 600 ms finality | Each investor approves their own tranche; once the phase minimum is met, atomic native MON payout + ProjectRights vesting land almost immediately — shown in the video with real tx hashes |
+| Sub-cent fees | Small native MON contributions (e.g. 0.01 test MON) and individual phase approvals remain viable with sub-cent fees (per Monad docs) |
 | Parallel execution | One escrow + rights contract per project: different campaigns touch disjoint state and can execute in parallel; no global hot storage in fund/vote/payout paths |
 | EVM bytecode compatible | Shipped in a day with OpenZeppelin + Foundry; portable audits/tooling |
 | P256 precompile (`0x0100`) | Roadmap: passkey wallets for students (no seed phrase) |
@@ -27,7 +27,7 @@
 - **Gas limit is charged** → web sets explicit gas = estimate × 1.15 (`apps/web/src/lib/tx.ts`).
 - **Reserve balance** → never fire two txs from one wallet within ~3 blocks; one-tx native `fund()` (no token approval step).
 - **300 ms blocks** → all windows use `block.timestamp`.
-- **2300-gas stipend** may fail → SafeERC20 only.
+- **2300-gas stipend** may fail → native MON transfers use low-level call with reentrancy guard (no transfer()/send()); ERC-20 paths use SafeERC20.
 
 ## Honesty rules
 No measured TPS/latency claims without a reproducible log. Local submit→receipt times are not
