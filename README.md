@@ -83,15 +83,6 @@ For the web app, copy `apps/web/.env.example` to `apps/web/.env.local` and run `
 
 Verified on 2026-12-19 by reading the factory registry, deployment receipts and each rights ledger's escrow address. The deployed factory runtime matched the local build. This check does not constitute a security audit.
 
-| Contract | MonadVision address | Creation transaction by block | Fee (test MON) |
-| --- | --- | --- | ---: |
-| ProjectFactory | [`0x69D16305ec09435F2c3F13445fe31C2B40BFdEbc`](https://testnet.monadvision.com/address/0x69D16305ec09435F2c3F13445fe31C2B40BFdEbc) | [89485534](https://testnet.monadvision.com/tx/0x4e68d44adfa2fbee27ec326a4137fedce8a718e023e44ec15c32ef111c5f4e09) | 0.4251124 |
-| MileStoneX A · escrow | [`0xD4B042cf38dcE11cc6Ed9a621C2BA76d5Ae9b693`](https://testnet.monadvision.com/address/0xD4B042cf38dcE11cc6Ed9a621C2BA76d5Ae9b693) | [89485672](https://testnet.monadvision.com/tx/0xebec2d5beeedf99572ae596630e92e4e9ea7da16ab9cb1387a1721b34f12a22e) | 0.3476946 |
-| A · ProjectRights | [`0xE3Fe1Ad7AA3c3A66bE72BF9a5d55F3979e4bA4aF`](https://testnet.monadvision.com/address/0xE3Fe1Ad7AA3c3A66bE72BF9a5d55F3979e4bA4aF) | Created with A | Included |
-| MileStoneX B · escrow | [`0xB7fB964D01Bf815975C9932C87705060a9929783`](https://testnet.monadvision.com/address/0xB7fB964D01Bf815975C9932C87705060a9929783) | [89489139](https://testnet.monadvision.com/tx/0x8e94585f44885f91d865614d439d8374e138bbc47ef4d7dd22489a9c3d886696) | 0.3457241 |
-| B · ProjectRights | [`0x2f3bA7953337C070664Ee71482f6b725a0b2F8B5`](https://testnet.monadvision.com/address/0x2f3bA7953337C070664Ee71482f6b725a0b2F8B5) | Created with B | Included |
-
-The three setup transactions cost **1.1185311 test MON** altogether. Funding deadlines on 2026-12-19 are 12:33:02 UTC for A and 12:50:29 UTC for B. Both deployments have a zero reporter address. Off-chain AI review is optional and neither campaign can anchor reports on-chain.
 
 ### Project directory (web)
 
@@ -103,20 +94,5 @@ Founders can open a new campaign with editable project-specific targets and temp
 
 Created with founder wallet [`0xa0A6cd96Cb045B535Fc8b4827A482006e5bc1814`](https://testnet.monadvision.com/address/0xa0A6cd96Cb045B535Fc8b4827A482006e5bc1814) and verified with `apps/web/scripts/prepare-demo-seed.mjs` (all 5 return `ALREADY_EXISTS`):
 
-| Project ID | Display name | Escrow (MonadVision) | ProjectRights (MonadVision) | Funding deadline (UTC / TRT) |
-| --- | --- | --- | --- | --- |
-| `codeproof` | CodeProof · Better Code Crew (Demo) | [`0x85121169eBa0a3a81177caFd1F502924b599EBF0`](https://testnet.monadvision.com/address/0x85121169eBa0a3a81177caFd1F502924b599EBF0) | [`0x8467153Ded67ae6B79056324BF09f4E860d17692`](https://testnet.monadvision.com/address/0x8467153Ded67ae6B79056324BF09f4E860d17692) | 2026-12-19 13:29:31 UTC / 16:29:31 TRT |
-| `cosigners` | CoSig Vault · Co-Signer Crew (Demo) | [`0xaf30c076bf9fE367124Be2c690953D83eD76e48B`](https://testnet.monadvision.com/address/0xaf30c076bf9fE367124Be2c690953D83eD76e48B) | [`0x0F31dcBeEe25e4d1589eee47B3fEE41bC67CD1E5`](https://testnet.monadvision.com/address/0x0F31dcBeEe25e4d1589eee47B3fEE41bC67CD1E5) | 2026-12-19 13:34:16 UTC / 16:34:16 TRT |
-| `dealhunt` | DealHunt Pool · DealHunter Collective (Demo) | [`0x40a6267Da75CBE3Db4f9d3e866C968A2fA378E0A`](https://testnet.monadvision.com/address/0x40a6267Da75CBE3Db4f9d3e866C968A2fA378E0A) | [`0x315Ae1c1e45AeAD9f006aB4B1964d8a477980468`](https://testnet.monadvision.com/address/0x315Ae1c1e45AeAD9f006aB4B1964d8a477980468) | 2026-12-19 13:31:14 UTC / 16:31:14 TRT |
-| `gradus` | Gradus Passport · Gradus Prime (Demo) | [`0xaaF3cd3E2cF4d8Ce4187c1FFe31f05f4BAe45984`](https://testnet.monadvision.com/address/0xaaF3cd3E2cF4d8Ce4187c1FFe31f05f4BAe45984) | [`0xC5A6AfCc2f9a2cf36C6720F55456aA06E41e1762`](https://testnet.monadvision.com/address/0xC5A6AfCc2f9a2cf36C6720F55456aA06E41e1762) | 2026-12-19 13:35:34 UTC / 16:35:34 TRT |
-| `tri-nad` | TriLane · TriNadia (Demo) | [`0xb92b2726d3fCEfE27F6Ad7fed4fDDd831BB86A4a`](https://testnet.monadvision.com/address/0xb92b2726d3fCEfE27F6Ad7fed4fDDd831BB86A4a) | [`0xd099B2115a606C6D7114199758f04272E063765d`](https://testnet.monadvision.com/address/0xd099B2115a606C6D7114199758f04272E063765d) | 2026-12-19 13:35:56 UTC / 16:35:56 TRT |
-
-Use these public values with the v1 interfaces in `apps/web/src/abi/v1/` (main pages migrated in #44).
-
-```dotenv
-NEXT_PUBLIC_FACTORY=0x69D16305ec09435F2c3F13445fe31C2B40BFdEbc
-NEXT_PUBLIC_DEMO_A=0xD4B042cf38dcE11cc6Ed9a621C2BA76d5Ae9b693
-NEXT_PUBLIC_DEMO_B=0xB7fB964D01Bf815975C9932C87705060a9929783
-```
 
 See [team decisions](docs/DECISIONS.md), [demo plan](docs/DEMO.md) and [Monad notes](docs/MONAD.md).
