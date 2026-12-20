@@ -92,7 +92,5 @@ Founders can open a new campaign with editable project-specific targets and temp
 
 ### Five technical rehearsal campaigns (verified on-chain under the same factory)
 
-Created with founder wallet [`0xa0A6cd96Cb045B535Fc8b4827A482006e5bc1814`](https://testnet.monadvision.com/address/0xa0A6cd96Cb045B535Fc8b4827A482006e5bc1814) and verified with `apps/web/scripts/prepare-demo-seed.mjs` (all 5 return `ALREADY_EXISTS`):
-
 
 See [team decisions](docs/DECISIONS.md), [demo plan](docs/DEMO.md) and [Monad notes](docs/MONAD.md).
